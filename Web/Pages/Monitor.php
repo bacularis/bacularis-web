@@ -155,7 +155,7 @@ class Monitor extends BaculumWebPage
 				$error = $result;
 			}
 		}
-		if (!$error && key_exists('dbsize', $params)) {
+		if (!$error && key_exists('dbsize', $params) && $this->User->isInRole(WebUserRoles::ADMIN)) {
 			$result = $this->getModule('api')->get(['dbsize']);
 			if ($result->error === 0) {
 				$monitor_data['dbsize'] = $result->output;
