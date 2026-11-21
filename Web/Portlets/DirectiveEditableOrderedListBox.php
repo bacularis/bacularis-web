@@ -58,6 +58,12 @@ class DirectiveEditableOrderedListBox extends DirectiveTemplate
 				$items = $resource_names[$resource];
 			}
 		}
+		/**
+		 * Protect from non-unique values.
+		 * This could happen in applying resources after reloading from DirectiveEditableComboBoxReload
+		 */
+		$items = array_unique($items);
+		$items = array_values($items);
 
 		$directive_value = $this->getDirectiveValue() ?: [];
 		$labels = [];
