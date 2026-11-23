@@ -515,7 +515,7 @@ class ClientList extends BaculumWebPage
 						'address' => $page_url . '#btn_add_client',
 						'label' => 'Add client',
 						'icon' => 'fa-solid fa-plus fa-fw',
-						'visible' => $this->isDirConfigVisible()
+						'visible' => $this->isDirConfigVisible() && $this->getModule('users')->isPageAllowed($this->User, 'NewResource')
 					]
 				]
 			]

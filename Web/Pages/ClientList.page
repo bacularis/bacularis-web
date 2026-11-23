@@ -8,7 +8,7 @@
 		Title="Clients"
 	/>
 	<div class="w3-container">
-		<button type="button" id="btn_add_client" class="w3-button w3-green header_item<%=!$this->isDirConfigVisible() ? ' hide': ''%>" onclick="document.location.href='<%=$this->Service->constructUrl('NewResource', array('component_type' => 'dir', 'component_name' => $this->getApplication()->getSession()->itemAt('dir'), 'resource_type' => 'Client'))%>';"><i class="fa fa-plus"></i> &nbsp;<%[ Add client ]%></button>
+		<button type="button" id="btn_add_client" class="w3-button w3-green header_item<%=!$this->isDirConfigVisible() || !$this->getModule('users')->isPageAllowed($this->User, 'NewResource') ? ' hide': ''%>" onclick="document.location.href='<%=$this->Service->constructUrl('NewResource', array('component_type' => 'dir', 'component_name' => $this->getApplication()->getSession()->itemAt('dir'), 'resource_type' => 'Client'))%>';"><i class="fa fa-plus"></i> &nbsp;<%[ Add client ]%></button>
 	</div>
 	<div class="w3-bar w3-green w3-margin-bottom">
 		<a id="btn_client_table" href="javascript:void(0)" class="w3-bar-item w3-button tab_btn w3-grey" onclick="W3Tabs.open(this.id, 'client_table'); if (oClientList.table) { oClientList.table.responsive.recalc(); oClientList.table.fixedHeader.adjust(); } set_page_tables([oClientList]);">
@@ -446,17 +446,22 @@ var oClientList = {
 							});
 							btns.appendChild(quick_edit);
 						}
-						const details = document.createElement('BUTTON');
-						details.className = 'w3-button w3-green';
-						details.type = 'button';
-						details.title = '<%[ Details ]%>';
-						i = document.createElement('I');
-						i.className = 'fa fa-list-ul';
-						details.appendChild(i);
-						details.addEventListener('click', () => {
-							document.location.href = '/web/client/%clientid/'.replace('%clientid', data);
-						});
-						btns.appendChild(details);
+
+						if (<%=$this->getModule('users')->isPageAllowed($this->User, 'ClientView') ? 'true' : 'false'%>) {
+
+							// Client details
+							const details = document.createElement('BUTTON');
+							details.className = 'w3-button w3-green';
+							details.type = 'button';
+							details.title = '<%[ Details ]%>';
+							i = document.createElement('I');
+							i.className = 'fa fa-list-ul';
+							details.appendChild(i);
+							details.addEventListener('click', () => {
+								document.location.href = '/web/client/%clientid/'.replace('%clientid', data);
+							});
+							btns.appendChild(details);
+						}
 						return btns;
 					}
 				}
