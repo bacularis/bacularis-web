@@ -571,6 +571,7 @@ class JobList extends BaculumWebPage
 	public function getNavData()
 	{
 		$page_url = $this->Service->constructUrl('JobList');
+		$users = $this->getModule('users');
 		return [
 			[
 				'page' => 'Dashboard'
@@ -598,43 +599,44 @@ class JobList extends BaculumWebPage
 					[
 						'address' => $page_url . '#restore_verification',
 						'label' => 'Restore verification',
-						'icon' => 'fa-solid fa-table-columns fa-fw'
+						'icon' => 'fa-solid fa-table-columns fa-fw',
+						'visible' => $this->User->isInRole(WebUserRoles::ADMIN)
 					],
 					[
 						'address' => $page_url . '#btn_add_job',
 						'label' => 'Add job',
 						'icon' => 'fa-solid fa-plus fa-fw',
-						'visible' => $this->isDirConfigVisible()
+						'visible' => $this->isDirConfigVisible() && $users->isPageAllowed($this->User, 'NewResource')
 					],
 					[
 						'address' => $page_url . '#btn_new_backup_job',
 						'label' => 'New backup job',
 						'icon' => 'fa-solid fa-magic fa-fw',
-						'visible' => $this->isDirConfigVisible()
+						'visible' => $this->isDirConfigVisible() && $users->isPageAllowed($this->User, 'NewBackupJobWizard')
 					],
 					[
 						'address' => $page_url . '#btn_new_copy_job',
 						'label' => 'New copy job',
 						'icon' => 'fa-solid fa-magic fa-fw',
-						'visible' => $this->isDirConfigVisible()
+						'visible' => $this->isDirConfigVisible() && $users->isPageAllowed($this->User, 'NewCopyJobWizard')
 					],
 					[
 						'address' => $page_url . '#btn_new_migrate_job',
 						'label' => 'New migrate job',
 						'icon' => 'fa-solid fa-magic fa-fw',
-						'visible' => $this->isDirConfigVisible()
+						'visible' => $this->isDirConfigVisible() && $users->isPageAllowed($this->User, 'NewMigrateJobWizard')
 					],
 					[
 						'address' => $page_url . '#btn_new_verify_job',
 						'label' => 'New verify job',
 						'icon' => 'fa-solid fa-magic fa-fw',
-						'visible' => $this->isDirConfigVisible()
+						'visible' => $this->isDirConfigVisible() && $users->isPageAllowed($this->User, 'NewVerifyJobWizard')
 					],
 					[
 						'address' => $page_url . '#btn_new_virtual_full_job',
 						'label' => 'New virtual full job',
 						'icon' => 'fa-solid fa-magic fa-fw',
-						'visible' => $this->isDirConfigVisible()
+						'visible' => $this->isDirConfigVisible() && $users->isPageAllowed($this->User, 'NewVirtualFullJobWizard')
 					],
 					[
 						'address' => $page_url . '#btn_run_job',
