@@ -30,6 +30,8 @@
 use Bacularis\Common\Modules\Miscellaneous;
 use Bacularis\Web\Modules\BaculumWebPage;
 use Prado\Prado;
+use Prado\Web\UI\ActiveControls\TCallback;
+use Prado\Web\UI\ActiveControls\TCallbackEventParameter;
 
 /**
  * Volume list page.
@@ -124,6 +126,23 @@ class VolumeList extends BaculumWebPage
 			$ret = $volumes->output;
 		}
 		return $ret;
+	}
+
+	/**
+	 * Return native Bacula volume tag assignments for the volume list.
+	 *
+	 * @param TCallback $sender callback object
+	 * @param TCallbackEventParameter $param event parameter
+	 * @return void
+	 */
+	public function loadBaculaVolumeTags(TCallback $sender, TCallbackEventParameter $param): void
+	{
+		$api = $this->getModule('api');
+		$result = $api->get(['tags', 'volumes'], null, false);
+		if (($result->error ?? null) === 0 && is_array($result->output ?? null)) {
+			$tags = Miscellaneous::json_value($result->output);
+			$param->setResponseData($tags);
+		}
 	}
 
 	public function getPools()
