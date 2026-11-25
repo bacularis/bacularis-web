@@ -474,6 +474,21 @@
 				</div>
 			</div>
 		</div>
+		<div class="w3-container w3-row w3-padding">
+			<div class="w3-quarter w3-col">
+				<label for="<%=$this->EnableBaculaTags->ClientID%>"><%[ Show Bacula tags in tables ]%>:</label>
+			</div>
+			<div class="w3-quarter w3-col">
+				<com:TCheckBox
+					ID="EnableBaculaTags"
+					CssClass="w3-check"
+				/>
+				<i class="fas fa-info-circle help_icon w3-text-green" onclick="$(this).next().slideToggle('fast');"></i>
+				<div class="directive_help" style="display: none">
+					<dd><%[ Display native Bacula tags in the job history, client and volume lists. Bacula tags are independent of Bacularis tags. ]%></dd>
+				</div>
+			</div>
+		</div>
 		<div class="w3-center">
 			<com:TActiveLinkButton
 				CssClass="w3-button w3-green"

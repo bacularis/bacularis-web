@@ -994,7 +994,7 @@ $(function() {
 	MonitorCallsInterval.push(() => {
 		<%=$this->JobHistoryViews->ClientID%>_TabViews.tabs.apply_filters();
 	});
-	oBaculaJobTags.load_job_tags();
+	<%=$this->getModule('web_config')->isBaculaTagsEnabled() ? 'oBaculaJobTags.load_job_tags();' : ''%>
 });
 
 </script>

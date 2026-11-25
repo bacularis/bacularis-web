@@ -945,7 +945,7 @@ function update_volume_list_table(data, init) {
 $(function() {
 	const volumes = <%=Miscellaneous::json_value($this->volumes)%>;
 	set_volume_list_data(volumes);
-	oBaculaVolumeTags.load_volume_tags();
+	<%=$this->getModule('web_config')->isBaculaTagsEnabled() ? 'oBaculaVolumeTags.load_volume_tags();' : ''%>
 });
 </script>
 <com:Bacularis.Web.Portlets.VolumeJobListWindow />

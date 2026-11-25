@@ -763,7 +763,7 @@ $(function() {
 			<%=$this->ClientViews->ClientID%>_TabViews.tabs.apply_filters();
 		}
 	});
-	oBaculaClientTags.load_client_tags();
+	<%=$this->getModule('web_config')->isBaculaTagsEnabled() ? 'oBaculaClientTags.load_client_tags();' : ''%>
 });
 </script>
 			<com:TConditional

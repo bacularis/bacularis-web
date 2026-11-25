@@ -160,6 +160,9 @@ class JobList extends BaculumWebPage
 	 */
 	public function loadBaculaJobTags(TCallback $sender, TCallbackEventParameter $param): void
 	{
+		if (!$this->getModule('web_config')->isBaculaTagsEnabled()) {
+			return;
+		}
 		$api = $this->getModule('api');
 		$result = $api->get(['tags', 'jobs'], null, false);
 		if (($result->error ?? null) === 0 && is_array($result->output ?? null)) {

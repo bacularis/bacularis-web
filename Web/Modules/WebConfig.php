@@ -122,6 +122,11 @@ class WebConfig extends ConfigFileModule
 	 */
 	public const DEF_ENABLE_RESOURCE_SEARCH = ResourceSearch::DEF_ENABLED;
 
+	/**
+	 * Default native Bacula tags enabled value.
+	 */
+	public const DEF_ENABLE_BACULA_TAGS = 0;
+
 
 	/**
 	 * Supported user/password authentication methods.
@@ -250,7 +255,8 @@ class WebConfig extends ConfigFileModule
 			'audit_log_types' => self::DEF_AUDIT_LOG_TYPES,
 			'audit_log_categories' => self::DEF_AUDIT_LOG_CATEGORIES,
 			'enable_resource_search' => self::DEF_ENABLE_RESOURCE_SEARCH,
-			'resource_search_categories' => SearchCategory::getAllCategories()
+			'resource_search_categories' => SearchCategory::getAllCategories(),
+			'enable_bacula_tags' => self::DEF_ENABLE_BACULA_TAGS
 		];
 		if (key_exists('baculum', $config)) {
 			$config['baculum'] = array_merge($baculum, $config['baculum']);
@@ -419,6 +425,18 @@ class WebConfig extends ConfigFileModule
 			$enabled = $config['baculum']['enable_messages_log'];
 		}
 		return ((int) $enabled == 1);
+	}
+
+	/**
+	 * Check if native Bacula tags are enabled in the Web tables.
+	 *
+	 * @return bool true if native Bacula tags are enabled
+	 */
+	public function isBaculaTagsEnabled(): bool
+	{
+		$config = $this->getConfig('baculum');
+		$enabled = $config['enable_bacula_tags'] ?? self::DEF_ENABLE_BACULA_TAGS;
+		return $enabled === 1 || $enabled === '1';
 	}
 
 	/**

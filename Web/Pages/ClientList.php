@@ -124,6 +124,9 @@ class ClientList extends BaculumWebPage
 	 */
 	public function loadBaculaClientTags(TCallback $sender, TCallbackEventParameter $param): void
 	{
+		if (!$this->getModule('web_config')->isBaculaTagsEnabled()) {
+			return;
+		}
 		$api = $this->getModule('api');
 		$result = $api->get(['tags', 'clients'], null, false);
 		if (($result->error ?? null) === 0 && is_array($result->output ?? null)) {

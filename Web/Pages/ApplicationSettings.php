@@ -137,6 +137,7 @@ class ApplicationSettings extends BaculumWebPage
 			$this->SearchCategoryPool->Checked = in_array(SearchCategory::CATEGORY_POOL, $categories);
 			$this->SearchCategoryVolume->Checked = in_array(SearchCategory::CATEGORY_VOLUME, $categories);
 			$this->SearchCategoryDirConfig->Checked = in_array(SearchCategory::CATEGORY_DIR_CONFIG, $categories);
+			$this->EnableBaculaTags->Checked = $this->getModule('web_config')->isBaculaTagsEnabled();
 
 			if (!$this->IsPostBack && !$this->IsCallback) {
 				$api_hosts = $this->User->getAPIHosts();
@@ -222,6 +223,7 @@ class ApplicationSettings extends BaculumWebPage
 				$categories[] = SearchCategory::CATEGORY_DIR_CONFIG;
 			}
 			$this->web_config['baculum']['resource_search_categories'] = $categories;
+			$this->web_config['baculum']['enable_bacula_tags'] = $this->EnableBaculaTags->Checked ? 1 : 0;
 
 			$this->getModule('web_config')->setConfig($this->web_config);
 
