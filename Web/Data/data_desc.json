@@ -301,6 +301,13 @@
 				"FieldType": "ComboBox",
 				"Section": "General"
 			},
+			"Tag": {
+				"Required": false,
+				"ValueType": "alist_str",
+				"DefaultValue": 0,
+				"FieldType": "MultiTextBox",
+				"Section": "General"
+			},
 			"Enabled": {
 				"Required": false,
 				"ValueType": "bool",
@@ -561,6 +568,13 @@
 				"Section": "General"
 			},
 			"Run": {
+				"Required": false,
+				"ValueType": "alist_str",
+				"DefaultValue": 0,
+				"FieldType": "MultiTextBox",
+				"Section": "General"
+			},
+			"Tag": {
 				"Required": false,
 				"ValueType": "alist_str",
 				"DefaultValue": 0,
@@ -2234,6 +2248,13 @@
 				"Section": "General"
 			},
 			"Run": {
+				"Required": false,
+				"ValueType": "alist_str",
+				"DefaultValue": 0,
+				"FieldType": "MultiTextBox",
+				"Section": "General"
+			},
+			"Tag": {
 				"Required": false,
 				"ValueType": "alist_str",
 				"DefaultValue": 0,
