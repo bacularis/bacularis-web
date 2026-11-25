@@ -151,6 +151,23 @@ class JobList extends BaculumWebPage
 		}
 	}
 
+	/**
+	 * Return native Bacula job tag assignments for the job history table.
+	 *
+	 * @param TCallback $sender callback object
+	 * @param TCallbackEventParameter $param event parameter
+	 * @return void
+	 */
+	public function loadBaculaJobTags(TCallback $sender, TCallbackEventParameter $param): void
+	{
+		$api = $this->getModule('api');
+		$result = $api->get(['tags', 'jobs'], null, false);
+		if (($result->error ?? null) === 0 && is_array($result->output ?? null)) {
+			$tags = Miscellaneous::json_value($result->output);
+			$param->setResponseData($tags);
+		}
+	}
+
 	public function loadScheduleStatus($sender, $param)
 	{
 		$query = [
