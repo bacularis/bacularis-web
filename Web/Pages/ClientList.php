@@ -34,6 +34,8 @@ use Bacularis\Web\Modules\BaculumWebPage;
 use Bacularis\Web\Modules\WebUserRoles;
 use Bacularis\Web\Portlets\BaculaConfigDirectives;
 use Prado\Prado;
+use Prado\Web\UI\ActiveControls\TCallback;
+use Prado\Web\UI\ActiveControls\TCallbackEventParameter;
 
 /**
  * Client list page.
@@ -110,6 +112,23 @@ class ClientList extends BaculumWebPage
 				'oClientList.load_client_show_cb',
 				[$this->client_show]
 			);
+		}
+	}
+
+	/**
+	 * Return native Bacula client tag assignments for the client list.
+	 *
+	 * @param TCallback $sender callback object
+	 * @param TCallbackEventParameter $param event parameter
+	 * @return void
+	 */
+	public function loadBaculaClientTags(TCallback $sender, TCallbackEventParameter $param): void
+	{
+		$api = $this->getModule('api');
+		$result = $api->get(['tags', 'clients'], null, false);
+		if (($result->error ?? null) === 0 && is_array($result->output ?? null)) {
+			$tags = Miscellaneous::json_value($result->output);
+			$param->setResponseData($tags);
 		}
 	}
 

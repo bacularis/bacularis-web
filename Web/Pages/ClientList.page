@@ -40,6 +40,7 @@
 						<th><%[ Working ]%></th>
 						<th><%[ Enabled ]%></th>
 						<th><%[ Tag ]%></th>
+						<th><%[ BTag ]%></th>
 						<th><%[ Actions ]%></th>
 					</tr>
 				</thead>
@@ -56,12 +57,23 @@
 						<th><%[ Working ]%></th>
 						<th><%[ Enabled ]%></th>
 						<th><%[ Tag ]%></th>
+						<th><%[ BTag ]%></th>
 						<th><%[ Actions ]%></th>
 					</tr>
 				</tfoot>
 			</table>
 			<p class="info w3-hide-medium w3-hide-small"><%[ Tip: Use left-click to select table row. Use CTRL + left-click to multiple row selection. Use SHIFT + left-click to add a range of rows to selection. ]%></p>
 		</div>
+		<com:TCallback
+			ID="LoadBaculaClientTags"
+			OnCallback="loadBaculaClientTags"
+			ActiveControl.CausesValidation="false"
+			ClientSide.EnablePageStateUpdate="false"
+		>
+			<prop:ClientSide.OnSuccess>
+				oBaculaClientTags.set_client_tags(parameter);
+			</prop:ClientSide.OnSuccess>
+		</com:TCallback>
 		<div id="table_predefined_filters_body" style="display: none; width: 290px;">
 			<div id="table_predefined_filters_fields" class="w3-show-inline-block w3-margin-right">
 				<select id="table_predefined_filters_value_type" class="dt-select" style="width: 250px;">
@@ -261,6 +273,20 @@ var oClientList = {
 			},
 			stateSave: true,
 			stateDuration: KEEP_TABLE_SETTINGS,
+			stateLoadParams: function(settings, state) {
+				if (Array.isArray(state.columns) && state.columns.length === 11) {
+					// Insert BTag before the saved Actions column.
+					const index = 10;
+					state.columns.splice(index, 0, {});
+					if (Array.isArray(state.order)) {
+						for (let i = 0; i < state.order.length; i++) {
+							if (state.order[i][0] === index) {
+								state.order[i][0]++;
+							}
+						}
+					}
+				}
+			},
 			columns: [
 				{
 					orderable: false,
@@ -428,6 +454,17 @@ var oClientList = {
 				},
 				{
 					data: 'clientid',
+					name: 'bacula_tags',
+					type: 'string',
+					searchable: false,
+					visible: false,
+					render: function(data, type, row) {
+						const tags = oBaculaClientTags.get_tags(data).join(', ');
+						return render_text(tags, type, row);
+					}
+				},
+				{
+					data: 'clientid',
 					render: function (data, type, row) {
 						let btns = document.createElement('DIV');
 						let i;
@@ -479,12 +516,21 @@ var oClientList = {
 				targets: 0
 			},
 			{
+				className: 'client_list_no_select',
+				targets: [ 9, 10, 11 ]
+			},
+			{
+				className: 'action_col',
+				orderable: false,
+				targets: [ 11 ]
+			},
+			{
 				className: "dt-center",
-				targets: [ 1, 4, 5, 6, 7, 8, 9, 10 ]
+				targets: [ 1, 4, 5, 6, 7, 8, 9, 10, 11 ]
 			}],
 			select: {
 				style: 'os',
-				selector: 'td:not(:last-child):not(:first-child):not(:nth-last-child(2))',
+				selector: 'td:not(:first-child):not(.client_list_no_select)',
 				blurable: false
 			},
 			order: [2, 'asc'],
@@ -643,6 +689,58 @@ var oClientList = {
 		oClientList.client_show = data;
 	}
 };
+const oBaculaClientTags = {
+	requested: false,
+	tags_by_clientid: Object.create(null),
+	load_client_tags: function() {
+		if (this.requested) {
+			return;
+		}
+		this.requested = true;
+		const cb = <%=$this->LoadBaculaClientTags->ActiveControl->Javascript%>;
+		cb.dispatch();
+	},
+	set_client_tags: function(data) {
+		if (typeof data !== 'string') {
+			return;
+		}
+		let assignments;
+		try {
+			assignments = JSON.parse(data);
+		} catch (e) {
+			return;
+		}
+		if (!Array.isArray(assignments)) {
+			return;
+		}
+
+		let has_tags = false;
+		for (let i = 0; i < assignments.length; i++) {
+			const assignment = assignments[i];
+			if (!assignment || typeof assignment.tag !== 'string' ||
+				(typeof assignment.clientid !== 'number' && typeof assignment.clientid !== 'string')) {
+				continue;
+			}
+			const clientid = String(assignment.clientid);
+			if (!/^[1-9]\d*$/.test(clientid)) {
+				continue;
+			}
+			if (!this.tags_by_clientid[clientid]) {
+				this.tags_by_clientid[clientid] = [];
+			}
+			this.tags_by_clientid[clientid].push(assignment.tag);
+			has_tags = true;
+		}
+
+		const table = oClientList.table;
+		if (has_tags && table) {
+			table.cells(null, 'bacula_tags:name').invalidate('data').draw(false);
+		}
+	},
+	get_tags: function(clientid) {
+		return this.tags_by_clientid[String(clientid)] || [];
+	}
+};
 function get_client_list_data() {
 	return oData.clients;
 }
@@ -665,6 +763,7 @@ $(function() {
 			<%=$this->ClientViews->ClientID%>_TabViews.tabs.apply_filters();
 		}
 	});
+	oBaculaClientTags.load_client_tags();
 });
 </script>
 			<com:TConditional
