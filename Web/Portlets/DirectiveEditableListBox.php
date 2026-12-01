@@ -73,9 +73,26 @@ class DirectiveEditableListBox extends DirectiveTemplate
 				$directive_value = [];
 			}
 		}
+
+		if ($resource && $in_config && is_array($directive_value)) {
+			// This is for resource directives if user is not allowed to read the resource list
+			for ($i = 0; $i < count($directive_value); $i++) {
+				if (!$this->DirectiveCombo->DataSource->contains($directive_value[$i])) {
+					$this->DirectiveCombo->DataSource->add(
+						$directive_value[$i],
+						$directive_value[$i]
+					);
+				}
+			}
+		}
+
+		$this->DirectiveCombo->dataBind();
+
 		$selected_indices = [];
-		for ($i = 0; $i < count($items); $i++) {
-			if (in_array($items[$i], $directive_value)) {
+		$list_items = $this->DirectiveCombo->getItems();
+		for ($i = 0; $i < count($list_items); $i++) {
+			$val = $list_items[$i]->getValue();
+			if (in_array($val, $directive_value)) {
 				$selected_indices[] = $i;
 			}
 		}
@@ -86,7 +103,6 @@ class DirectiveEditableListBox extends DirectiveTemplate
 		if (!empty($directive_value)) {
 			$this->DirectiveCombo->setSelectedIndices($selected_indices);
 		}
-		$this->DirectiveCombo->dataBind();
 		$validate = $this->getRequired();
 		$this->DirectiveValidator->setVisible($validate);
 	}

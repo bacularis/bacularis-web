@@ -93,6 +93,10 @@ class DirectiveComboBox extends DirectiveTemplate
 				$directive_value = '';
 			}
 		}
+		if ($resource && $in_config && is_string($directive_value) && $directive_value !== '' && !$this->Directive->DataSource->contains($directive_value)) {
+			// This is for resource directives if user is not allowed to read the resource list
+			$this->Directive->DataSource->add($directive_value, $directive_value);
+		}
 		if (!empty($directive_value)) {
 			$this->Directive->setSelectedValue($directive_value);
 		}

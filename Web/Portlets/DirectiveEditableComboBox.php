@@ -83,12 +83,16 @@ class DirectiveEditableComboBox extends DirectiveTemplate
 				$directive_value = '';
 			}
 		}
+		if ($resource && $in_config && is_string($directive_value) && $directive_value !== '' && !$this->DirectiveCombo->DataSource->contains($directive_value)) {
+			// This is for resource directives if user is not allowed to read the resource list
+			$this->DirectiveCombo->DataSource->add($directive_value, $directive_value);
+		}
 		if (!empty($directive_value)) {
 			$this->DirectiveCombo->setSelectedValue($directive_value);
 			$this->DirectiveText->Text = $directive_value;
 		}
 		$this->DirectiveCombo->dataBind();
-		$this->text_mode = !key_exists($directive_value, $items);
+		$this->text_mode = !$this->DirectiveCombo->DataSource->contains($directive_value);
 		$validate = $this->getRequired();
 		$this->DirectiveValidator->setVisible($validate);
 		$cssclass = $this->getCssClass();

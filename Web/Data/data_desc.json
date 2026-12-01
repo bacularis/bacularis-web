@@ -31,6 +31,7 @@
 				"ValueType": "res",
 				"DefaultValue": 0,
 				"FieldType": "ComboBox",
+				"Resource": "Messages",
 				"Section": "General"
 			},
 			"QueryFile": {
@@ -101,6 +102,7 @@
 				"ValueType": "res",
 				"DefaultValue": 0,
 				"FieldType": "ComboBox",
+				"Resource": "Catalog",
 				"Section": "General"
 			},
 			"MaximumReloadRequests": {
@@ -299,6 +301,7 @@
 				"ValueType": "res",
 				"DefaultValue": 0,
 				"FieldType": "ComboBox",
+				"Resource": "Catalog",
 				"Section": "General"
 			},
 			"Tag": {
@@ -522,6 +525,7 @@
 				"ValueType": "res",
 				"DefaultValue": 0,
 				"FieldType": "ComboBox",
+				"Resource": "Pool",
 				"Section": "General"
 			},
 			"Storage": {
@@ -529,6 +533,7 @@
 				"ValueType": "alist_res",
 				"DefaultValue": 0,
 				"FieldType": "OrderedListBox",
+				"Resource": "Storage",
 				"Section": "General"
 			},
 			"Messages": {
@@ -536,6 +541,7 @@
 				"ValueType": "res",
 				"DefaultValue": 0,
 				"FieldType": "ComboBox",
+				"Resource": "Messages",
 				"Section": "General"
 			},
 			"Schedule": {
@@ -1674,6 +1680,7 @@
 				"ValueType": "alist_res",
 				"DefaultValue": 0,
 				"FieldType": "OrderedListBox",
+				"Resource": "Storage",
 				"Section": "General"
 			},
 			"StorageGroupPolicy": {
@@ -1696,6 +1703,7 @@
 				"ValueType": "res",
 				"DefaultValue": 0,
 				"FieldType": "ComboBox",
+				"Resource": "Catalog",
 				"Section": "General"
 			},
 			"MaximumVolumes": {
@@ -1919,6 +1927,7 @@
 				"ValueType": "res",
 				"DefaultValue": 0,
 				"FieldType": "ComboBox",
+				"Resource": "Counter",
 				"Section": "General"
 			},
 			"Catalog": {
@@ -1926,6 +1935,7 @@
 				"ValueType": "res",
 				"DefaultValue": 0,
 				"FieldType": "ComboBox",
+				"Resource": "Catalog",
 				"Section": "General"
 			}
 		},
@@ -2202,6 +2212,7 @@
 				"ValueType": "res",
 				"DefaultValue": 0,
 				"FieldType": "ComboBox",
+				"Resource": "Pool",
 				"Section": "General"
 			},
 			"Storage": {
@@ -2209,6 +2220,7 @@
 				"ValueType": "alist_res",
 				"DefaultValue": 0,
 				"FieldType": "OrderedListBox",
+				"Resource": "Storage",
 				"Section": "General"
 			},
 			"Messages": {
@@ -2216,6 +2228,7 @@
 				"ValueType": "res",
 				"DefaultValue": 0,
 				"FieldType": "ComboBox",
+				"Resource": "Messages",
 				"Section": "General"
 			},
 			"Schedule": {
@@ -2983,6 +2996,7 @@
 				"ValueType": "res",
 				"DefaultValue": 0,
 				"FieldType": "ComboBox",
+				"Resource": "Messages",
 				"Section": "General"
 			},
 			"VerId": {
@@ -4025,6 +4039,7 @@
 				"ValueType": "res",
 				"DefaultValue": 0,
 				"FieldType": "ComboBox",
+				"Resource": "Console",
 				"Section": "General"
 			},
 			"AllowedBackupDirectories": {
@@ -4202,6 +4217,7 @@
 				"ValueType": "res",
 				"DefaultValue": 0,
 				"FieldType": "ComboBox",
+				"Resource": "Messages",
 				"Section": "General"
 			},
 			"VerId": {
@@ -4600,6 +4616,7 @@
 				"ValueType": "res",
 				"DefaultValue": 0,
 				"FieldType": "ComboBox",
+				"Resource": "Messages",
 				"Section": "General"
 			},
 			"VerId": {

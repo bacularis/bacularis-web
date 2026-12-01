@@ -80,16 +80,31 @@ class DirectiveListBox extends DirectiveTemplate
 				$directive_value = [];
 			}
 		}
+
+		if ($resource && $in_config && is_array($directive_value)) {
+			// This is for resource directives if user is not allowed to read the resource list
+			for ($i = 0; $i < count($directive_value); $i++) {
+				if (!$this->Directive->DataSource->contains($directive_value[$i])) {
+					$this->Directive->DataSource->add($directive_value[$i], $directive_value[$i]);
+				}
+			}
+		}
+
+		$this->Directive->dataBind();
+
 		$selected_indices = [];
-		for ($i = 0; $i < count($items); $i++) {
-			if (in_array($items[$i], $directive_value)) {
+		$list_items = $this->Directive->getItems();
+		for ($i = 0; $i < count($list_items); $i++) {
+			$val = $list_items[$i]->getValue();
+			if (in_array($val, $directive_value)) {
 				$selected_indices[] = $i;
 			}
 		}
 		if (!empty($directive_value)) {
 			$this->Directive->setSelectedIndices($selected_indices);
 		}
-		$this->Directive->dataBind();
+
+
 		$validate = $this->getRequired();
 		$this->DirectiveValidator->setVisible($validate);
 	}

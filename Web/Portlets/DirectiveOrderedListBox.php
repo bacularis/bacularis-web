@@ -56,6 +56,24 @@ class DirectiveOrderedListBox extends DirectiveTemplate
 		}
 		$directive_value = $this->getDirectiveValue() ?: [];
 		$this->Directive->DataSource = array_combine($items, $items);
+
+		$default_value = $this->getDefaultValue();
+		if ($in_config === false) {
+			if ($default_value !== 0) {
+				$directive_value = $default_value;
+			} else {
+				$directive_value = [];
+			}
+		}
+
+		if ($resource && $in_config && is_array($directive_value)) {
+			// This is for resource directives if user is not allowed to read the resource list
+			for ($i = 0; $i < count($directive_value); $i++) {
+				if (!$this->Directive->DataSource->contains($directive_value[$i])) {
+					$this->Directive->DataSource->add($directive_value[$i], $directive_value[$i]);
+				}
+			}
+		}
 		$this->Directive->dataBind();
 
 		$data_items = $this->Directive->getItems();
@@ -76,14 +94,6 @@ class DirectiveOrderedListBox extends DirectiveTemplate
 			}
 		}
 
-		$default_value = $this->getDefaultValue();
-		if ($in_config === false) {
-			if ($default_value !== 0) {
-				$directive_value = $default_value;
-			} else {
-				$directive_value = [];
-			}
-		}
 		$validate = $this->getRequired();
 		$this->DirectiveValidator->setVisible($validate);
 	}

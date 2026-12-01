@@ -58,6 +58,21 @@ class DirectiveEditableOrderedListBox extends DirectiveTemplate
 				$items = $resource_names[$resource];
 			}
 		}
+
+		$directive_value = $this->getDirectiveValue() ?: [];
+		$default_value = $this->getDefaultValue();
+		if ($in_config === false) {
+			if ($default_value !== 0) {
+				$directive_value = $default_value;
+			} else {
+				$directive_value = [];
+			}
+		}
+
+		if ($resource && $in_config && is_array($directive_value)) {
+			$items = array_merge($items, $directive_value);
+		}
+
 		/**
 		 * Protect from non-unique values.
 		 * This could happen in applying resources after reloading from DirectiveEditableComboBoxReload
@@ -65,7 +80,6 @@ class DirectiveEditableOrderedListBox extends DirectiveTemplate
 		$items = array_unique($items);
 		$items = array_values($items);
 
-		$directive_value = $this->getDirectiveValue() ?: [];
 		$labels = [];
 		for ($i = 0; $i < count($items); $i++) {
 			$control = Prado::createComponent('\Prado\Web\UI\WebControls\TListItem');
@@ -89,20 +103,13 @@ class DirectiveEditableOrderedListBox extends DirectiveTemplate
 			$this->DirectiveCombo->addParsedObject($control);
 		}
 
-		$default_value = $this->getDefaultValue();
-		if ($in_config === false) {
-			if ($default_value !== 0) {
-				$directive_value = $default_value;
-			} else {
-				$directive_value = [];
-			}
-		}
 		$selected_indices = [];
 		for ($i = 0; $i < count($items); $i++) {
 			if (is_array($directive_value) && in_array($items[$i], $directive_value)) {
 				$selected_indices[] = $i;
 			}
 		}
+
 		$this->text_mode = (count($directive_value) > 0 && count($selected_indices) != count($directive_value));
 		$this->DirectiveText->Text = implode(',', $directive_value);
 

@@ -66,8 +66,6 @@ class BaculaConfigDirectives extends DirectiveListTemplate
 
 	private $show_all_directives = false;
 
-	public $resource_names = [];
-
 	private $directive_types = [
 		'Bacularis\Web\Portlets\DirectiveCheckBox',
 		'Bacularis\Web\Portlets\DirectiveCheckBoxSimple',
@@ -151,6 +149,7 @@ class BaculaConfigDirectives extends DirectiveListTemplate
 		$resource_type = $this->getResourceType();
 		$resource_name = $this->getResourceName();
 		$config_mode = $this->getConfigMode();
+		$cb = $this->getPage()->getCallbackClient();
 		$directives = [];
 		$config = new StdClass();
 		$predefined = false;
@@ -165,20 +164,16 @@ class BaculaConfigDirectives extends DirectiveListTemplate
 				]);
 			} catch (BWebException $e) {
 				$error = true;
-				if ($this->getPage()->IsCallBack) {
-					$error_message = $e->getMessage();
-					$error_message = Miscellaneous::html_value($error_message);
-					$this->getPage()->getCallbackClient()->update('bcd_error_' . $this->ClientID, $error_message);
-				}
+				$error_message = $e->getMessage();
+				$error_message = Miscellaneous::html_value($error_message);
+				$cb->update('bcd_error_' . $this->ClientID, $error_message);
 			}
 			// NOTE: for copy mode the resource name is empty
 			if (empty($component_name) || empty($resource_type) || (empty($resource_name) && !$copy_mode)) {
 				$error = true;
 			}
 			if ($error) {
-				if ($this->getPage()->IsCallBack) {
-					$this->getPage()->getCallbackClient()->hide('bcd_loader_' . $this->ClientID);
-				}
+				$cb->hide('bcd_loader_' . $this->ClientID);
 				$this->ConfigDirectives->Display = 'None';
 				return;
 			}
@@ -206,6 +201,24 @@ class BaculaConfigDirectives extends DirectiveListTemplate
 				return;
 			}
 		}
+		// Prepare resource names - first try for all resources at once
+		$resource_names = $this->prepareResourceNames($host, $component_type);
+		$rnames_error = $resource_names['error'];
+		if (!in_array(
+			$rnames_error,
+			[
+				BaculaConfigError::ERROR_NO_ERRORS,
+				BaculaConfigError::ERROR_USER_NOT_ALLOWED_TO_READ_RESOURCE_CONFIG
+			],
+			true
+		)) {
+			$error_message = Miscellaneous::html_value($resource_names['message']);
+			$cb->update('bcd_error_' . $this->ClientID, $error_message);
+			$cb->hide('bcd_loader_' . $this->ClientID);
+			$this->ConfigDirectives->Display = 'None';
+			return;
+		}
+
 		$data_desc = $this->Application->getModule('data_desc');
 		$resource_desc = $data_desc->getDescription($component_type, $resource_type);
 		foreach ($resource_desc as $directive_name => $directive_desc) {
@@ -272,6 +285,26 @@ class BaculaConfigDirectives extends DirectiveListTemplate
 				continue;
 			}
 
+			if (
+				$resource &&
+				$rnames_error == BaculaConfigError::ERROR_USER_NOT_ALLOWED_TO_READ_RESOURCE_CONFIG &&
+				!key_exists($resource, $resource_names['config'])
+			) {
+				// Get single resource names. Useful for restricted resource access per resource.
+				$rlist = $this->prepareResourceNames($host, $component_type, $resource);
+				if ($rlist['error'] == BaculaConfigError::ERROR_NO_ERRORS) {
+					$resource_names['config'][$resource] = $rlist['config'];
+				} elseif ($rlist['error'] == BaculaConfigError::ERROR_USER_NOT_ALLOWED_TO_READ_RESOURCE_CONFIG) {
+					$resource_names['config'][$resource] = [];
+				} else {
+					$error_message = Miscellaneous::html_value($rlist['message']);
+					$cb->update('bcd_error_' . $this->ClientID, $error_message);
+					$cb->hide('bcd_loader_' . $this->ClientID);
+					$this->ConfigDirectives->Display = 'None';
+					return;
+				}
+			}
+
 			foreach ($directive_value as $key => $value) {
 				$directive = [
 					'host' => $host,
@@ -297,30 +330,7 @@ class BaculaConfigDirectives extends DirectiveListTemplate
 				array_push($directives, $directive);
 			}
 		}
-		try {
-			$config = $this->getConfigData($host, [$component_type]);
-		} catch (BWebException $e) {
-			if (!$this->getPage()->IsCallback) {
-				die($e->getMessage());
-			}
-			return;
-		}
-		for ($i = 0; $i < count($config); $i++) {
-			$resource_type = $this->getConfigResourceType($config[$i]);
-			$resource_name = property_exists($config[$i]->{$resource_type}, 'Name') ? $config[$i]->{$resource_type}->Name : '';
-			if (!array_key_exists($resource_type, $this->resource_names)) {
-				$this->resource_names[$resource_type] = [];
-			}
-			array_push($this->resource_names[$resource_type], $resource_name);
-		}
-
-		// resources ready, so sort them
-		$restypes = array_keys($this->resource_names);
-		for ($i = 0; $i < count($restypes); $i++) {
-			sort($this->resource_names[$restypes[$i]], SORT_NATURAL | SORT_FLAG_CASE);
-		}
-
-		$this->setResourceNames($this->resource_names);
+		$this->setResourceNames($resource_names['config']);
 		$this->RepeaterDirectives->DataSource = $directives;
 		$this->RepeaterDirectives->dataBind();
 		$this->ConfigDirectives->Display = 'Dynamic';
@@ -332,10 +342,102 @@ class BaculaConfigDirectives extends DirectiveListTemplate
 			);
 		}
 		$this->showLoader(false);
-		$this->getPage()->getCallbackClient()->show($this->ConfigDirectives);
+		$cb->show($this->ConfigDirectives);
 
 		// set buttons
 		$this->DirectiveSetting->showOptions($load_values && !$copy_mode);
+	}
+
+	/**
+	 * Collect resource names.
+	 *
+	 * This is speciallu useful for list directive values purpose.
+	 * For not restricted resource access in API host, resources are taken
+	 * only once from all Bacula config.
+	 * For restricted resource access in API host, resources are taken
+	 * one by one according to directives that currently require it. 
+	 *
+	 * @param null|string $host host name
+	 * @param string $component_type component type
+	 * @param string $resource_type resource type
+	 * @return array component resource names, error code and error message
+	 */
+	private function prepareResourceNames(?string $host, string $component_type, ?string $resource_type = null): array
+	{
+		// Define the resource names list
+		static $resource_names = [];
+
+		$category = 'resource';
+		if (is_null($resource_type)) {
+			$category = 'all';
+		}
+
+		if (is_null($resource_type) && isset($resource_names[$host][$component_type][$category])) {
+			// Component resource names exist for entire config, rethrm them
+			return [
+				'error' => BaculaConfigError::ERROR_NO_ERRORS,
+				'message' => BaculaConfigError::MSG_ERROR_NO_ERRORS,
+				'config' => $resource_names[$host][$component_type][$category]
+			];
+		} elseif (isset($resource_names[$host][$component_type][$category][$resource_type])) {
+			// Component resource names exist for single resource type, return them
+			return [
+				'error' => BaculaConfigError::ERROR_NO_ERRORS,
+				'message' => BaculaConfigError::MSG_ERROR_NO_ERRORS,
+				'config' => $resource_names[$host][$component_type][$category][$resource_type]
+			];
+		}
+
+		// First get resource configuration
+		try {
+			$params = [$component_type];
+			if ($resource_type) {
+				$params[] = $resource_type;
+			}
+			$config = $this->getConfigData($host, $params);
+
+			// Initialize resouces
+			if (is_null($resource_type)) {
+				$resource_names[$host][$component_type][$category] = [];
+			} else {
+				$resource_names[$host][$component_type][$category][$resource_type] = [];
+			}
+		} catch (BWebException $e) {
+			return [
+				'error' => $e->getErrorCode(),
+				'message' => $e->getErrorMessage(),
+				'config' => []
+			];
+		}
+
+		// Next prepare list of resource type => [resource names]
+		for ($i = 0; $i < count($config); $i++) {
+			$rtype = $this->getConfigResourceType($config[$i]);
+			if (property_exists($config[$i]->{$rtype}, 'Name')) {
+				$resource_names[$host][$component_type][$category][$rtype][] = $config[$i]->{$rtype}->Name;
+			}
+		}
+
+		// At the end sort by resource names
+		$rtypes = array_keys($resource_names[$host][$component_type][$category] ?? []);
+		for ($i = 0; $i < count($rtypes); $i++) {
+			sort(
+				$resource_names[$host][$component_type][$category][$rtypes[$i]],
+				SORT_NATURAL | SORT_FLAG_CASE
+			);
+		}
+		$res = [];
+		if ($resource_type) {
+			$res = $resource_names[$host][$component_type][$category][$resource_type] ?? [];
+		} else {
+			$res = $resource_names[$host][$component_type][$category] ?? [];
+		}
+		$ret = [
+			'error' => BaculaConfigError::ERROR_NO_ERRORS,
+			'message' => BaculaConfigError::MSG_ERROR_NO_ERRORS,
+			'config' => $res
+		];
+		return $ret;
 	}
 
 	public function loadDirectives($sender, $param)
