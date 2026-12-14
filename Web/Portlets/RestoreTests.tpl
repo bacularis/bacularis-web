@@ -451,23 +451,67 @@ const oRestoreTestList = {
 				job_name = rtest.verification_verify_job;
 			}
 			if (this.job_stats.hasOwnProperty(job_name)) {
-				let pat;
-				if (rtest.source_type == this.source_type.backup_job) {
-					pat = '^Test Job: ' + rtest.source_backup_job + ' JobId: \\d+ Test Name: ' + rtest.name + '$';
-				} else if (rtest.source_type == this.source_type.backup_jobid) {
-					pat = '^Test Job: .+ JobId: ' + rtest.source_backup_jobid + ' Test Name: ' + rtest.name + '$';
-				}
-				const regex = new RegExp(pat);
 				const rlen = this.job_stats[job_name].length;
 				for (let i = 0; i < rlen; i++) {
-					if (regex.test(this.job_stats[job_name][i].comment)) {
-						fjob = this.job_stats[job_name][i];
+					const job = this.job_stats[job_name][i];
+					if (this.matches_result_comment(rtest, job.comment, job.type)) {
+						fjob = job;
 						break;
 					}
 				}
 			}
 		}
 		return fjob;
+	},
+	matches_result_comment: function(rtest, comment, job_type) {
+		if (rtest.verification_method != this.verification_method.rules &&
+			rtest.verification_method != this.verification_method.verify_job) {
+			return false;
+		}
+		const method = rtest.verification_method == this.verification_method.rules ? 'R' : 'V';
+		const expected_type = method == 'R' ? 'R' : 'V';
+		if (typeof comment !== 'string' || /[\x00-\x1F\x7F]/.test(comment) || job_type !== expected_type) {
+			return false;
+		}
+		let rest;
+		const rv1 = /^RV1 Method: ([RV]) Scope: ([EPRSU]) Test Job: /.exec(comment);
+		if (rv1) {
+			if (rv1[1] !== method) {
+				return false;
+			}
+			rest = comment.slice(rv1[0].length);
+		} else {
+			if (!comment.startsWith('Test Job: ')) {
+				return false;
+			}
+			rest = comment.slice('Test Job: '.length);
+		}
+		const separator = rest.indexOf(' JobId: ');
+		if (separator < 0) {
+			return false;
+		}
+		const source_name = rest.slice(0, separator);
+		const fields = /^([0-9]+) Test Name: (.+)$/.exec(rest.slice(separator + ' JobId: '.length));
+		if (!fields) {
+			return false;
+		}
+		const source_jobid = fields[1];
+		const test_name = fields[2];
+		const digits = source_jobid.replace(/^0+/, '');
+		const max_jobid = '<%=PHP_INT_MAX%>';
+		const valid_name = /^[a-zA-Z0-9_:.\- ]{1,127}$/;
+		if (!valid_name.test(source_name) || !valid_name.test(test_name) ||
+			(source_name + ' ').includes(' JobId: ') || (source_name + ' ').includes(' Test Name: ') ||
+			/ JobId: [0-9]+ Test Name: /.test(test_name) ||
+			!digits || source_jobid !== digits || digits.length > max_jobid.length ||
+			(digits.length === max_jobid.length && digits > max_jobid) || test_name !== rtest.name) {
+			return false;
+		}
+		if (rtest.source_type == this.source_type.backup_job) {
+			return source_name === rtest.source_backup_job;
+		}
+		return rtest.source_type == this.source_type.backup_jobid &&
+			source_jobid.replace(/^0+/, '') === String(rtest.source_backup_jobid).replace(/^0+/, '');
 	}
 };
 window.oRestoreTestList = oRestoreTestList;

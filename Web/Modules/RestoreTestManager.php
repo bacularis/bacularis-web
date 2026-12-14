@@ -21,6 +21,7 @@ use Bacularis\Common\Modules\IBacularisVerificationDataPlugin;
 use Bacularis\Common\Modules\Miscellaneous;
 use Bacularis\Common\Modules\RestoreDestinationCapability;
 use Bacularis\Common\Modules\RestoreVerification;
+use Bacularis\Common\Modules\RestoreVerificationMetadata;
 use Bacularis\Web\Modules\VerificationRuleConfig;
 use Prado\Prado;
 
@@ -87,7 +88,6 @@ class RestoreTestManager extends WebModule
 		if (!$this->areJobsForRestoreValid($base_job, $jobids, $rt_config)) {
 			return false;
 		}
-
 		if ($rd_config['enabled'] != 1) {
 			$audit = $this->getModule('audit');
 			$audit->audit(
@@ -100,6 +100,7 @@ class RestoreTestManager extends WebModule
 			);
 			return false;
 		}
+		$comment = $this->getVerificationComment($base_job, $rt_config);
 
 		// This is destination path for restore
 		$restore_dest_path = $this->getRestoreWherePath(
@@ -138,7 +139,8 @@ class RestoreTestManager extends WebModule
 			$test_id,
 			$jobids,
 			$base_job,
-			$rt_config
+			$rt_config,
+			$comment
 		);
 		if (!$result['status']) {
 			if ($finalize_token !== '') {
@@ -156,9 +158,58 @@ class RestoreTestManager extends WebModule
 			$restore_dest_path,
 			$sid,
 			$base_job,
-			$finalize_token
+			$finalize_token,
+			$comment
 		);
 		return $result;
+	}
+
+	/**
+	 * Build metadata from the selected execution, preserving older runnable tests
+	 * when their names exceed the current API comment limit.
+	 *
+	 * @param object $base_job selected backup job
+	 * @param array $rt_config restore test configuration
+	 * @return null|string safe comment or null when no safe comment fits
+	 */
+	private function getVerificationComment(object $base_job, array $rt_config): ?string
+	{
+		$method = $rt_config['verification_method'] == RestoreTestConfig::RESTORE_VERIFICATION_METHOD_RULES
+			? RestoreVerificationMetadata::METHOD_RULES : RestoreVerificationMetadata::METHOD_VERIFY;
+		$scope = RestoreVerificationMetadata::SCOPE_UNKNOWN;
+		if ($method === RestoreVerificationMetadata::METHOD_VERIFY) {
+			$scope = RestoreVerificationMetadata::SCOPE_SINGLE;
+		} elseif ($rt_config['source_type'] != RestoreTestConfig::SOURCE_TYPE_BACKUP_JOBID ||
+			$rt_config['restore_scope'] != RestoreTestConfig::RESTORE_SCOPE_ENTIRE_BACKUP) {
+			$scopes = [
+				RestoreTestConfig::RESTORE_SCOPE_ENTIRE_BACKUP => RestoreVerificationMetadata::SCOPE_ENTIRE,
+				RestoreTestConfig::RESTORE_SCOPE_VERIFICATION_RULES_PATHS => RestoreVerificationMetadata::SCOPE_PATHS,
+				RestoreTestConfig::RESTORE_SCOPE_RANDOM_SAMPLE => RestoreVerificationMetadata::SCOPE_RANDOM,
+				RestoreTestConfig::RESTORE_SCOPE_SINGLE_BACKUP => RestoreVerificationMetadata::SCOPE_SINGLE
+			];
+			$scope = $scopes[$rt_config['restore_scope']] ?? RestoreVerificationMetadata::SCOPE_UNKNOWN;
+		}
+		$comment = RestoreVerificationMetadata::build(
+			(int) $base_job->jobid,
+			$base_job->name,
+			$rt_config['name'],
+			$method,
+			$scope
+		);
+		if ($comment !== null) {
+			return $comment;
+		}
+		$comment = RestoreVerificationMetadata::buildLegacy(
+			(int) $base_job->jobid,
+			$base_job->name,
+			$rt_config['name']
+		);
+		$audit = $this->getModule('audit');
+		$message = $comment !== null
+			? sprintf('RV1 comment for restore test "%s" cannot be represented safely; using the original format.', $rt_config['name'])
+			: sprintf('Restore Verification comment for test "%s" cannot be represented safely; running without catalog comment.', $rt_config['name']);
+		$audit->audit(AuditLog::TYPE_WARNING, AuditLog::CATEGORY_ACTION, $message);
+		return $comment;
 	}
 
 	/**
@@ -546,16 +597,17 @@ class RestoreTestManager extends WebModule
 	 * @param array $jobids elementary job identifiers to restore
 	 * @param object $base_job job selected to test restore
 	 * @param array $rt_config restore test configuration
+	 * @param null|string $comment verified catalog comment
 	 * @return array restore start state (bool), session identifier and command identifier
 	 */
-	private function startRestoreSession(string $test_id, array $jobids, object $base_job, array $rt_config): array
+	private function startRestoreSession(string $test_id, array $jobids, object $base_job, array $rt_config, ?string $comment): array
 	{
 		$params = [
 			'jobid' => implode(',', $jobids) ?? 0,
 			'clientid' => $base_job->clientid,
 			'filesetid' => $base_job->filesetid,
 			'restorejob' => $rt_config['restore_job'],
-			'comment' => "Test Job: {$base_job->name} JobId: {$base_job->jobid} Test Name: {$rt_config['name']}"
+			'comment' => $comment ?? ''
 		];
 		$api = $this->getModule('api');
 		$result = $api->create(
@@ -601,6 +653,7 @@ class RestoreTestManager extends WebModule
 	 * @param string $sid restore session identifier
 	 * @param object $base_job selected backup job object
 	 * @param string $finalize_token one-time Restore Verification finalize token
+	 * @param null|string $comment verified catalog comment
 	 * @return bool true on success, otherwise false
 	 */
 	private function finishRestoreSession(
@@ -610,7 +663,8 @@ class RestoreTestManager extends WebModule
 		string $restore_dest_path,
 		string $sid,
 		object $base_job,
-		string $finalize_token
+		string $finalize_token,
+		?string $comment
 	): bool {
 		$lock = $this->createLock();
 		if (!$lock) {
@@ -686,7 +740,7 @@ class RestoreTestManager extends WebModule
 					'jobid' => $base_job->jobid,
 					'verifyjob' => $base_job->name,
 					'fileset' => $base_job->fileset,
-					'comment' => "Test Job: {$base_job->name} JobId: {$base_job->jobid} Test Name: {$rt_config['name']}"
+					'comment' => $comment ?? ''
 				]
 			];
 			$ret = WebAccessAction::update($rt_config['web_verify_token'], $config);
