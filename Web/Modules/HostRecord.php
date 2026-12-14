@@ -68,6 +68,8 @@ class HostRecord extends SessionRecord implements ISessionItem
 	public $client_secret;
 	public $redirect_uri;
 	public $scope;
+	public $tls_verify;
+	public $tls_ca_file;
 
 	/**
 	 * Get session record identifier.
@@ -111,12 +113,19 @@ class HostRecord extends SessionRecord implements ISessionItem
 	 */
 	public function setHost(string $host, array $params): bool
 	{
+		$existing = self::findByPk($host);
+		if (is_array($existing) &&
+			(!key_exists('tls_verify', $existing) || !key_exists('tls_ca_file', $existing))) {
+			self::deleteByPk($host);
+		}
 		// General properties
 		$this->host = $host;
 		$this->protocol = $params['protocol'] ?? 'https';
 		$this->address = $params['address'] ?? '';
 		$this->port = $params['port'] ?? null;
 		$this->url_prefix = $params['url_prefix'] ?? '';
+		$this->tls_verify = key_exists('tls_verify', $params) ? $params['tls_verify'] : '0';
+		$this->tls_ca_file = key_exists('tls_ca_file', $params) ? $params['tls_ca_file'] : '';
 
 		// Authentication and authorization properties
 		if (key_exists('auth_type', $params)) {

@@ -94,6 +94,11 @@ class BacularisAPIClient extends WebModule
 	 */
 	private $oauth2_reauthorization_attempted = [];
 
+	/**
+	 * Transport error from an OAuth2 authorization request.
+	 */
+	private $oauth2_connection_error = '';
+
 
 	/**
 	 * Get OAuth2 client helper.
@@ -113,13 +118,23 @@ class BacularisAPIClient extends WebModule
 	 * For data requests is used cURL interface.
 	 *
 	 * @param array $host_cfg API host config parameters
-	 * @return resource connection handler on success, false on errors
+	 * @return resource connection handler
+	 * @throws \InvalidArgumentException if the TLS settings are invalid
+	 * @throws \RuntimeException if the cURL connection cannot be configured
 	 */
 	public function getConnection(array $host_cfg)
 	{
 		$ch = curl_init();
-		$this->setBasicAuthOptions($ch, $host_cfg);
-		$this->setDefaultRequestOptions($ch);
+		if ($ch === false) {
+			throw new \RuntimeException('Unable to initialize the API connection.');
+		}
+		try {
+			$this->setBasicAuthOptions($ch, $host_cfg);
+			$this->setDefaultRequestOptions($ch, $host_cfg);
+		} catch (\InvalidArgumentException | \RuntimeException $error) {
+			curl_close($ch);
+			throw $error;
+		}
 		return $ch;
 	}
 
@@ -142,15 +157,41 @@ class BacularisAPIClient extends WebModule
 	 * Set default request options.
 	 *
 	 * @param resource $ch cURL connection handler
+	 * @param array $host_cfg API host config parameters
 	 */
-	private function setDefaultRequestOptions($ch): void
+	private function setDefaultRequestOptions($ch, array $host_cfg): void
 	{
-		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
 		curl_setopt($ch, CURLOPT_COOKIE, 'PHPSESSID=' . md5(session_id()));
 		curl_setopt($ch, CURLOPT_HEADER, true);
 		curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 8);
+		$this->setTLSRequestOptions($ch, $host_cfg);
+	}
+
+	/**
+	 * Apply the API host's TLS settings to a cURL connection.
+	 *
+	 * @param resource $ch cURL connection handler
+	 * @param array $host_cfg API host config parameters
+	 * @throws \InvalidArgumentException if the TLS settings are invalid
+	 * @throws \RuntimeException if the TLS options cannot be applied
+	 */
+	private function setTLSRequestOptions($ch, array $host_cfg): void
+	{
+		$tls = HostConfig::getTLSSettings($host_cfg);
+		$verify = $tls['verify'];
+		$valid = curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, $verify);
+		$valid = curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, $verify ? 2 : 0) && $valid;
+		if ($verify) {
+			$valid = curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTPS) && $valid;
+			$valid = curl_setopt($ch, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTPS) && $valid;
+			if ($tls['ca_file'] !== '') {
+				$valid = curl_setopt($ch, CURLOPT_CAINFO, $tls['ca_file']) && $valid;
+			}
+		}
+		if (!$valid) {
+			throw new \RuntimeException('Unable to apply TLS verification options.');
+		}
 	}
 
 	/**
@@ -285,6 +326,14 @@ class BacularisAPIClient extends WebModule
 			$host = $this->test_name;
 		}
 		$host_params = is_string($host) ? HostRecord::findByPk($host) : null;
+		if (is_array($host_params) && !$this->test_mode) {
+			$host_config = $this->getModule('host_config');
+			$saved_host = $host_config->getHostConfig($host);
+			if (count($saved_host) > 0) {
+				$host_params['tls_verify'] = key_exists('tls_verify', $saved_host) ? $saved_host['tls_verify'] : '0';
+				$host_params['tls_ca_file'] = key_exists('tls_ca_file', $saved_host) ? $saved_host['tls_ca_file'] : '';
+			}
+		}
 		if (is_null($host_params)) {
 			$host_config = $this->getModule('host_config');
 			$host_params = $host_config->getHostConfig($host);
@@ -389,9 +438,15 @@ class BacularisAPIClient extends WebModule
 	{
 		// add special session params
 		$sess = $this->getApplication()->getSession();
+		$query_params = [];
+		$query = parse_url($uri, PHP_URL_QUERY);
+		if (is_string($query)) {
+			parse_str($query, $query_params);
+		}
 		for ($i = 0; $i < count(self::SESSION_URL_PARAMS); $i++) {
-			if (!$sess->contains(self::SESSION_URL_PARAMS[$i])) {
-				// param value not in session, skip it
+			if (key_exists(self::SESSION_URL_PARAMS[$i], $query_params) ||
+				!$sess->contains(self::SESSION_URL_PARAMS[$i])) {
+				// keep explicit query parameters and skip absent session values
 				continue;
 			}
 			$value = $sess->itemAt(self::SESSION_URL_PARAMS[$i]);
@@ -488,10 +543,19 @@ class BacularisAPIClient extends WebModule
 	 */
 	private function request(string $method, array $params, array $options = [], ?string $host = null, bool $show_error = true): object
 	{
+		$this->oauth2_connection_error = '';
 		if (is_null($host)) {
 			$host = $this->User->getDefaultAPIHost();
 		}
 		$request = $this->prepareAPIRequest($method, $params, $options, $host);
+		if ($this->oauth2_connection_error !== '') {
+			$resource = (object) [
+				'error' => ConnectionError::ERROR_CONNECTION_TO_HOST_PROBLEM,
+				'output' => $this->oauth2_connection_error
+			];
+			$this->handleAPIResponseError($resource, $show_error);
+			return $resource;
+		}
 		$response = $this->executeAPIRequest($request);
 		$resource = $this->parseAPIResponse(
 			$response['body'],
@@ -599,17 +663,29 @@ class BacularisAPIClient extends WebModule
 	 */
 	private function executeRequest(array $request): array
 	{
-		$ch = $this->getConnection($request['host_cfg']);
-		curl_setopt($ch, CURLOPT_URL, $request['uri']);
-		curl_setopt($ch, CURLOPT_HTTPHEADER, $request['headers']);
-		if (isset($request['method'])) {
-			$data = (key_exists('data', $request) ? $request['data'] : null);
-			$this->setRequestMethod($ch, $request['method'], $data);
-		} elseif (key_exists('data', $request)) {
-			$this->setRequestBody($ch, $request['data']);
-		}
-		if (isset($request['options']) && is_array($request['options'])) {
-			curl_setopt_array($ch, $request['options']);
+		$ch = null;
+		try {
+			$ch = $this->getConnection($request['host_cfg']);
+			curl_setopt($ch, CURLOPT_URL, $request['uri']);
+			curl_setopt($ch, CURLOPT_HTTPHEADER, $request['headers']);
+			if (isset($request['method'])) {
+				$data = (key_exists('data', $request) ? $request['data'] : null);
+				$this->setRequestMethod($ch, $request['method'], $data);
+			} elseif (key_exists('data', $request)) {
+				$this->setRequestBody($ch, $request['data']);
+			}
+			if (isset($request['options']) && is_array($request['options'])) {
+				if (!curl_setopt_array($ch, $request['options'])) {
+					throw new \RuntimeException('Unable to apply API request options.');
+				}
+			}
+			// Request-specific options must not weaken the selected host's TLS policy.
+			$this->setTLSRequestOptions($ch, $request['host_cfg']);
+		} catch (\InvalidArgumentException | \RuntimeException $error) {
+			if ($ch) {
+				curl_close($ch);
+			}
+			return ['headers' => [], 'body' => '', 'error' => $error->getMessage(), 'errno' => CURLE_FAILED_INIT];
 		}
 		$result = curl_exec($ch);
 		$response = $this->createResponseData($ch, $result);
@@ -925,7 +1001,14 @@ class BacularisAPIClient extends WebModule
 	private function executeOAuth2AuthorizeRequest(string $uri, array $host_cfg): void
 	{
 		$request = $this->prepareOAuth2AuthorizeRequest($uri, $host_cfg);
-		$this->executeRequest($request);
+		$response = $this->executeRequest($request);
+		if ($response['error'] !== '') {
+			$this->oauth2_connection_error = sprintf(
+				'cURL error %d: %s',
+				$response['errno'],
+				$response['error']
+			);
+		}
 	}
 
 	public function getTokens($auth_id, $state)
@@ -990,6 +1073,10 @@ class BacularisAPIClient extends WebModule
 		$request = $this->prepareOAuth2TokenRequest($uri, $host_cfg, $data);
 		$response = $this->executeRequest($request);
 		$this->setResponseHeaders($response);
+		if ($response['error'] !== '') {
+			$message = sprintf('OAuth2 token cURL error %d: %s', $response['errno'], $response['error']);
+			Logging::log(Logging::CATEGORY_APPLICATION, $message);
+		}
 		return $oauth2->decodeTokenResponse($response);
 	}
 

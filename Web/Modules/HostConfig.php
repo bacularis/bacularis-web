@@ -78,6 +78,37 @@ class HostConfig extends ConfigFileModule
 	];
 
 	/**
+	 * Validate and read optional TLS settings for an API host.
+	 *
+	 * @param array $host_config API host configuration
+	 * @return array TLS settings with verify and ca_file keys
+	 * @throws \InvalidArgumentException if the TLS settings are invalid
+	 */
+	public static function getTLSSettings(array $host_config): array
+	{
+		$verify = key_exists('tls_verify', $host_config) ? $host_config['tls_verify'] : '0';
+		if (!in_array($verify, ['0', '1', 0, 1], true)) {
+			throw new \InvalidArgumentException('Invalid TLS verification setting.');
+		}
+		$ca_file = key_exists('tls_ca_file', $host_config) ? $host_config['tls_ca_file'] : '';
+		if (!is_string($ca_file) || preg_match('/[\x00-\x1F\x7F"]/', $ca_file)) {
+			throw new \InvalidArgumentException('Invalid CA certificate file path.');
+		}
+		if ($ca_file !== '' && $ca_file[0] !== '/') {
+			throw new \InvalidArgumentException('The CA certificate file must have an absolute local path.');
+		}
+		$enabled = ($verify === '1' || $verify === 1);
+		if ($enabled && ($host_config['protocol'] ?? '') === 'https' &&
+			$ca_file !== '' && (!is_file($ca_file) || !is_readable($ca_file))) {
+			throw new \InvalidArgumentException('The CA certificate file is not readable.');
+		}
+		return [
+			'verify' => $enabled && ($host_config['protocol'] ?? '') === 'https',
+			'ca_file' => $ca_file
+		];
+	}
+
+	/**
 	 * Get (read) host config.
 	 *
 	 * @access public
