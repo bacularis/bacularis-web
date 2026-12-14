@@ -36,6 +36,15 @@
 			Display="Dynamic"
 			RegularExpression="[0-9][0-9]*"
 		/>
+		<com:TCustomValidator
+			ID="DirectivePeriodValidator"
+			ValidationGroup="<%=$this->getValidationGroup()%>"
+			ControlToValidate="Directive"
+			OnServerValidate="validatePeriod"
+			ErrorMessage="<%[ Invalid time period or unsupported range. ]%>"
+			Display="Dynamic"
+			Enabled="<%=$this->getShow()%>"
+		/>
 		<div class="directive_help" style="clear: left; display: none"><%=$this->doc%></div>
 	</div>
 </div>

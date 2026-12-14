@@ -49,17 +49,58 @@ class DirectiveTimePeriod extends DirectiveTemplate
 		['format' => 'day', 'value' => 24, 'label' => 'Days']
 	];
 
-	public function getValue()
+	/**
+	 * Get a nonnegative time period in seconds.
+	 * Empty optional directives have no value.
+	 *
+	 * @return null|int period in seconds or null for an invalid or empty value
+	 */
+	public function getValue(): ?int
 	{
 		$value = $this->Directive->Text;
-		if (is_numeric($value)) {
-			settype($value, 'integer');
-			$time_format = $this->TimeFormat->SelectedValue;
-			$value = $this->getValueSeconds($value, $time_format);
-		} else {
-			$value = null;
+		if ($value === '' || $value === null) {
+			return null;
 		}
-		return $value;
+		if (!is_string($value) && !is_int($value)) {
+			return null;
+		}
+		$value = (string) $value;
+		$misc = $this->Application->getModule('misc');
+		if (!$misc->isValidInteger($value)) {
+			return null;
+		}
+		$time_format = $this->TimeFormat->SelectedValue;
+		if (!is_string($time_format)) {
+			return null;
+		}
+		return $this->getValueSeconds($value, $time_format);
+	}
+
+	/**
+	 * Keep the stored directive value when a nonempty form value is invalid.
+	 * An empty optional directive still removes its value.
+	 */
+	public function setValue()
+	{
+		$value = $this->getValue();
+		$text = $this->Directive->Text;
+		if ($value !== null || $text === '' || $text === null) {
+			$this->setDirectiveValue($value);
+		}
+	}
+
+	/**
+	 * Reject invalid or overflowing time periods during server validation.
+	 * Empty optional directives remain valid.
+	 *
+	 * @param object $sender validator control
+	 * @param object $param validation result
+	 * @return void
+	 */
+	public function validatePeriod(object $sender, object $param): void
+	{
+		$text = $this->Directive->Text;
+		$param->IsValid = (($text === '' || $text === null) && !$this->getRequired()) || $this->getValue() !== null;
 	}
 
 	public function getTimeFormat()
@@ -139,14 +180,34 @@ class DirectiveTimePeriod extends DirectiveTemplate
 		return $result;
 	}
 
-	private function getValueSeconds($value, $time_format)
+	/**
+	 * Convert a validated decimal value using a supported time unit.
+	 *
+	 * @param string $value nonnegative integer text
+	 * @param string $time_format selected unit
+	 * @return null|int seconds or null when the unit or range is invalid
+	 */
+	private function getValueSeconds(string $value, string $time_format): ?int
 	{
+		$factor = 1;
+		$valid = false;
 		for ($i = 0; $i < count($this->time_formats); $i++) {
-			$value *= $this->time_formats[$i]['value'];
+			$factor *= $this->time_formats[$i]['value'];
 			if ($this->time_formats[$i]['format'] === $time_format) {
+				$valid = true;
 				break;
 			}
 		}
-		return $value;
+		if (!$valid) {
+			return null;
+		}
+		$digits = ltrim($value, '0');
+		$digits = $digits === '' ? '0' : $digits;
+		$limit = (string) intdiv(PHP_INT_MAX, $factor);
+		if (strlen($digits) > strlen($limit) ||
+			(strlen($digits) === strlen($limit) && strcmp($digits, $limit) > 0)) {
+			return null;
+		}
+		return (int) $digits * $factor;
 	}
 }
