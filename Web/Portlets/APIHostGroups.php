@@ -228,22 +228,47 @@ class APIHostGroups extends Security
 	 */
 	public function loadAPIHostGroupAPIHostResourceAccessWindow($sender, $param)
 	{
-		$host_group = $this->APIHostGroupAPIHostResourceAccessName->Value;
-		$ahg = $this->getModule('host_group_config');
-		$is_host_group = $ahg->isHostGroupConfig($host_group);
-		if ($is_host_group) {
-			$api_hosts = $ahg->getAPIHostsByGroups([$host_group]);
-			if (count($api_hosts) == 1 && $api_hosts[0] === HostConfig::MAIN_CATALOG_HOST) {
-				$host_config = $this->getModule('host_config')->getConfig();
-				$api_hosts = array_keys($host_config);
-			}
-			// strip main API host
-			$cbf = function ($host) {
-				return ($host !== HostConfig::MAIN_CATALOG_HOST);
-			};
-			$api_hosts = array_filter($api_hosts, $cbf);
-			$this->setAPIHosts($this->APIHostGroupAPIHostList, null, true, $api_hosts);
+		$this->setViewState('access_loaded_host', '');
+		$this->setViewState('permissions_loaded_host', '');
+		$this->setViewState('access_preview', '');
+		$group = $this->APIHostGroupAPIHostResourceAccessName->Value;
+		$hosts = $this->getGroupAPIHosts($group);
+		$this->setAPIHosts($this->APIHostGroupAPIHostList, null, true, $hosts);
+	}
+
+	/**
+	 * Get API hosts assigned to a host group, excluding Main.
+	 *
+	 * @param string $group API host group name
+	 * @return array API host names
+	 */
+	private function getGroupAPIHosts($group): array
+	{
+		$groups = $this->getModule('host_group_config');
+		if (!is_string($group) || !$groups->isHostGroupConfig($group)) {
+			return [];
 		}
+		$hosts = $groups->getAPIHostsByGroups([$group]);
+		return array_values(array_filter($hosts, function ($host) {
+			return $host !== HostConfig::MAIN_CATALOG_HOST;
+		}));
+	}
+
+	/**
+	 * Check that the selected API host belongs to the host group.
+	 *
+	 * @param string $api_host API host name
+	 * @return bool true if host can be managed here
+	 */
+	private function isGroupAPIHostAllowed($api_host): bool
+	{
+		if (!is_string($api_host) || $api_host === '') {
+			return false;
+		}
+		$group = $this->APIHostGroupAPIHostResourceAccessName->Value;
+		$hosts = $this->getGroupAPIHosts($group);
+		$host_config = $this->getModule('host_config')->getHostConfig($api_host);
+		return in_array($api_host, $hosts, true) && count($host_config) > 0;
 	}
 
 	/**
@@ -254,64 +279,52 @@ class APIHostGroups extends Security
 	 */
 	public function setAPIHostGroupAPIHostResourceAccessWindow($sender, $param)
 	{
+		$this->setViewState('access_loaded_host', '');
+		$this->setViewState('permissions_loaded_host', '');
+		$this->setViewState('access_preview', '');
 		$api_host = $this->APIHostGroupAPIHostList->getSelectedValue();
-		$this->setAPIHostJobs(
-			$this->APIHostGroupAPIHostResourceAccessJobs,
-			$api_host,
-			'api_host_group_access_window_error'
-		);
-		$this->setAPIHostGroupAPIHostConsole($api_host);
-		$this->setAPIHostResourcePermissions(
-			$this->APIHostGroupResourcePermissions,
-			$api_host,
-			'api_host_group_access_window_error'
-		);
-	}
-
-	/**
-	 * Set user API host console.
-	 *
-	 * @param string $api_host API host name
-	 * @param bool $set_state determine if state (all/selected resources) should be changed
-	 */
-	private function setAPIHostGroupAPIHostConsole($api_host, $set_state = true)
-	{
-		$console = $this->isAPIHostConsole($api_host);
+		$error_id = 'api_host_group_access_window_error';
+		$this->APIHostGroupAPIHostResourceAccessJobs->DataSource = [];
+		$this->APIHostGroupAPIHostResourceAccessJobs->dataBind();
+		$this->clearAPIHostResourcePermissions($this->APIHostGroupResourcePermissions);
 		$cb = $this->getPage()->getCallbackClient();
+		$cb->hide('api_host_group_access_window_preview');
+		$cb->hide('api_host_group_access_window_access_success');
+		$cb->hide('api_host_group_permissions_window_success');
+		$cb->hide('api_host_group_access_window_shared');
+		$cb->hide('api_host_group_access_window_select_jobs');
 		$cb->hide('api_host_group_access_window_console');
-		if (!empty($console)) {
-			$cb->show('api_host_group_access_window_select_jobs');
-			$cb->show('api_host_group_access_window_console');
-			if ($set_state) {
-				$this->APIHostGroupAPIHostResourceAccessSelectedResources->Checked = true;
-			}
-		} else {
-			if ($set_state) {
-				$cb->hide('api_host_group_access_window_select_jobs');
-				$this->APIHostGroupAPIHostResourceAccessAllResources->Checked = true;
-			}
+		if (!$this->isGroupAPIHostAllowed($api_host)) {
+			$this->updateError($error_id, 'Selected API host is not assigned to this group.');
+			return;
+		}
+		$console = null;
+		$this->setSharedAPIHostNotice($api_host, 'api_host_group_access_window_shared');
+		if ($this->setAPIHostJobs($this->APIHostGroupAPIHostResourceAccessJobs, $api_host, $error_id, $console)) {
+			$this->setAPIHostGroupAPIHostConsole($console);
+			$this->setViewState('access_loaded_host', $api_host);
+			$cb->callClientFunction('oAPIHostGroups.set_save_ready_cb', ['access', true]);
+		}
+		if ($this->setAPIHostResourcePermissions($this->APIHostGroupResourcePermissions, $api_host, 'api_host_group_permissions_window_error')) {
+			$this->setViewState('permissions_loaded_host', $api_host);
+			$cb->callClientFunction('oAPIHostGroups.set_save_ready_cb', ['permissions', true]);
 		}
 	}
 
 	/**
-	 * Unassign console from API host.
+	 * Set API host group console state.
 	 *
-	 * @param TCallback $sender sender object
-	 * @param TCallbackEventParameter $param callback parameter
+	 * @param bool $console assigned Console state
 	 */
-	public function unassignAPIHostGroupAPIHostConsole($sender, $param)
+	private function setAPIHostGroupAPIHostConsole(bool $console): void
 	{
-		$api_host = $param->getCallbackParameter();
-		$success = $this->unassignAPIHostConsoleInternal($api_host);
-		if ($success) {
-			$this->setAPIHostJobs(
-				$this->APIHostGroupAPIHostResourceAccessJobs,
-				$api_host,
-				'api_host_group_access_window_error'
-			);
-			$this->setAPIHostGroupAPIHostConsole($api_host, false);
-			$cb = $this->getPage()->getCallbackClient();
-			$cb->hide('api_host_group_access_window_console');
+		$cb = $this->getPage()->getCallbackClient();
+		if ($console) {
+			$cb->show('api_host_group_access_window_select_jobs');
+			$cb->show('api_host_group_access_window_console');
+			$this->APIHostGroupAPIHostResourceAccessSelectedResources->Checked = true;
+		} else {
+			$this->APIHostGroupAPIHostResourceAccessAllResources->Checked = true;
 		}
 	}
 
@@ -323,62 +336,171 @@ class APIHostGroups extends Security
 	 */
 	public function saveAPIHostGroupAPIHostResourceAccess($sender, $param)
 	{
+		$this->getPage()->getCallbackClient()->hide('api_host_group_access_window_access_success');
 		$api_host = $this->APIHostGroupAPIHostList->getSelectedValue();
-		if ($this->APIHostGroupAPIHostResourceAccessAllResources->Checked) {
-			$state = $this->setResourceConsole(
-				$api_host,
-				'',
-				'api_host_group_access_window_error'
-			);
-			if ($state) {
-				$this->setAPIHostJobs(
-					$this->APIHostGroupAPIHostResourceAccessJobs,
-					$api_host,
-					'api_host_group_access_window_error'
-				);
-				$this->setAPIHostConsole($api_host);
-			}
-		} elseif ($this->APIHostGroupAPIHostResourceAccessSelectedResources->Checked) {
-			$selected_indices = $this->APIHostGroupAPIHostResourceAccessJobs->getSelectedIndices();
-			$jobs = [];
-			foreach ($selected_indices as $indice) {
-				for ($i = 0; $i < $this->APIHostGroupAPIHostResourceAccessJobs->getItemCount(); $i++) {
-					if ($i === $indice) {
-						$jobs[] = $this->APIHostGroupAPIHostResourceAccessJobs->Items[$i]->Value;
-					}
-				}
-			}
-			$console = $this->setJobResourceAccess(
-				$api_host,
-				$jobs,
-				'api_host_group_access_window_error'
-			);
-			if ($console) {
-				$state = $this->setResourceConsole(
-					$api_host,
-					$console,
-					'api_host_group_access_window_error'
-				);
-				if ($state) {
-					$this->setAPIHostJobs(
-						$this->APIHostGroupAPIHostResourceAccessJobs,
-						$api_host,
-						'api_host_group_access_window_error'
-					);
-				}
-				$this->setAPIHostGroupAPIHostConsole($api_host);
+		$error_id = 'api_host_group_access_window_error';
+		if (!$this->isGroupAPIHostAllowed($api_host)) {
+			$this->updateError($error_id, 'Selected API host is not assigned to this group.');
+			return;
+		}
+		if ($this->getViewState('access_loaded_host', '') !== $api_host) {
+			$this->updateError($error_id, 'Reload access settings before saving.');
+			return;
+		}
+		$jobs = [];
+		foreach ($this->APIHostGroupAPIHostResourceAccessJobs->getSelectedIndices() as $index) {
+			if (isset($this->APIHostGroupAPIHostResourceAccessJobs->Items[$index])) {
+				$jobs[] = $this->APIHostGroupAPIHostResourceAccessJobs->Items[$index]->Value;
 			}
 		}
-		$this->saveAPIHostResourcePermissions(
-			$this->APIHostGroupResourcePermissions,
+		$partial = false;
+		$saved = $this->saveResourceAccess(
 			$api_host,
-			'api_host_group_access_window_error'
+			$this->APIHostGroupAPIHostResourceAccessAllResources->Checked,
+			$this->APIHostGroupAPIHostResourceAccessSelectedResources->Checked,
+			$jobs,
+			$error_id,
+			$partial
 		);
-
+		if ($saved || $partial) {
+			$this->setViewState('access_loaded_host', '');
+			$this->getPage()->getCallbackClient()->callClientFunction('oAPIHostGroups.set_save_ready_cb', ['access', false]);
+		}
+		$cb = $this->getPage()->getCallbackClient();
+		if ($saved || $partial) {
+			$cb->hide('api_host_group_access_window_preview');
+			$cb->callClientFunction('oAPIHostGroups.stop_access_preview', []);
+		} else {
+			$cb->callClientFunction('oAPIHostGroups.preview_save_rejected_cb', []);
+		}
+		if (!$saved) {
+			$message = $partial ? 'API host group resource access change may be partially applied.' :
+				'API host group resource access change rejected before writing.';
+			$this->getModule('audit')->audit(
+				AuditLog::TYPE_WARNING,
+				AuditLog::CATEGORY_SECURITY,
+				"$message API host: $api_host"
+			);
+			return;
+		}
+		$cb->show('api_host_group_access_window_access_success');
+		$cb->hide($error_id);
+		$console = null;
+		if ($this->setAPIHostJobs($this->APIHostGroupAPIHostResourceAccessJobs, $api_host, $error_id, $console)) {
+			$this->setViewState('access_loaded_host', $api_host);
+			$cb->callClientFunction('oAPIHostGroups.set_save_ready_cb', ['access', true]);
+			$this->setAPIHostGroupAPIHostConsole($console);
+		}
 		$this->getModule('audit')->audit(
 			AuditLog::TYPE_INFO,
 			AuditLog::CATEGORY_SECURITY,
-			"Save API host group access to resources. API host: $api_host"
+			"Save API host group Resource access. API host: $api_host"
 		);
+	}
+
+	/**
+	 * Generate Console ACL preview for a host assigned to this group.
+	 *
+	 * @param TCallback $sender callback sender
+	 * @param TCallbackEventParameter $param callback parameter
+	 */
+	public function previewAPIHostGroupResourceAccess($sender, $param): void
+	{
+		$this->getPage()->getCallbackClient()->hide('api_host_group_access_window_access_success');
+		$cb = $this->getPage()->getCallbackClient();
+		$api_host = $this->APIHostGroupAPIHostList->getSelectedValue();
+		if (!$this->isGroupAPIHostAllowed($api_host) ||
+			$this->getViewState('access_loaded_host', '') !== $api_host) {
+			$this->updateError('api_host_group_access_window_error', 'Reload access settings before generating a preview.');
+			return;
+		}
+		$jobs = [];
+		foreach ($this->APIHostGroupAPIHostResourceAccessJobs->getSelectedIndices() as $index) {
+			if (isset($this->APIHostGroupAPIHostResourceAccessJobs->Items[$index])) {
+				$jobs[] = $this->APIHostGroupAPIHostResourceAccessJobs->Items[$index]->Value;
+			}
+		}
+		$ready = $this->generateResourceAccessPreview(
+			$api_host,
+			$this->APIHostGroupAPIHostResourceAccessAllResources->Checked,
+			$this->APIHostGroupAPIHostResourceAccessSelectedResources->Checked,
+			$jobs,
+			'api_host_group_access_window_error',
+			'api_host_group_access_window_preview_pending'
+		);
+		if ($ready) {
+			$cb->callClientFunction('oAPIHostGroups.show_access_preview_cb', [$api_host, $jobs]);
+		}
+	}
+
+	/**
+	 * Retry loading Resource access without changing Resource permissions.
+	 *
+	 * @param TCallback $sender callback sender
+	 * @param TCallbackEventParameter $param callback parameter
+	 */
+	public function retryAPIHostGroupResourceAccess($sender, $param): void
+	{
+		$api_host = $this->APIHostGroupAPIHostList->getSelectedValue();
+		$error_id = 'api_host_group_access_window_error';
+		$this->setViewState('access_loaded_host', '');
+		$this->setViewState('access_preview', '');
+		if (!$this->isGroupAPIHostAllowed($api_host)) {
+			$this->updateError($error_id, 'Selected API host is not assigned to this group.');
+			return;
+		}
+		$console = null;
+		if ($this->setAPIHostJobs($this->APIHostGroupAPIHostResourceAccessJobs, $api_host, $error_id, $console)) {
+			$this->setViewState('access_loaded_host', $api_host);
+			$cb = $this->getPage()->getCallbackClient();
+			$cb->callClientFunction('oAPIHostGroups.set_save_ready_cb', ['access', true]);
+			$this->setAPIHostGroupAPIHostConsole($console);
+			$cb->hide($error_id);
+		}
+	}
+
+	/**
+	 * Save only Resource permissions for a host assigned to this group.
+	 *
+	 * @param TCallback $sender callback sender
+	 * @param TCallbackEventParameter $param callback parameter
+	 */
+	public function saveAPIHostGroupResourcePermissions($sender, $param): void
+	{
+		$this->getPage()->getCallbackClient()->hide('api_host_group_permissions_window_success');
+		$api_host = $this->APIHostGroupAPIHostList->getSelectedValue();
+		$error_id = 'api_host_group_permissions_window_error';
+		if (!$this->isGroupAPIHostAllowed($api_host) ||
+			$this->getViewState('permissions_loaded_host', '') !== $api_host) {
+			$this->updateError($error_id, 'Reload resource permissions before saving.');
+			return;
+		}
+		$permissions = $this->APIHostGroupResourcePermissions->getPermissions();
+		if (!$this->saveResourcePermissions($api_host, $permissions, $error_id)) {
+			$this->getModule('audit')->audit(AuditLog::TYPE_WARNING, AuditLog::CATEGORY_SECURITY,
+				"API host group Resource permissions change failed. API host: $api_host");
+			return;
+		}
+		$cb = $this->getPage()->getCallbackClient();
+		$cb->hide('api_host_group_access_window_preview');
+		$cb->callClientFunction('oAPIHostGroups.stop_access_preview', []);
+		$cb->callClientFunction('oAPIHostGroups.set_save_ready_cb', ['permissions', false]);
+		$cb->show('api_host_group_permissions_window_success');
+		$cb->hide($error_id);
+		if ($this->setAPIHostResourcePermissions($this->APIHostGroupResourcePermissions, $api_host, $error_id)) {
+			$this->setViewState('permissions_loaded_host', $api_host);
+			$cb->callClientFunction('oAPIHostGroups.set_save_ready_cb', ['permissions', true]);
+		}
+		if ($this->getViewState('access_loaded_host', '') !== $api_host) {
+			$console = null;
+			if ($this->setAPIHostJobs($this->APIHostGroupAPIHostResourceAccessJobs, $api_host, 'api_host_group_access_window_error', $console)) {
+				$this->setViewState('access_loaded_host', $api_host);
+				$cb->callClientFunction('oAPIHostGroups.set_save_ready_cb', ['access', true]);
+				$this->setAPIHostGroupAPIHostConsole($console);
+				$cb->hide('api_host_group_access_window_error');
+			}
+		}
+		$this->getModule('audit')->audit(AuditLog::TYPE_INFO, AuditLog::CATEGORY_SECURITY,
+			"Save API host group Resource permissions. API host: $api_host");
 	}
 }

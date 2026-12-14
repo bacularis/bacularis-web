@@ -408,33 +408,59 @@ class Users extends Security
 	 */
 	public function loadUserAPIHostResourceAccessWindow($sender, $param)
 	{
+		$this->setViewState('access_loaded_host', '');
+		$this->setViewState('permissions_loaded_host', '');
+		$this->setViewState('access_preview', '');
 		$org_id = $this->UserAPIHostResourceAccessOrgId->Value;
 		$user_id = $this->UserAPIHostResourceAccessUserId->Value;
+		$api_hosts = $this->getUserAPIHosts($org_id, $user_id);
+		$this->setAPIHosts($this->UserAPIHostList, null, true, $api_hosts);
+	}
 
-		$user_config = $this->getModule('user_config');
-		$user = $user_config->getUserConfig($org_id, $user_id);
-		if (count($user) > 0) {
-			$api_hosts = [];
-			if ($user['api_hosts_method'] === WebUserConfig::API_HOST_METHOD_HOSTS) {
-				$api_hosts = $user['api_hosts'];
-			} elseif ($user['api_hosts_method'] === WebUserConfig::API_HOST_METHOD_HOST_GROUPS) {
-				$host_groups = $this->getModule('host_group_config');
-				$api_hosts = $host_groups->getAPIHostsByGroups(
-					$user['api_host_groups']
-				);
-			}
-			// strip main API host
-			$cbf = function ($host) {
-				return ($host !== HostConfig::MAIN_CATALOG_HOST);
-			};
-			$api_hosts = array_filter($api_hosts, $cbf);
-			$this->setAPIHosts(
-				$this->UserAPIHostList,
-				null,
-				true,
-				$api_hosts
-			);
+	/**
+	 * Get API hosts assigned to a Web user.
+	 *
+	 * @param string $org_id organization identifier
+	 * @param string $user_id user identifier
+	 * @return array assigned API hosts without Main
+	 */
+	private function getUserAPIHosts($org_id, $user_id): array
+	{
+		if (!is_string($org_id) || !is_string($user_id)) {
+			return [];
 		}
+		$user = $this->getModule('user_config')->getUserConfig($org_id, $user_id);
+		if (count($user) === 0) {
+			return [];
+		}
+		$hosts = [];
+		if ($user['api_hosts_method'] === WebUserConfig::API_HOST_METHOD_HOSTS) {
+			$hosts = $user['api_hosts'];
+		} elseif ($user['api_hosts_method'] === WebUserConfig::API_HOST_METHOD_HOST_GROUPS) {
+			$groups = $this->getModule('host_group_config');
+			$hosts = $groups->getAPIHostsByGroups($user['api_host_groups']);
+		}
+		return array_values(array_filter($hosts, function ($host) {
+			return $host !== HostConfig::MAIN_CATALOG_HOST;
+		}));
+	}
+
+	/**
+	 * Check that the selected API host belongs to the configured Web user.
+	 *
+	 * @param string $api_host API host name
+	 * @return bool true if the host can be managed here
+	 */
+	private function isUserAPIHostAllowed($api_host): bool
+	{
+		if (!is_string($api_host) || $api_host === '') {
+			return false;
+		}
+		$org_id = $this->UserAPIHostResourceAccessOrgId->Value;
+		$user_id = $this->UserAPIHostResourceAccessUserId->Value;
+		$hosts = $this->getUserAPIHosts($org_id, $user_id);
+		$host_config = $this->getModule('host_config')->getHostConfig($api_host);
+		return in_array($api_host, $hosts, true) && count($host_config) > 0;
 	}
 
 	/**
@@ -445,64 +471,52 @@ class Users extends Security
 	 */
 	public function setUserAPIHostResourceAccessWindow($sender, $param)
 	{
+		$this->setViewState('access_loaded_host', '');
+		$this->setViewState('permissions_loaded_host', '');
+		$this->setViewState('access_preview', '');
 		$api_host = $this->UserAPIHostList->getSelectedValue();
-		$this->setAPIHostJobs(
-			$this->UserAPIHostResourceAccessJobs,
-			$api_host,
-			'user_access_window_error'
-		);
-		$this->setUserAPIHostConsole($api_host);
-		$this->setAPIHostResourcePermissions(
-			$this->UserAPIHostResourcePermissions,
-			$api_host,
-			'user_access_window_error'
-		);
+		$error_id = 'user_access_window_error';
+		$this->UserAPIHostResourceAccessJobs->DataSource = [];
+		$this->UserAPIHostResourceAccessJobs->dataBind();
+		$this->clearAPIHostResourcePermissions($this->UserAPIHostResourcePermissions);
+		$cb = $this->getPage()->getCallbackClient();
+		$cb->hide('user_access_window_preview');
+		$cb->hide('user_access_window_access_success');
+		$cb->hide('user_permissions_window_success');
+		$cb->hide('user_access_window_shared');
+		$cb->hide('user_access_window_select_jobs');
+		$cb->hide('user_access_window_console');
+		if (!$this->isUserAPIHostAllowed($api_host)) {
+			$this->updateError($error_id, 'Selected API host is not assigned to this user.');
+			return;
+		}
+		$this->setSharedAPIHostNotice($api_host, 'user_access_window_shared');
+		$console = null;
+		if ($this->setAPIHostJobs($this->UserAPIHostResourceAccessJobs, $api_host, $error_id, $console)) {
+			$this->setUserAPIHostConsole($console);
+			$this->setViewState('access_loaded_host', $api_host);
+			$cb->callClientFunction('oUsers.set_save_ready_cb', ['access', true]);
+		}
+		if ($this->setAPIHostResourcePermissions($this->UserAPIHostResourcePermissions, $api_host, 'user_permissions_window_error')) {
+			$this->setViewState('permissions_loaded_host', $api_host);
+			$cb->callClientFunction('oUsers.set_save_ready_cb', ['permissions', true]);
+		}
 	}
 
 	/**
 	 * Set user API host console.
 	 *
-	 * @param string $api_host API host name
-	 * @param bool $set_state determine if state (all/selected resources) should be changed
+	 * @param bool $console assigned Console state
 	 */
-	private function setUserAPIHostConsole($api_host, $set_state = true)
+	private function setUserAPIHostConsole(bool $console): void
 	{
-		$console = $this->isAPIHostConsole($api_host);
 		$cb = $this->getPage()->getCallbackClient();
-		$cb->hide('user_access_window_console');
-		if (!empty($console)) {
+		if ($console) {
 			$cb->show('user_access_window_select_jobs');
 			$cb->show('user_access_window_console');
-			if ($set_state) {
-				$this->UserAPIHostResourceAccessSelectedResources->Checked = true;
-			}
+			$this->UserAPIHostResourceAccessSelectedResources->Checked = true;
 		} else {
-			if ($set_state) {
-				$cb->hide('user_access_window_select_jobs');
-				$this->UserAPIHostResourceAccessAllResources->Checked = true;
-			}
-		}
-	}
-
-	/**
-	 * Unassign console from API host.
-	 *
-	 * @param TCallback $sender sender object
-	 * @param TCallbackEventParameter $param callback parameter
-	 */
-	public function unassignUserAPIHostConsole($sender, $param)
-	{
-		$api_host = $param->getCallbackParameter();
-		$success = $this->unassignAPIHostConsoleInternal($api_host);
-		if ($success) {
-			$this->setAPIHostJobs(
-				$this->UserAPIHostResourceAccessJobs,
-				$api_host,
-				'user_access_window_error'
-			);
-			$this->setUserAPIHostConsole($api_host, false);
-			$cb = $this->getPage()->getCallbackClient();
-			$cb->hide('user_access_window_console');
+			$this->UserAPIHostResourceAccessAllResources->Checked = true;
 		}
 	}
 
@@ -514,62 +528,177 @@ class Users extends Security
 	 */
 	public function saveUserAPIHostResourceAccess($sender, $param)
 	{
+		$this->getPage()->getCallbackClient()->hide('user_access_window_access_success');
 		$api_host = $this->UserAPIHostList->getSelectedValue();
-		if ($this->UserAPIHostResourceAccessAllResources->Checked) {
-			$state = $this->setResourceConsole(
-				$api_host,
-				'',
-				'user_access_window_error'
-			);
-			if ($state) {
-				$this->setAPIHostJobs(
-					$this->UserAPIHostResourceAccessJobs,
-					$api_host,
-					'user_access_window_error'
-				);
-				$this->setUserAPIHostConsole($api_host);
-			}
-		} elseif ($this->UserAPIHostResourceAccessSelectedResources->Checked) {
-			$selected_indices = $this->UserAPIHostResourceAccessJobs->getSelectedIndices();
-			$jobs = [];
-			foreach ($selected_indices as $indice) {
-				for ($i = 0; $i < $this->UserAPIHostResourceAccessJobs->getItemCount(); $i++) {
-					if ($i === $indice) {
-						$jobs[] = $this->UserAPIHostResourceAccessJobs->Items[$i]->Value;
-					}
-				}
-			}
-			$console = $this->setJobResourceAccess(
-				$api_host,
-				$jobs,
-				'user_access_window_error'
-			);
-			if ($console) {
-				$state = $this->setResourceConsole(
-					$api_host,
-					$console,
-					'user_access_window_error'
-				);
-				if ($state) {
-					$this->setAPIHostJobs(
-						$this->UserAPIHostResourceAccessJobs,
-						$api_host,
-						'user_access_window_error'
-					);
-				}
-				$this->setUserAPIHostConsole($api_host);
+		$error_id = 'user_access_window_error';
+		if (!$this->isUserAPIHostAllowed($api_host)) {
+			$this->updateError($error_id, 'Selected API host is not assigned to this user.');
+			return;
+		}
+		if ($this->getViewState('access_loaded_host', '') !== $api_host) {
+			$this->updateError($error_id, 'Reload access settings before saving.');
+			return;
+		}
+		$jobs = [];
+		foreach ($this->UserAPIHostResourceAccessJobs->getSelectedIndices() as $index) {
+			if (isset($this->UserAPIHostResourceAccessJobs->Items[$index])) {
+				$jobs[] = $this->UserAPIHostResourceAccessJobs->Items[$index]->Value;
 			}
 		}
-		$this->saveAPIHostResourcePermissions(
-			$this->UserAPIHostResourcePermissions,
+		$partial = false;
+		$saved = $this->saveResourceAccess(
 			$api_host,
-			'user_access_window_error'
+			$this->UserAPIHostResourceAccessAllResources->Checked,
+			$this->UserAPIHostResourceAccessSelectedResources->Checked,
+			$jobs,
+			$error_id,
+			$partial
 		);
-
+		if ($saved || $partial) {
+			$this->setViewState('access_loaded_host', '');
+			$this->getPage()->getCallbackClient()->callClientFunction('oUsers.set_save_ready_cb', ['access', false]);
+		}
+		$cb = $this->getPage()->getCallbackClient();
+		if ($saved || $partial) {
+			$cb->hide('user_access_window_preview');
+			$cb->callClientFunction('oUsers.stop_access_preview', []);
+		} else {
+			$cb->callClientFunction('oUsers.preview_save_rejected_cb', []);
+		}
+		if (!$saved) {
+			$message = $partial ? 'User API host resource access change may be partially applied.' :
+				'User API host resource access change rejected before writing.';
+			$this->getModule('audit')->audit(
+				AuditLog::TYPE_WARNING,
+				AuditLog::CATEGORY_SECURITY,
+				"$message API host: $api_host"
+			);
+			return;
+		}
+		$cb->show('user_access_window_access_success');
+		$cb->hide($error_id);
+		$console = null;
+		if ($this->setAPIHostJobs($this->UserAPIHostResourceAccessJobs, $api_host, $error_id, $console)) {
+			$this->setViewState('access_loaded_host', $api_host);
+			$cb->callClientFunction('oUsers.set_save_ready_cb', ['access', true]);
+			$this->setUserAPIHostConsole($console);
+		}
 		$this->getModule('audit')->audit(
 			AuditLog::TYPE_INFO,
 			AuditLog::CATEGORY_SECURITY,
-			"Save user API host access to resources. API host: $api_host"
+			"Save user API host Resource access. API host: $api_host"
+		);
+	}
+
+	/**
+	 * Generate Console ACL preview for selected Jobs.
+	 *
+	 * @param TCallback $sender callback sender
+	 * @param TCallbackEventParameter $param callback parameter
+	 */
+	public function previewUserAPIHostResourceAccess($sender, $param): void
+	{
+		$this->getPage()->getCallbackClient()->hide('user_access_window_access_success');
+		$cb = $this->getPage()->getCallbackClient();
+		$api_host = $this->UserAPIHostList->getSelectedValue();
+		if (!$this->isUserAPIHostAllowed($api_host) ||
+			$this->getViewState('access_loaded_host', '') !== $api_host) {
+			$this->updateError('user_access_window_error', 'Reload access settings before generating a preview.');
+			return;
+		}
+		$jobs = [];
+		foreach ($this->UserAPIHostResourceAccessJobs->getSelectedIndices() as $index) {
+			if (isset($this->UserAPIHostResourceAccessJobs->Items[$index])) {
+				$jobs[] = $this->UserAPIHostResourceAccessJobs->Items[$index]->Value;
+			}
+		}
+		$ready = $this->generateResourceAccessPreview(
+			$api_host,
+			$this->UserAPIHostResourceAccessAllResources->Checked,
+			$this->UserAPIHostResourceAccessSelectedResources->Checked,
+			$jobs,
+			'user_access_window_error',
+			'user_access_window_preview_pending'
+		);
+		if ($ready) {
+			$cb->callClientFunction('oUsers.show_access_preview_cb', [$api_host, $jobs]);
+		}
+	}
+
+	/**
+	 * Retry loading Resource access without changing Resource permissions.
+	 *
+	 * @param TCallback $sender callback sender
+	 * @param TCallbackEventParameter $param callback parameter
+	 */
+	public function retryUserAPIHostResourceAccess($sender, $param): void
+	{
+		$api_host = $this->UserAPIHostList->getSelectedValue();
+		$error_id = 'user_access_window_error';
+		$this->setViewState('access_loaded_host', '');
+		$this->setViewState('access_preview', '');
+		if (!$this->isUserAPIHostAllowed($api_host)) {
+			$this->updateError($error_id, 'Selected API host is not assigned to this user.');
+			return;
+		}
+		$console = null;
+		if ($this->setAPIHostJobs($this->UserAPIHostResourceAccessJobs, $api_host, $error_id, $console)) {
+			$this->setViewState('access_loaded_host', $api_host);
+			$cb = $this->getPage()->getCallbackClient();
+			$cb->callClientFunction('oUsers.set_save_ready_cb', ['access', true]);
+			$this->setUserAPIHostConsole($console);
+			$cb->hide($error_id);
+		}
+	}
+
+	/**
+	 * Save only Resource permissions for the selected API host.
+	 *
+	 * @param TCallback $sender callback sender
+	 * @param TCallbackEventParameter $param callback parameter
+	 */
+	public function saveUserAPIHostResourcePermissions($sender, $param): void
+	{
+		$this->getPage()->getCallbackClient()->hide('user_permissions_window_success');
+		$api_host = $this->UserAPIHostList->getSelectedValue();
+		$error_id = 'user_permissions_window_error';
+		if (!$this->isUserAPIHostAllowed($api_host) ||
+			$this->getViewState('permissions_loaded_host', '') !== $api_host) {
+			$this->updateError($error_id, 'Reload resource permissions before saving.');
+			return;
+		}
+		$permissions = $this->UserAPIHostResourcePermissions->getPermissions();
+		if (!$this->saveResourcePermissions($api_host, $permissions, $error_id)) {
+			$this->getModule('audit')->audit(
+				AuditLog::TYPE_WARNING,
+				AuditLog::CATEGORY_SECURITY,
+				"User API host Resource permissions change failed. API host: $api_host"
+			);
+			return;
+		}
+		$cb = $this->getPage()->getCallbackClient();
+		$cb->hide('user_access_window_preview');
+		$cb->callClientFunction('oUsers.stop_access_preview', []);
+		$cb->callClientFunction('oUsers.set_save_ready_cb', ['permissions', false]);
+		$cb->show('user_permissions_window_success');
+		$cb->hide($error_id);
+		if ($this->setAPIHostResourcePermissions($this->UserAPIHostResourcePermissions, $api_host, $error_id)) {
+			$this->setViewState('permissions_loaded_host', $api_host);
+			$cb->callClientFunction('oUsers.set_save_ready_cb', ['permissions', true]);
+		}
+		if ($this->getViewState('access_loaded_host', '') !== $api_host) {
+			$console = null;
+			if ($this->setAPIHostJobs($this->UserAPIHostResourceAccessJobs, $api_host, 'user_access_window_error', $console)) {
+				$this->setViewState('access_loaded_host', $api_host);
+				$cb->callClientFunction('oUsers.set_save_ready_cb', ['access', true]);
+				$this->setUserAPIHostConsole($console);
+				$cb->hide('user_access_window_error');
+			}
+		}
+		$this->getModule('audit')->audit(
+			AuditLog::TYPE_INFO,
+			AuditLog::CATEGORY_SECURITY,
+			"Save user API host Resource permissions. API host: $api_host"
 		);
 	}
 

@@ -19,6 +19,7 @@ use Bacularis\Common\Modules\AuditLog;
 use Bacularis\Common\Modules\Miscellaneous;
 use Bacularis\Web\Modules\HostConfig;
 use Bacularis\Web\Modules\OAuth2Record;
+use Prado\Prado;
 
 /**
  * API host list module.
@@ -188,6 +189,7 @@ class APIHosts extends Security
 		if ($this->isValidAPIHostName($name) && key_exists($name, $api_hosts)) {
 			$this->APIHostAddress->Text = $api_hosts[$name]['address'];
 			$this->APIHostProtocol->SelectedValue = $api_hosts[$name]['protocol'];
+			$this->loadTLSHostSettings($api_hosts[$name]);
 			$this->APIHostPort->Text = $api_hosts[$name]['port'];
 			$this->APIHostOAuth2ClientId->Text = $api_hosts[$name]['client_id'];
 			$this->APIHostOAuth2ClientSecret->Text = $api_hosts[$name]['client_secret'];
@@ -239,6 +241,7 @@ class APIHosts extends Security
 				$this->loadAPIOAuth2Clients();
 
 				$this->APIHostProtocol->SelectedValue = $config[$api_host]['protocol'];
+				$this->loadTLSHostSettings($config[$api_host]);
 				$this->APIHostAddress->Text = $config[$api_host]['address'];
 				$this->APIHostPort->Text = $config[$api_host]['port'];
 				$cb = $this->getPage()->getCallbackClient();
@@ -255,8 +258,34 @@ class APIHosts extends Security
 		}
 	}
 
+	/**
+	 * Load TLS options from an existing API host into the host form.
+	 *
+	 * @param array $config API host configuration
+	 */
+	private function loadTLSHostSettings(array $config): void
+	{
+		$verify = $config['tls_verify'] ?? '0';
+		$this->APIHostTLSVerify->Checked = ($verify === '1' || $verify === 1);
+		$ca_file = $config['tls_ca_file'] ?? '';
+		$this->APIHostTLSCAFile->Text = is_string($ca_file) ? $ca_file : '';
+		$cb = $this->getPage()->getCallbackClient();
+		$cb->callClientFunction('oAPIHosts.update_tls_options');
+		try {
+			HostConfig::getTLSSettings($config);
+			$cb->hide('api_host_window_error');
+		} catch (\InvalidArgumentException $error) {
+			$error_message = $error->getMessage();
+			$message = Prado::localize($error_message);
+			$safe_message = Miscellaneous::html_value($message);
+			$cb->update('api_host_window_error', $safe_message);
+			$cb->show('api_host_window_error');
+		}
+	}
+
 	public function connectionAPITest($sender, $param)
 	{
+		$this->APIHostTestResultErr->Text = '';
 		$host = $this->APIHostName->Text;
 		if (empty($host)) {
 			$host = $this->APIHostAddress->Text;
@@ -268,8 +297,19 @@ class APIHosts extends Security
 			'protocol' => $this->APIHostProtocol->SelectedValue,
 			'address' => $this->APIHostAddress->Text,
 			'port' => $this->APIHostPort->Text,
-			'url_prefix' => ''
+			'url_prefix' => '',
+			'tls_verify' => $this->APIHostTLSVerify->Checked ? '1' : '0',
+			'tls_ca_file' => $this->APIHostTLSCAFile->Text
 		];
+		try {
+			HostConfig::getTLSSettings($host_params);
+		} catch (\InvalidArgumentException $error) {
+			$error_message = $error->getMessage();
+			$message = Prado::localize($error_message);
+			$this->APIHostTestResultErr->Text = Miscellaneous::html_value($message);
+			$this->APIHostTestResultErr->Display = 'Dynamic';
+			return;
+		}
 
 		if ($this->APIHostAuthBasic->Checked) {
 			$host_params['auth_type'] = 'basic';
@@ -409,6 +449,19 @@ class APIHosts extends Security
 		$cfg_host['address'] = trim($this->APIHostAddress->Text);
 		$cfg_host['port'] = trim($this->APIHostPort->Text);
 		$cfg_host['url_prefix'] = '';
+		$cfg_host['tls_verify'] = $this->APIHostTLSVerify->Checked ? '1' : '0';
+		$cfg_host['tls_ca_file'] = $this->APIHostTLSCAFile->Text;
+		try {
+			HostConfig::getTLSSettings($cfg_host);
+		} catch (\InvalidArgumentException $error) {
+			$cb = $this->getPage()->getCallbackClient();
+			$error_message = $error->getMessage();
+			$message = Prado::localize($error_message);
+			$safe_message = Miscellaneous::html_value($message);
+			$cb->update('api_host_window_error', $safe_message);
+			$cb->show('api_host_window_error');
+			return;
+		}
 		if ($this->APIHostAuthBasic->Checked == true) {
 			$cfg_host['auth_type'] = 'basic';
 			$cfg_host['login'] = $this->APIHostBasicLogin->Text;
@@ -538,21 +591,39 @@ class APIHosts extends Security
 	 */
 	public function loadAPIHostResourceAccessWindow($sender, $param)
 	{
+		$this->setViewState('access_loaded_host', '');
+		$this->setViewState('permissions_loaded_host', '');
+		$this->setViewState('access_preview', '');
 		$api_host = $param->getCallbackParameter();
-		if (!$this->isValidAPIHostName($api_host)) {
+		if (!is_string($api_host) || $api_host === '') {
+			$api_host = $this->APIHostResourceAccessName->Value;
+		}
+		$error_id = 'api_host_access_window_error';
+		$this->clearAPIHostResourcePermissions($this->APIHostResourcePermissions);
+		$this->APIHostResourceAccessJobs->DataSource = [];
+		$this->APIHostResourceAccessJobs->dataBind();
+		$cb = $this->getPage()->getCallbackClient();
+		$cb->hide('api_host_access_window_preview');
+		$cb->hide('api_host_access_window_access_success');
+		$cb->hide('api_host_permissions_window_success');
+		$cb->hide('api_host_access_window_shared');
+		$cb->hide('api_host_access_window_select_jobs');
+		$cb->hide('api_host_access_window_console');
+		if (!$this->isValidAPIHostName($api_host) || $api_host === HostConfig::MAIN_CATALOG_HOST) {
+			$this->updateError($error_id, 'Invalid API host.');
 			return;
 		}
-		$this->setAPIHostJobs(
-			$this->APIHostResourceAccessJobs,
-			$api_host,
-			'api_host_access_window_error'
-		);
-		$this->setAPIHostConsole($api_host);
-		$this->setAPIHostResourcePermissions(
-			$this->APIHostResourcePermissions,
-			$api_host,
-			'api_host_access_window_error'
-		);
+		$console = null;
+		$this->setSharedAPIHostNotice($api_host, 'api_host_access_window_shared');
+		if ($this->setAPIHostJobs($this->APIHostResourceAccessJobs, $api_host, $error_id, $console)) {
+			$this->setAPIHostConsole($console);
+			$this->setViewState('access_loaded_host', $api_host);
+			$cb->callClientFunction('oAPIHosts.set_save_ready_cb', ['access', true]);
+		}
+		if ($this->setAPIHostResourcePermissions($this->APIHostResourcePermissions, $api_host, 'api_host_permissions_window_error')) {
+			$this->setViewState('permissions_loaded_host', $api_host);
+			$cb->callClientFunction('oAPIHosts.set_save_ready_cb', ['permissions', true]);
+		}
 	}
 
 	/**
@@ -563,116 +634,194 @@ class APIHosts extends Security
 	 */
 	public function saveAPIHostResourceAccess($sender, $param)
 	{
+		$this->getPage()->getCallbackClient()->hide('api_host_access_window_access_success');
 		$api_host = $this->APIHostResourceAccessName->Value;
-		if (!$this->isValidAPIHostName($api_host)) {
+		$error_id = 'api_host_access_window_error';
+		if (!$this->isValidAPIHostName($api_host) || $api_host === HostConfig::MAIN_CATALOG_HOST) {
+			$this->updateError($error_id, 'Invalid API host.');
 			return;
 		}
-		$cb = $this->getPage()->getCallbackClient();
-		if ($this->APIHostResourceAccessAllResources->Checked) {
-			$state = $this->setResourceConsole(
-				$api_host,
-				'',
-				'api_host_access_window_error'
-			);
-			if ($state) {
-				$this->setAPIHostJobs(
-					$this->APIHostResourceAccessJobs,
-					$api_host,
-					'api_host_access_window_error'
-				);
-				$this->setAPIHostConsole($api_host);
-				$cb->hide('api_host_access_window');
-			}
-		} elseif ($this->APIHostResourceAccessSelectedResources->Checked) {
-			$selected_indices = $this->APIHostResourceAccessJobs->getSelectedIndices();
-			$jobs = [];
-			foreach ($selected_indices as $indice) {
-				for ($i = 0; $i < $this->APIHostResourceAccessJobs->getItemCount(); $i++) {
-					if ($i === $indice) {
-						$jobs[] = $this->APIHostResourceAccessJobs->Items[$i]->Value;
-					}
-				}
-			}
-			$console = $this->setJobResourceAccess(
-				$api_host,
-				$jobs,
-				'api_host_access_window_error'
-			);
-			if ($console) {
-				$state = $this->setResourceConsole(
-					$api_host,
-					$console,
-					'api_host_access_window_error'
-				);
-				if ($state) {
-					$this->setAPIHostJobs(
-						$this->APIHostResourceAccessJobs,
-						$api_host,
-						'api_host_access_window_error'
-					);
-					$this->setAPIHostConsole($api_host);
-					$cb->hide('api_host_access_window');
-				}
+		$host_config = $this->getModule('host_config')->getHostConfig($api_host);
+		if (count($host_config) === 0) {
+			$this->updateError($error_id, 'Invalid API host.');
+			return;
+		}
+		if ($this->getViewState('access_loaded_host', '') !== $api_host) {
+			$this->updateError($error_id, 'Reload access settings before saving.');
+			return;
+		}
+		$jobs = [];
+		foreach ($this->APIHostResourceAccessJobs->getSelectedIndices() as $index) {
+			if (isset($this->APIHostResourceAccessJobs->Items[$index])) {
+				$jobs[] = $this->APIHostResourceAccessJobs->Items[$index]->Value;
 			}
 		}
-		$this->saveAPIHostResourcePermissions(
-			$this->APIHostResourcePermissions,
+		$partial = false;
+		$saved = $this->saveResourceAccess(
 			$api_host,
-			'api_host_access_window_error'
+			$this->APIHostResourceAccessAllResources->Checked,
+			$this->APIHostResourceAccessSelectedResources->Checked,
+			$jobs,
+			$error_id,
+			$partial
 		);
-
+		if ($saved || $partial) {
+			$this->setViewState('access_loaded_host', '');
+			$this->getPage()->getCallbackClient()->callClientFunction('oAPIHosts.set_save_ready_cb', ['access', false]);
+		}
+		$cb = $this->getPage()->getCallbackClient();
+		if ($saved || $partial) {
+			$cb->hide('api_host_access_window_preview');
+			$cb->callClientFunction('oAPIHosts.stop_access_preview', []);
+		} else {
+			$cb->callClientFunction('oAPIHosts.preview_save_rejected_cb', []);
+		}
+		if (!$saved) {
+			$message = $partial ? 'API host resource access change may be partially applied.' :
+				'API host resource access change rejected before writing.';
+			$this->getModule('audit')->audit(
+				AuditLog::TYPE_WARNING,
+				AuditLog::CATEGORY_SECURITY,
+				"$message API host: $api_host"
+			);
+			return;
+		}
+		$cb->show('api_host_access_window_access_success');
+		$cb->hide($error_id);
+		$console = null;
+		if ($this->setAPIHostJobs($this->APIHostResourceAccessJobs, $api_host, $error_id, $console)) {
+			$this->setViewState('access_loaded_host', $api_host);
+			$cb->callClientFunction('oAPIHosts.set_save_ready_cb', ['access', true]);
+			$this->setAPIHostConsole($console);
+		}
 		$this->getModule('audit')->audit(
 			AuditLog::TYPE_INFO,
 			AuditLog::CATEGORY_SECURITY,
-			"Save API host access to resources. API host: $api_host"
+			"Save API host Resource access. API host: $api_host"
 		);
 	}
 
 	/**
-	 * Set API host console.
+	 * Generate Console ACL preview for the selected API host.
 	 *
-	 * @param string $api_host API host name
-	 * @param bool $set_state determine if state (all/selected resources) should be changed
+	 * @param TCallback $sender callback sender
+	 * @param TCallbackEventParameter $param callback parameter
 	 */
-	private function setAPIHostConsole($api_host, $set_state = true)
+	public function previewAPIHostResourceAccess($sender, $param): void
 	{
-		$console = $this->isAPIHostConsole($api_host);
+		$this->getPage()->getCallbackClient()->hide('api_host_access_window_access_success');
 		$cb = $this->getPage()->getCallbackClient();
-		if (!empty($console)) {
-			$cb->show('api_host_access_window_select_jobs');
-			$cb->show('api_host_access_window_console');
-			if ($set_state) {
-				$this->APIHostResourceAccessSelectedResources->Checked = true;
+		$api_host = $this->APIHostResourceAccessName->Value;
+		if (!$this->isValidAPIHostName($api_host) || $api_host === HostConfig::MAIN_CATALOG_HOST ||
+			$this->getViewState('access_loaded_host', '') !== $api_host) {
+			$this->updateError('api_host_access_window_error', 'Reload access settings before generating a preview.');
+			return;
+		}
+		$jobs = [];
+		foreach ($this->APIHostResourceAccessJobs->getSelectedIndices() as $index) {
+			if (isset($this->APIHostResourceAccessJobs->Items[$index])) {
+				$jobs[] = $this->APIHostResourceAccessJobs->Items[$index]->Value;
 			}
-		} else {
-			if ($set_state) {
-				$this->APIHostResourceAccessAllResources->Checked = true;
-			}
+		}
+		$ready = $this->generateResourceAccessPreview(
+			$api_host,
+			$this->APIHostResourceAccessAllResources->Checked,
+			$this->APIHostResourceAccessSelectedResources->Checked,
+			$jobs,
+			'api_host_access_window_error',
+			'api_host_access_window_preview_pending'
+		);
+		if ($ready) {
+			$cb->callClientFunction('oAPIHosts.show_access_preview_cb', [$api_host, $jobs]);
 		}
 	}
 
 	/**
-	 * Unassign console from API host.
+	 * Retry loading Resource access without changing Resource permissions.
 	 *
-	 * @param TCallback $sender sender object
+	 * @param TCallback $sender callback sender
 	 * @param TCallbackEventParameter $param callback parameter
 	 */
-	public function unassignAPIHostConsole($sender, $param)
+	public function retryAPIHostResourceAccess($sender, $param): void
 	{
-		$api_host = $param->getCallbackParameter();
-		if (!$this->isValidAPIHostName($api_host)) {
+		$api_host = $this->APIHostResourceAccessName->Value;
+		$error_id = 'api_host_access_window_error';
+		$this->setViewState('access_loaded_host', '');
+		$this->setViewState('access_preview', '');
+		if (!$this->isValidAPIHostName($api_host) || $api_host === HostConfig::MAIN_CATALOG_HOST ||
+			!$this->getModule('host_config')->getHostConfig($api_host)) {
+			$this->updateError($error_id, 'Invalid API host.');
 			return;
 		}
-		$success = $this->unassignAPIHostConsoleInternal($api_host);
-		if ($success) {
-			$this->setAPIHostJobs(
-				$this->APIHostResourceAccessJobs,
-				$api_host,
-				'api_host_access_window_error'
-			);
-			$this->setAPIHostConsole($api_host, false);
+		$console = null;
+		if ($this->setAPIHostJobs($this->APIHostResourceAccessJobs, $api_host, $error_id, $console)) {
+			$this->setViewState('access_loaded_host', $api_host);
 			$cb = $this->getPage()->getCallbackClient();
-			$cb->hide('api_host_access_window_console');
+			$cb->callClientFunction('oAPIHosts.set_save_ready_cb', ['access', true]);
+			$this->setAPIHostConsole($console);
+			$cb->hide($error_id);
+		}
+	}
+
+	/**
+	 * Save only Resource permissions for one API host.
+	 *
+	 * @param TCallback $sender callback sender
+	 * @param TCallbackEventParameter $param callback parameter
+	 */
+	public function saveAPIHostResourcePermissions($sender, $param): void
+	{
+		$this->getPage()->getCallbackClient()->hide('api_host_permissions_window_success');
+		$api_host = $this->APIHostResourceAccessName->Value;
+		$error_id = 'api_host_permissions_window_error';
+		if (!$this->isValidAPIHostName($api_host) || $api_host === HostConfig::MAIN_CATALOG_HOST ||
+			$this->getViewState('permissions_loaded_host', '') !== $api_host) {
+			$this->updateError($error_id, 'Reload resource permissions before saving.');
+			return;
+		}
+		$permissions = $this->APIHostResourcePermissions->getPermissions();
+		if (!$this->saveResourcePermissions($api_host, $permissions, $error_id)) {
+			$this->getModule('audit')->audit(AuditLog::TYPE_WARNING, AuditLog::CATEGORY_SECURITY,
+				"API host Resource permissions change failed. API host: $api_host");
+			return;
+		}
+		$cb = $this->getPage()->getCallbackClient();
+		$cb->hide('api_host_access_window_preview');
+		$cb->callClientFunction('oAPIHosts.stop_access_preview', []);
+		$cb->callClientFunction('oAPIHosts.set_save_ready_cb', ['permissions', false]);
+		$cb->show('api_host_permissions_window_success');
+		$cb->hide($error_id);
+		if ($this->setAPIHostResourcePermissions($this->APIHostResourcePermissions, $api_host, $error_id)) {
+			$this->setViewState('permissions_loaded_host', $api_host);
+			$cb->callClientFunction('oAPIHosts.set_save_ready_cb', ['permissions', true]);
+		}
+		if ($this->getViewState('access_loaded_host', '') !== $api_host) {
+			$console = null;
+			if ($this->setAPIHostJobs($this->APIHostResourceAccessJobs, $api_host, 'api_host_access_window_error', $console)) {
+				$this->setViewState('access_loaded_host', $api_host);
+				$cb->callClientFunction('oAPIHosts.set_save_ready_cb', ['access', true]);
+				$this->setAPIHostConsole($console);
+				$cb->hide('api_host_access_window_error');
+			}
+		}
+		$this->getModule('audit')->audit(AuditLog::TYPE_INFO, AuditLog::CATEGORY_SECURITY,
+			"Save API host Resource permissions. API host: $api_host");
+	}
+
+	/**
+	 * Set API host console state.
+	 *
+	 * @param bool $console assigned Console state
+	 */
+	private function setAPIHostConsole(bool $console): void
+	{
+		$cb = $this->getPage()->getCallbackClient();
+		if ($console) {
+			$cb->show('api_host_access_window_select_jobs');
+			$cb->show('api_host_access_window_console');
+			$this->APIHostResourceAccessSelectedResources->Checked = true;
+		} else {
+			$this->APIHostResourceAccessAllResources->Checked = true;
 		}
 	}
 

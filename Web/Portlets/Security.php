@@ -17,10 +17,10 @@ namespace Bacularis\Web\Portlets;
 
 use Bacularis\Common\Modules\AuthBasic;
 use Bacularis\Common\Modules\AuthOAuth2;
-use Bacularis\Common\Modules\Errors\BaculaConfigError;
 use Bacularis\Common\Modules\Miscellaneous;
-use Bacularis\Web\Modules\JobInfo;
+use Bacularis\Web\Modules\ConsoleACL;
 use Bacularis\Web\Modules\OAuth2Record;
+use Prado\Prado;
 
 /**
  * Security module providing common interface for security portlets.
@@ -201,41 +201,45 @@ class Security extends Portlets
 	 * Check if Bacula Console ACL is assigned to given API host.
 	 *
 	 * @param string $api_host API host name
-	 * @return bool true if console is set, otherwise false
+	 * @return bool|null true if assigned, false if unassigned, null on error
 	 */
 	protected function isAPIHostConsole($api_host)
 	{
-		$console = false;
 		$host_config = $this->getModule('host_config')->getHostConfig($api_host);
 		if (count($host_config) == 0) {
-			// API host does not exist
-			return $console;
+			return null;
 		}
 
 		if ($host_config['auth_type'] === AuthBasic::NAME) {
 			$basic_users_result = $this->getModule('api')->get(
 				['basic', 'users', $host_config['login']],
-				$api_host
+				$api_host,
+				false
 			);
-			if ($basic_users_result->error !== 0) {
-				return $console;
+			if ($basic_users_result->error !== 0 || !is_object($basic_users_result->output) ||
+				!property_exists($basic_users_result->output, 'bconsole_cfg_path') ||
+				!is_string($basic_users_result->output->bconsole_cfg_path)) {
+				return null;
 			}
-			$console = !empty($basic_users_result->output->bconsole_cfg_path);
+			return $basic_users_result->output->bconsole_cfg_path !== '';
 		} elseif ($host_config['auth_type'] === AuthOAuth2::NAME) {
 			$oauth2_client_result = $this->getModule('api')->get(
 				['oauth2', 'clients', $host_config['client_id']],
-				$api_host
+				$api_host,
+				false
 			);
 
 			$oa2 = new OAuth2Record();
 			$oa2::deleteByPk($api_host);
 
-			if ($oauth2_client_result->error !== 0) {
-				return $console;
+			if ($oauth2_client_result->error !== 0 || !is_object($oauth2_client_result->output) ||
+				!property_exists($oauth2_client_result->output, 'bconsole_cfg_path') ||
+				!is_string($oauth2_client_result->output->bconsole_cfg_path)) {
+				return null;
 			}
-			$console = !empty($oauth2_client_result->output->bconsole_cfg_path);
+			return $oauth2_client_result->output->bconsole_cfg_path !== '';
 		}
-		return $console;
+		return null;
 	}
 
 	/**
@@ -253,30 +257,372 @@ class Security extends Portlets
 	}
 
 	/**
+	 * Read configured and currently accessible Job names from one API host.
+	 *
+	 * @param string $api_host API host name
+	 * @param string $error_el_id error element identifier
+	 * @return array|null job lists or null on error
+	 */
+	protected function getAPIHostJobs($api_host, $error_el_id): ?array
+	{
+		$api = $this->getModule('api');
+		$config = $api->get(['config', 'dir', 'Job'], $api_host, false);
+		if ($config->error !== 0 || !is_array($config->output)) {
+			$this->updateError($error_el_id, 'Unable to load configured Jobs from the selected API host.');
+			return null;
+		}
+		$configured = [];
+		foreach ($config->output as $item) {
+			if (!is_object($item) || !isset($item->Job) || !is_object($item->Job) ||
+				!isset($item->Job->Name) || !is_string($item->Job->Name) || $item->Job->Name === '') {
+				$this->updateError($error_el_id, 'Invalid configured Job list.');
+				return null;
+			}
+			$configured[] = $item->Job->Name;
+		}
+		$current = $api->get(['jobs', 'resnames'], $api_host, false);
+		if ($current->error !== 0 || !is_object($current->output)) {
+			$this->updateError($error_el_id, 'Unable to load Jobs from the selected Director.');
+			return null;
+		}
+		$directors = (array) $current->output;
+		if (count($directors) !== 1 || !is_string(key($directors)) || key($directors) === '') {
+			$this->updateError($error_el_id, 'Unable to identify one Director for the selected API host.');
+			return null;
+		}
+		$available = current($directors);
+		if (!is_array($available)) {
+			$this->updateError($error_el_id, 'Invalid Director Job list.');
+			return null;
+		}
+		foreach ($available as $job) {
+			if (!is_string($job) || $job === '' || !in_array($job, $configured, true)) {
+				$this->updateError($error_el_id, 'Director Job list differs from the configuration on disk. Reload the Director before changing access.');
+				return null;
+			}
+		}
+		return ['configured' => $configured, 'available' => $available, 'director' => key($directors)];
+	}
+
+	/**
+	 * Prepare access to selected Jobs and the Console that will be saved.
+	 *
+	 * @param string $api_host API host name
+	 * @param array $jobs selected Job names
+	 * @param string $error_el_id error element identifier
+	 * @return array|null prepared access or null on error
+	 */
+	protected function prepareSelectedResourceAccess($api_host, $jobs, $error_el_id): ?array
+	{
+		if (!is_array($jobs) || count($jobs) === 0) {
+			$this->updateError($error_el_id, 'Select at least one Job.');
+			return null;
+		}
+		$job_lists = $this->getAPIHostJobs($api_host, $error_el_id);
+		if ($job_lists === null) {
+			return null;
+		}
+		foreach ($jobs as $job) {
+			if (!is_string($job) || !in_array($job, $job_lists['configured'], true)) {
+				$this->updateError($error_el_id, 'Selected Job is not present in the configuration on disk.');
+				return null;
+			}
+		}
+		$director = $this->getAPIHostDirector($api_host, $error_el_id);
+		if ($director === '' || $director !== $job_lists['director']) {
+			if ($director !== '') {
+				$this->updateError($error_el_id, 'Director information is inconsistent for the selected API host.');
+			}
+			return null;
+		}
+		$name = 'Console - ' . $api_host;
+		$error = '';
+		$api = $this->getModule('api');
+		$prepared = ConsoleACL::prepareForConsole($api, $api_host, $jobs, $name, $error);
+		if ($prepared === null) {
+			$this->updateError($error_el_id, $error);
+			return null;
+		}
+		$selected = array_values(array_unique($jobs));
+		sort($selected, SORT_STRING);
+		return ['host' => $api_host, 'mode' => 'selected', 'director' => $director,
+			'jobs' => $selected, 'name' => $name] + $prepared;
+	}
+
+	/**
+	 * Generate a read-only Console ACL preview and retain its digest in ViewState.
+	 *
+	 * @param string $api_host target API host
+	 * @param bool $all_resources full access selection
+	 * @param bool $selected_resources restricted access selection
+	 * @param array $jobs selected Job names
+	 * @param string $error_el_id error element identifier
+	 * @param string $preview_el_id preview element identifier
+	 * @return bool true if preview is ready
+	 */
+	protected function generateResourceAccessPreview($api_host, $all_resources, $selected_resources, $jobs, $error_el_id, $preview_el_id): bool
+	{
+		$selected = array_values(array_unique($jobs));
+		sort($selected, SORT_STRING);
+		$mode = $selected_resources ? 'selected' : 'all';
+		$selection = ConsoleACL::checksum(['host' => $api_host, 'mode' => $mode,
+			'jobs' => $selected_resources ? $selected : []]);
+		$this->setViewState('access_preview', ['selection' => $selection, 'checksum' => null]);
+		$cb = $this->getPage()->getCallbackClient();
+		$cb->hide($preview_el_id);
+		if ($all_resources === $selected_resources) {
+			$this->updateError($error_el_id, 'Select one access mode.');
+			return false;
+		}
+		if ($all_resources) {
+			$assigned = $this->isAPIHostConsole($api_host);
+			if ($assigned === null) {
+				$this->updateError($error_el_id, 'Unable to determine Console ACL assignment.');
+				return false;
+			}
+			$prepared = ['host' => $api_host, 'mode' => 'all', 'assigned' => $assigned];
+			$message = Prado::localize('This API host will not be limited by an assigned Console ACL. Resource permissions are unchanged.');
+			$html = Miscellaneous::html_value($message);
+		} else {
+			$prepared = $this->prepareSelectedResourceAccess($api_host, $jobs, $error_el_id);
+			if ($prepared === null) {
+				return false;
+			}
+			$html = ConsoleACL::renderPreview($prepared);
+		}
+		$checksum = ConsoleACL::checksum($prepared);
+		if ($checksum === '') {
+			$this->updateError($error_el_id, 'Unable to prepare Console ACL preview.');
+			return false;
+		}
+		$selection = ConsoleACL::checksum(['host' => $api_host, 'mode' => $prepared['mode'],
+			'jobs' => $prepared['jobs'] ?? []]);
+		$this->setViewState('access_preview', ['selection' => $selection, 'checksum' => $checksum]);
+		$cb->hide($error_el_id);
+		$cb->update($preview_el_id, $html);
+		return true;
+	}
+
+	/**
+	 * Show when a host is assigned to more than one Web user.
+	 *
+	 * @param string $api_host API host name
+	 * @param string $notice_el_id shared-host notice element
+	 */
+	protected function setSharedAPIHostNotice($api_host, $notice_el_id): void
+	{
+		$count = $this->getModule('user_config')->getAPIHostUserCount($api_host);
+		$cb = $this->getPage()->getCallbackClient();
+		if ($count > 1) {
+			$cb->show($notice_el_id);
+		} else {
+			$cb->hide($notice_el_id);
+		}
+	}
+
+	/**
+	 * Save only Console ACL assignment for one API host.
+	 *
+	 * @param string $api_host API host name
+	 * @param bool $all_resources full access selection
+	 * @param bool $selected_resources restricted access selection
+	 * @param array $jobs selected Job names
+	 * @param string $error_el_id error element identifier
+	 * @param bool $partial whether a write may already have occurred
+	 * @return bool true on success
+	 */
+	protected function saveResourceAccess($api_host, $all_resources, $selected_resources, $jobs, $error_el_id, &$partial): bool
+	{
+		$partial = false;
+		$preview = $this->getViewState('access_preview', '');
+		if ($all_resources === $selected_resources) {
+			$this->updateError($error_el_id, 'Select one access mode.');
+			return false;
+		}
+		if ($all_resources) {
+			$assigned = $this->isAPIHostConsole($api_host);
+			if ($assigned === null) {
+				$this->updateError($error_el_id, 'Unable to determine Console ACL assignment.');
+				return false;
+			}
+			$prepared = ['host' => $api_host, 'mode' => 'all', 'assigned' => $assigned];
+		} else {
+			$prepared = $this->prepareSelectedResourceAccess($api_host, $jobs, $error_el_id);
+			if ($prepared === null) {
+				return false;
+			}
+		}
+		$selection = ConsoleACL::checksum(['host' => $api_host, 'mode' => $prepared['mode'],
+			'jobs' => $prepared['jobs'] ?? []]);
+		$checksum = ConsoleACL::checksum($prepared);
+		if ($checksum === '') {
+			$this->updateError($error_el_id, 'Unable to prepare Console ACL preview.');
+			return false;
+		}
+		if (is_array($preview)) {
+			if (!key_exists('selection', $preview) || !key_exists('checksum', $preview) ||
+				!is_string($preview['selection']) ||
+				($preview['checksum'] !== null && !is_string($preview['checksum']))) {
+				$this->updateError($error_el_id, 'Invalid Console ACL preview.');
+				return false;
+			}
+			if ($preview['selection'] === $selection &&
+				($preview['checksum'] === null || !hash_equals($preview['checksum'], $checksum))) {
+				$this->updateError($error_el_id, 'The Console ACL preview is no longer up to date. Generate a new preview before saving.');
+				return false;
+			}
+		} elseif ($preview !== '') {
+			$this->updateError($error_el_id, 'Invalid Console ACL preview.');
+			return false;
+		}
+		$oauth_name = null;
+		$host = $this->getModule('host_config')->getHostConfig($api_host);
+		if (!is_array($host) || !isset($host['auth_type'])) {
+			$this->updateError($error_el_id, 'Invalid API host.');
+			return false;
+		}
+		if ($host['auth_type'] === AuthOAuth2::NAME) {
+			$client_id = $host['client_id'];
+			$current = $this->getModule('api')->get(['oauth2', 'clients', $client_id], $api_host, false);
+			if ($current->error !== 0 || !is_object($current->output) ||
+				!isset($current->output->name) || !is_string($current->output->name)) {
+				$this->updateError($error_el_id, 'Unable to load API account settings.');
+				return false;
+			}
+			$oauth_name = $current->output->name;
+		}
+		$this->setViewState('access_preview', '');
+		$partial = true;
+		if ($all_resources) {
+			return $this->setResourceConsole($api_host, '', $error_el_id, '', null, $oauth_name);
+		}
+		$console = $this->setJobResourceAccess($api_host, $prepared, $error_el_id);
+		if ($console === '') {
+			return false;
+		}
+		return $this->setResourceConsole($api_host, $console, $error_el_id, $prepared['director'], $prepared['jobs'], $oauth_name);
+	}
+
+	/**
+	 * Save only resource permissions of an API account.
+	 *
+	 * @param string $api_host API host name
+	 * @param array $permissions resource permissions
+	 * @param string $error_el_id error element identifier
+	 * @return bool true on success
+	 */
+	protected function saveResourcePermissions($api_host, $permissions, $error_el_id): bool
+	{
+		$host = $this->getModule('host_config')->getHostConfig($api_host);
+		if (!$host || !is_array($permissions)) {
+			$this->updateError($error_el_id, 'Invalid API host or resource permissions.');
+			return false;
+		}
+		$misc = $this->getModule('misc');
+		foreach (['dir' => 'dir_res_perm', 'sd' => 'sd_res_perm', 'fd' => 'fd_res_perm', 'bcons' => 'bcons_res_perm'] as $type => $key) {
+			if (!key_exists($key, $permissions) || !is_array($permissions[$key]) ||
+				!$misc->isValidResourcePermissions($type, $permissions[$key])) {
+				$this->updateError($error_el_id, 'Invalid resource permissions.');
+				return false;
+			}
+		}
+		if ($host['auth_type'] === AuthBasic::NAME) {
+			$identity = $host['login'];
+			$endpoint = ['basic', 'users', $identity];
+			$payload = ['username' => $identity] + $permissions;
+		} elseif ($host['auth_type'] === AuthOAuth2::NAME) {
+			$identity = $host['client_id'];
+			$endpoint = ['oauth2', 'clients', $identity];
+			$current = $this->getModule('api')->get($endpoint, $api_host, false);
+			if ($current->error !== 0 || !is_object($current->output) ||
+				!isset($current->output->name) || !is_string($current->output->name)) {
+				$this->updateError($error_el_id, 'Unable to load API account resource permissions.');
+				return false;
+			}
+			$payload = ['client_id' => $identity, 'name' => $current->output->name] + $permissions;
+		} else {
+			$this->updateError($error_el_id, 'Unsupported API host authentication type.');
+			return false;
+		}
+		$result = $this->getModule('api')->set($endpoint, $payload, $api_host, false);
+		if ($result->error !== 0) {
+			$this->updateError($error_el_id, 'Unable to save resource permissions.');
+			return false;
+		}
+		if ($host['auth_type'] === AuthOAuth2::NAME) {
+			$oa2 = new OAuth2Record();
+			$oa2::deleteByPk($api_host);
+		}
+		$this->setViewState('access_preview', '');
+		$this->setViewState('permissions_loaded_host', '');
+		return true;
+	}
+
+	/**
+	 * Get the only Director configured for an API host.
+	 *
+	 * @param string $api_host API host name
+	 * @param string $error_el_id error element identifier
+	 * @return string Director name or empty string on error
+	 */
+	protected function getAPIHostDirector($api_host, $error_el_id): string
+	{
+		$result = $this->getModule('api')->get(['directors'], $api_host, false);
+		$misc = $this->getModule('misc');
+		if ($result->error !== 0 || !is_array($result->output) || count($result->output) !== 1 ||
+			!is_string($result->output[0]) ||
+			!$misc->isValidName($result->output[0])) {
+			$this->updateError($error_el_id, 'Unable to identify one Director for the selected API host.');
+			return '';
+		}
+		return $result->output[0];
+	}
+
+	/**
+	 * Clear resource permission values from an access window.
+	 *
+	 * @param object $control resource permissions control
+	 */
+	protected function clearAPIHostResourcePermissions($control): void
+	{
+		$empty = [
+			'dir_res_perm' => [],
+			'sd_res_perm' => [],
+			'fd_res_perm' => [],
+			'bcons_res_perm' => []
+		];
+		$cb = $this->getPage()->getCallbackClient();
+		$cb->callClientFunction($control->ClientID . 'ResourcePermissions.set_user_props', [$empty]);
+	}
+
+	/**
 	 * Set API host job list control.
 	 *
 	 * @param object $control control to set jobs
 	 * @param string $api_host API host name
 	 * @param string $error_el_id error element identifier
+	 * @param bool|null $console assigned Console state
+	 * @return bool true if jobs were loaded
 	 */
-	protected function setAPIHostJobs($control, $api_host, $error_el_id)
+	protected function setAPIHostJobs($control, $api_host, $error_el_id, &$console): bool
 	{
-		$cb = $this->getPage()->getCallbackClient();
-		$result = $this->getModule('api')->get(['jobs', 'resnames'], $api_host);
-		if ($result->error === 0) {
-			$res = array_values((array) $result->output);
-			$jobs = array_shift($res);
-			$control->DataSource = array_combine($jobs, $jobs);
-			$control->dataBind();
-			if ($this->isAPIHostConsole($api_host)) {
-				$control->setSelectedValues($jobs);
-			}
-			$cb->hide($error_el_id);
-		} else {
-			$emsg = 'Error while loading API host resources. Please check connection with this API host. ErrorCode: %d, ErrorMsg: %s';
-			$emsg = sprintf($emsg, $result->error, $result->output);
-			$this->updateError($error_el_id, $emsg);
+		$control->DataSource = [];
+		$control->dataBind();
+		$console = $this->isAPIHostConsole($api_host);
+		if ($console === null) {
+			$this->updateError($error_el_id, 'Unable to determine Console ACL assignment.');
+			return false;
 		}
+		$jobs = $this->getAPIHostJobs($api_host, $error_el_id);
+		if ($jobs === null) {
+			return false;
+		}
+		$control->DataSource = $jobs['configured'] ? array_combine($jobs['configured'], $jobs['configured']) : [];
+		$control->dataBind();
+		if ($console) {
+			$control->setSelectedValues($jobs['available']);
+		}
+		return true;
 	}
 
 	/**
@@ -303,12 +649,11 @@ class Security extends Portlets
 				'basic',
 				'users',
 				$username
-			]);
+			], $api_host, false);
 			if ($result->error === 0) {
 				$state = true;
 			} else {
-				$emsg = $result->output;
-				$this->updateError($error_el_id, $emsg);
+				$this->updateError($error_el_id, 'Unable to load API account resource permissions.');
 				return $state;
 			}
 		} elseif ($host_config['auth_type'] === AuthOAuth2::NAME) {
@@ -317,14 +662,21 @@ class Security extends Portlets
 				'oauth2',
 				'clients',
 				$client_id
-			]);
+			], $api_host, false);
 			if ($result->error === 0) {
 				$state = true;
 			} else {
-				$emsg = $result->output;
-				$this->updateError($error_el_id, $emsg);
+				$this->updateError($error_el_id, 'Unable to load API account resource permissions.');
 				return $state;
 			}
+		}
+		if ($result === null) {
+			$this->updateError($error_el_id, 'Unsupported API host authentication type.');
+			return false;
+		}
+		if ($state && !is_object($result->output)) {
+			$this->updateError($error_el_id, 'Invalid API account response.');
+			return false;
 		}
 		if ($state) {
 			$misc = $this->getModule('misc');
@@ -335,188 +687,49 @@ class Security extends Portlets
 				[$items]
 			);
 		}
+		return $state;
 	}
 
+
 	/**
-	 * Save API host resource permissions.
+	 * Save the already checked Console configuration and reload its Director.
 	 *
-	 * @param object $control control to set permissions
 	 * @param string $api_host API host name
+	 * @param array $prepared prepared access data
 	 * @param string $error_el_id error element identifier
+	 * @return string Console name or empty string on error
 	 */
-	protected function saveAPIHostResourcePermissions($control, $api_host, $error_el_id)
+	protected function setJobResourceAccess($api_host, array $prepared, $error_el_id)
 	{
-		$host_config = $this->getModule('host_config')->getHostConfig($api_host);
-		if (count($host_config) == 0) {
-			$emsg = "API host $api_host does not exist";
-			$this->updateError($error_el_id, $emsg);
-			return;
-		}
-		$result = null;
-		if ($host_config['auth_type'] === AuthBasic::NAME) {
-			$username = $host_config['login'];
-			$result = $this->getModule('api')->get([
-				'basic',
-				'users',
-				$username
-			]);
-			if ($result->error === 0) {
-				$perms = $control->getPermissions();
-				$user = (array) $result->output;
-				$config = array_merge($user, $perms);
-				$result = $this->getModule('api')->set([
-					'basic',
-					'users',
-					$username
-				], $config);
-			}
-		} elseif ($host_config['auth_type'] === AuthOAuth2::NAME) {
-			$client_id = $host_config['client_id'];
-			$result = $this->getModule('api')->get([
-				'oauth2',
-				'clients',
-				$client_id
-			]);
-			if ($result->error === 0) {
-				$perms = $control->getPermissions();
-				$user = (array) $result->output;
-				$config = array_merge($user, $perms);
-				$result = $this->getModule('api')->set([
-					'oauth2',
-					'clients',
-					$client_id
-				], $config);
-			}
-		}
-		if (is_object($result) && $result->error !== 0) {
-			$emsg = $result->output;
-			$this->updateError($error_el_id, $emsg);
-		}
-	}
-
-	/**
-	 * Set resource access for given jobs.
-	 * Create console with the jobs and all dependent resources (Clients, Filesets...etc)
-	 *
-	 * @param string $api_host api host name
-	 * @param array $jobs job names
-	 * @param string $error_el_id error element identifier
-	 * @return string console name or empty string on error
-	 */
-	protected function setJobResourceAccess($api_host, $jobs, $error_el_id)
-	{
-		$api = $this->getModule('api');
-		$result = $api->get([
-			'config',
-			'dir',
-			'Job',
-			'?apply_jobdefs=1'
-		], $api_host);
-
-		if ($result->error !== 0) {
-			$emsg = $result->output;
-			$this->updateError($error_el_id, $emsg);
+		$config = $prepared['config'];
+		$config['Password'] = $this->getModule('crypto')->getRandomString(40);
+		$config_json = json_encode($config);
+		if ($config_json === false) {
+			$this->updateError($error_el_id, 'Unable to prepare Console configuration.');
 			return '';
 		}
-
-		$acls_base = [
-			'Name' => 'Console - ' . $api_host,
-			'Password' => $this->getModule('crypto')->getRandomString(40),
-			'JobAcl' => [],
-			'ClientAcl' => [],
-			'StorageAcl' => [],
-			'FilesetAcl' => [],
-			'PoolAcl' => [],
-			'ScheduleAcl' => []
-		];
-		$to_new_acls = [
-			'CatalogAcl' => ['*all*'],
-			'WhereAcl' => ['*all*'],
-			'CommandAcl' => JobInfo::COMMAND_ACL_USED_BY_WEB
-		];
-		for ($i = 0; $i < count($jobs); $i++) {
-			for ($j = 0; $j < count($result->output); $j++) {
-				if ($result->output[$j]->Job->Name === $jobs[$i]) {
-					// job
-					$acls_base['JobAcl'][] = $result->output[$j]->Job->Name;
-					// client
-					if (!in_array($result->output[$j]->Job->Client, $acls_base['ClientAcl'])) {
-						$acls_base['ClientAcl'][] = $result->output[$j]->Job->Client;
-					}
-					// storage
-					$acls_base['StorageAcl'] = array_merge($acls_base['StorageAcl'], $result->output[$j]->Job->Storage);
-					$acls_base['StorageAcl'] = array_unique($acls_base['StorageAcl']);
-					$acls_base['StorageAcl'] = array_values($acls_base['StorageAcl']);
-					// fileset
-					if (!in_array($result->output[$j]->Job->Fileset, $acls_base['FilesetAcl'])) {
-						$acls_base['FilesetAcl'][] = $result->output[$j]->Job->Fileset;
-					}
-					// pool
-					if (!in_array($result->output[$j]->Job->Pool, $acls_base['PoolAcl'])) {
-						$acls_base['PoolAcl'][] = $result->output[$j]->Job->Pool;
-					}
-					// schedule
-					if (property_exists($result->output[$j]->Job, 'Schedule') && !in_array($result->output[$j]->Job->Schedule, $acls_base['ScheduleAcl'])) {
-						$acls_base['ScheduleAcl'][] = $result->output[$j]->Job->Schedule;
-					}
-					break;
-				}
-			}
+		$endpoint = ['config', 'dir', 'Console', $prepared['name']];
+		$api = $this->getModule('api');
+		if ($prepared['exists']) {
+			$result = $api->set($endpoint, ['config' => $config_json], $api_host, false);
+		} else {
+			$result = $api->create($endpoint, ['config' => $config_json], $api_host, false);
 		}
-
-		// Add default fields for new Console ACL
-		$acls = array_merge($acls_base, $to_new_acls);
-
-		$result = $api->create([
-			'config',
-			'dir',
-			'Console',
-			$acls_base['Name']
-		], [
-			'config' => json_encode($acls)
-		], $api_host);
-
-		if ($result->error === 0) {
-			$api->set(['console'], ['reload']);
-		} elseif ($result->error === BaculaConfigError::ERROR_CONFIG_ALREADY_EXISTS) {
-			// Config exists, so try to update it
-			$result = $api->get([
-				'config',
-				'dir',
-				'Console',
-				$acls_base['Name']
-			], $api_host);
-
-			if ($result->error === 0) {
-				$console = json_decode(json_encode($result->output), true);
-
-				// overwrite base console directives (JobAcl, ClientAcl, StorageAcl...etc) using new values
-				foreach ($acls_base as $directive_name => $directive_value) {
-					$console[$directive_name] = $directive_value;
-				}
-
-				$result = $api->set([
-					'config',
-					'dir',
-					'Console',
-					$acls_base['Name']
-				], [
-					'config' => json_encode($console)
-				], $api_host);
-
-				if ($result->error === 0) {
-					$api->set(['console'], ['reload']);
-				}
-			}
+		if ($result->error !== 0) {
+			$this->updateError($error_el_id, 'Unable to save Console configuration. Existing access may have been partially affected.');
+			return '';
 		}
-
-		$ret = $acls_base['Name'];
-		if ($result->error != 0) {
-			$emsg = $result->output;
-			$this->updateError($error_el_id, $emsg);
-			$ret = '';
+		$director = $prepared['director'];
+		$reload = $api->set([
+			'console',
+			'?director=' . rawurlencode($director)
+		], ['reload'], $api_host, false);
+		if ($reload->error !== 0 || !is_array($reload->output) || count($reload->output) !== 1 ||
+			!is_string($reload->output[0]) || !preg_match('/^\*?reload$/i', trim($reload->output[0]))) {
+			$this->updateError($error_el_id, 'Director reload could not be confirmed. Console configuration may have been partially applied.');
+			return '';
 		}
-		return $ret;
+		return $prepared['name'];
 	}
 
 	/**
@@ -526,129 +739,85 @@ class Security extends Portlets
 	 * @param string $api_host API host name
 	 * @param string $console console name
 	 * @param string $error_el_id error message container element identifier
+	 * @param string $director Director name for restricted access
+	 * @param array|null $expected_jobs selected Jobs for a generated Console
+	 * @param string|null $oauth_name existing OAuth2 client name
 	 * @return bool console setting state, true for success, otherwise false
 	 */
-	protected function setResourceConsole($api_host, $console = '', $error_el_id = '')
+	protected function setResourceConsole($api_host, $console = '', $error_el_id = '', $director = '', ?array $expected_jobs = null, ?string $oauth_name = null): bool
 	{
-		$state = false;
 		$host_config = $this->getModule('host_config')->getHostConfig($api_host);
-		if (count($host_config) == 0) {
-			$emsg = "API host $api_host does not exist";
-			$this->updateError($error_el_id, $emsg);
-			return $state;
+		if (count($host_config) === 0) {
+			$this->updateError($error_el_id, 'Selected API host does not exist.');
+			return false;
 		}
-
-		$result = $this->getModule('api')->get(['directors'], $api_host);
-		if ($result->error !== 0) {
-			$emsg = $result->output;
-			$this->updateError($error_el_id, $emsg);
-			return $state;
+		$misc = $this->getModule('misc');
+		if (!is_string($console) || ($console !== '' && !$misc->isValidName($console))) {
+			$this->updateError($error_el_id, 'Invalid Console name.');
+			return false;
 		}
-		$director = $result->output[0];
+		if ($console !== '' && (!is_string($director) || !$misc->isValidName($director))) {
+			$this->updateError($error_el_id, 'Invalid Director name.');
+			return false;
+		}
 		if ($host_config['auth_type'] === AuthBasic::NAME) {
 			$username = $host_config['login'];
-			$config = [
-				'username' => $username,
-				'bconsole_cfg_path' => ''
-			];
-			if (!empty($console) && !empty($director)) {
-				$config['console'] = $console;
-				$config['director'] = $director;
-			}
-			$result = $this->getModule('api')->set([
-				'basic',
-				'users',
-				$username
-			], $config, $api_host);
-			if ($result->error === 0) {
-				$state = true;
-			} else {
-				$emsg = $result->output;
-				$this->updateError($error_el_id, $emsg);
-				return $state;
-			}
+			$config = ['username' => $username];
+			$endpoint = ['basic', 'users', $username];
 		} elseif ($host_config['auth_type'] === AuthOAuth2::NAME) {
+			if ($oauth_name === null) {
+				$this->updateError($error_el_id, 'Unable to determine OAuth2 client name.');
+				return false;
+			}
 			$client_id = $host_config['client_id'];
-			$config = [
-				'client_id' => $client_id,
-				'bconsole_cfg_path' => ''
-			];
-			if (!empty($console) && !empty($director)) {
-				$config['console'] = $console;
-				$config['director'] = $director;
-			}
-			$result = $this->getModule('api')->set([
-				'oauth2',
-				'clients',
-				$client_id
-			], $config, $api_host);
-
+			$config = ['client_id' => $client_id, 'name' => $oauth_name];
+			$endpoint = ['oauth2', 'clients', $client_id];
+		} else {
+			$this->updateError($error_el_id, 'Unsupported API host authentication type.');
+			return false;
+		}
+		if ($console === '') {
+			$config['bconsole_cfg_path'] = '';
+		} else {
+			$config['console'] = $console;
+			$config['director'] = $director;
+		}
+		$result = $this->getModule('api')->set($endpoint, $config, $api_host, false);
+		if ($result->error !== 0) {
+			$this->updateError($error_el_id, 'Unable to assign Console ACL. Changes may have been partially applied.');
+			return false;
+		}
+		if ($host_config['auth_type'] === AuthOAuth2::NAME) {
 			$oa2 = new OAuth2Record();
 			$oa2::deleteByPk($api_host);
-
-			if ($result->error === 0) {
-				$state = true;
-			} else {
-				$emsg = $result->output;
-				$this->updateError($error_el_id, $emsg);
-				return $state;
+		}
+		if ($console !== '') {
+			$jobs = $this->getModule('api')->get(['jobs', 'resnames'], $api_host, false);
+			$directors = is_object($jobs->output) ? (array) $jobs->output : [];
+			if ($jobs->error !== 0 || count($directors) !== 1 ||
+				!key_exists($director, $directors) || !is_array($directors[$director])) {
+				$this->updateError($error_el_id, 'Assigned Console access could not be confirmed. Changes may have been partially applied.');
+				return false;
+			}
+			$actual_jobs = $directors[$director];
+			foreach ($actual_jobs as $job) {
+				if (!is_string($job) || $job === '') {
+					$this->updateError($error_el_id, 'Assigned Console access could not be confirmed. Changes may have been partially applied.');
+					return false;
+				}
+			}
+			if ($expected_jobs !== null) {
+				$expected = array_values(array_unique($expected_jobs));
+				$actual = array_values(array_unique($actual_jobs));
+				sort($expected, SORT_STRING);
+				sort($actual, SORT_STRING);
+				if ($expected !== $actual) {
+					$this->updateError($error_el_id, 'Effective Job access differs from the selected Jobs. Changes may have been partially applied.');
+					return false;
+				}
 			}
 		}
-		return $state;
+		return true;
 	}
 
-	/**
-	 * Unassign console from API host (internal);
-	 *
-	 * @param string $api_host API host name
-	 * @return bool true if console unassigned successfully, otherwise false
-	 */
-	protected function unassignAPIHostConsoleInternal($api_host)
-	{
-		$host_config = $this->getModule('host_config')->getHostConfig($api_host);
-		if (count($host_config) == 0) {
-			// API host does not exist
-			return;
-		}
-
-		$state = false;
-		if ($host_config['auth_type'] === AuthBasic::NAME) {
-			$basic_users_result = $this->getModule('api')->get(
-				['basic', 'users', $host_config['login']],
-				$api_host
-			);
-			if ($basic_users_result->error !== 0) {
-				return $state;
-			}
-			$basic_users_result->output->bconsole_cfg_path = '';
-
-			$basic_users_result = $this->getModule('api')->set(
-				['basic', 'users', $host_config['login']],
-				(array) $basic_users_result->output,
-				$api_host
-			);
-			$state = ($basic_users_result->error === 0);
-		} elseif ($host_config['auth_type'] === AuthOAuth2::NAME) {
-			$oauth2_client_result = $this->getModule('api')->get(
-				['oauth2', 'clients', $host_config['client_id']],
-				$api_host
-			);
-			if ($oauth2_client_result->error !== 0) {
-				return $state;
-			}
-			$oauth2_client_result->output->bconsole_cfg_path = '';
-
-			$oauth2_client_result = $this->getModule('api')->set(
-				['oauth2', 'clients', $host_config['client_id']],
-				(array) $oauth2_client_result->output,
-				$api_host
-			);
-
-			$oa2 = new OAuth2Record();
-			$oa2::deleteByPk($api_host);
-
-			$state = ($oauth2_client_result->error === 0);
-		}
-		return $state;
-	}
 }

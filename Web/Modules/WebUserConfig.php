@@ -193,6 +193,31 @@ class WebUserConfig extends ConfigFileModule
 	}
 
 	/**
+	 * Count Web users assigned to an API host, directly or through groups.
+	 * Each user is counted once even when several groups contain the host.
+	 *
+	 * @param string $api_host API host name
+	 * @return int number of assigned users
+	 */
+	public function getAPIHostUserCount(string $api_host): int
+	{
+		$groups = $this->getModule('host_group_config');
+		$count = 0;
+		foreach ($this->getConfig() as $user) {
+			$hosts = [];
+			if ($user['api_hosts_method'] === self::API_HOST_METHOD_HOSTS) {
+				$hosts = $user['api_hosts'];
+			} elseif ($user['api_hosts_method'] === self::API_HOST_METHOD_HOST_GROUPS && is_array($user['api_host_groups'])) {
+				$hosts = $groups->getAPIHostsByGroups($user['api_host_groups']);
+			}
+			if (in_array($api_host, $hosts, true)) {
+				$count++;
+			}
+		}
+		return $count;
+	}
+
+	/**
 	 * Get organization user identifier.
 	 *
 	 * @param string $org_id organization identifier
