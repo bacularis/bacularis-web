@@ -74,18 +74,14 @@ class DirectiveEditableComboBox extends DirectiveTemplate
 		}
 		$this->DirectiveCombo->DataSource = $items;
 
-		$directive_value = $this->getDirectiveValue();
+		$directive_value = $this->getDirectiveValue() ?? '';
 		$default_value = $this->getDefaultValue();
 		if ($in_config === false && empty($directive_value)) {
 			if ($default_value !== 0) {
-				$directive_value = $default_value;
+				$directive_value = $default_value ?? '';
 			} else {
 				$directive_value = '';
 			}
-		}
-		if ($resource && $in_config && is_string($directive_value) && $directive_value !== '' && !$this->DirectiveCombo->DataSource->contains($directive_value)) {
-			// This is for resource directives if user is not allowed to read the resource list
-			$this->DirectiveCombo->DataSource->add($directive_value, $directive_value);
 		}
 		if (!empty($directive_value)) {
 			$this->DirectiveCombo->setSelectedValue($directive_value);

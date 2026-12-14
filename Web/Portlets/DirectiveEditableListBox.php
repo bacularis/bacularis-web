@@ -64,25 +64,13 @@ class DirectiveEditableListBox extends DirectiveTemplate
 		}
 		$this->DirectiveCombo->DataSource = array_combine($items, $items);
 
-		$directive_value = $this->getDirectiveValue();
+		$directive_value = $this->getDirectiveValue() ?? [];
 		$default_value = $this->getDefaultValue();
 		if ($in_config === false) {
 			if ($default_value !== 0) {
-				$directive_value = $default_value;
+				$directive_value = $default_value ?? [];
 			} else {
 				$directive_value = [];
-			}
-		}
-
-		if ($resource && $in_config && is_array($directive_value)) {
-			// This is for resource directives if user is not allowed to read the resource list
-			for ($i = 0; $i < count($directive_value); $i++) {
-				if (!$this->DirectiveCombo->DataSource->contains($directive_value[$i])) {
-					$this->DirectiveCombo->DataSource->add(
-						$directive_value[$i],
-						$directive_value[$i]
-					);
-				}
 			}
 		}
 

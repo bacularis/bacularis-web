@@ -88,7 +88,7 @@ class DirectiveComboBox extends DirectiveTemplate
 		$default_value = $this->getDefaultValue();
 		if ($in_config === false && empty($directive_value)) {
 			if ($default_value !== 0) {
-				$directive_value = $default_value;
+				$directive_value = $default_value ?? '';
 			} else {
 				$directive_value = '';
 			}

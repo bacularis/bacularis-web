@@ -63,14 +63,10 @@ class DirectiveEditableOrderedListBox extends DirectiveTemplate
 		$default_value = $this->getDefaultValue();
 		if ($in_config === false) {
 			if ($default_value !== 0) {
-				$directive_value = $default_value;
+				$directive_value = $default_value ?? [];
 			} else {
 				$directive_value = [];
 			}
-		}
-
-		if ($resource && $in_config && is_array($directive_value)) {
-			$items = array_merge($items, $directive_value);
 		}
 
 		/**
