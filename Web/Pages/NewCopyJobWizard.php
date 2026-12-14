@@ -320,7 +320,7 @@ class NewCopyJobWizard extends BaculumWebPage
 		$jobs = [];
 		if ($result->error === 0) {
 			for ($i = 0; $i < count($result->output); $i++) {
-				if ($result->output[$i]->jobtype != '66') {
+				if ($result->output[$i]->jobtype != Miscellaneous::BACKUP_JOB_TYPE_NUM) {
 					continue;
 				}
 				$jobs[] = [
