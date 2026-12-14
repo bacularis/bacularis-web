@@ -5,6 +5,7 @@
 	<url ServiceParameter="OIDCRedirect" pattern="web/oidc/{org}/redirect" parameters.org="[\w\-]+" />
 	<url ServiceParameter="OIDCLogout" pattern="web/oidc/{org}/logout" parameters.org="[\w\-]+" />
 	<url ServiceParameter="SelectAPIHost" pattern="web/api-host/" />
+	<url ServiceParameter="Overview" pattern="web/overview/" />
 	<url ServiceParameter="JobList" pattern="web/job/" />
 	<url ServiceParameter="JobList" pattern="web/job/history/" />
 	<url ServiceParameter="JobView" pattern="web/job/history/{jobid}/{job}/" parameters.jobid="\d+" parameters.job="[a-zA-Z0-9:.\-_ ]+" />

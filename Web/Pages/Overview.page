@@ -1,0 +1,95 @@
+<%@ MasterClass="Bacularis\Web\Layouts\Main" Theme="Baculum-v2"%>
+<com:TContent ID="Main">
+	<!-- Header -->
+	<com:Bacularis.Web.Portlets.PageHeader
+		Icon="fa-solid fa-chart-simple fa-fw"
+		Title="Overview"
+		CssClass="w3-show-inline-block"
+	/>
+	<div class="w3-bar w3-green w3-margin-bottom">
+		<button id="btn_protection_overview" type="button" class="w3-bar-item w3-button tab_btn w3-grey" onclick="W3Tabs.open(this.id, 'protection_overview'); load_protection_overview(false);"><%[ Protection overview ]%></button>
+	</div>
+	<div class="w3-container tab_item" id="protection_overview">
+		<p><%[ Assess the protection and recoverability of your backup environment. ]%></p>
+		<div id="protection_overview_portlets" class="w3-row-padding">
+			<div class="w3-half w3-margin-bottom">
+				<com:Bacularis.Web.Portlets.BackupCoverageBox
+					ID="BackupCoverage"
+					MaxItems="0"
+					AutoLoad="true"
+					AutoRefresh="false"
+					ShowHeader="true"
+					ShowDetails="true"
+					Compact="false"
+				/>
+			</div>
+			<div class="w3-half w3-margin-bottom">
+				<com:Bacularis.Web.Portlets.BackupFreshnessBox
+					ID="BackupFreshness"
+					MaxItems="0"
+					MaxAge="0"
+					AutoLoad="true"
+					AutoRefresh="true"
+					RefreshInterval="120"
+					ShowHeader="true"
+					ShowDetails="true"
+					Compact="false"
+				/>
+			</div>
+			<div class="w3-half w3-margin-bottom">
+				<com:Bacularis.Web.Portlets.RecoveryPointsBox
+					ID="RecoveryPoints"
+					MaxItems="0"
+					MaxAge="0"
+					AutoLoad="true"
+					AutoRefresh="true"
+					RefreshInterval="120"
+					ShowHeader="true"
+					ShowDetails="true"
+					Compact="false"
+				/>
+			</div>
+			<div class="w3-half w3-margin-bottom">
+				<com:Bacularis.Web.Portlets.RestoreVerificationBox
+					ID="RestoreVerification"
+					MaxItems="0"
+					MaxAge="0"
+					AutoLoad="true"
+					AutoRefresh="true"
+					RefreshInterval="120"
+					ShowHeader="true"
+					ShowDetails="true"
+					Compact="false"
+				/>
+			</div>
+		</div>
+	</div>
+<style>
+#protection_overview_portlets {
+	display: flex;
+	flex-wrap: wrap;
+}
+#protection_overview_portlets > .w3-half {
+	display: flex;
+}
+#protection_overview_portlets > .w3-half > .w3-card {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+}
+#protection_overview_portlets > .w3-half > .w3-card > div[id$="_content"] {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+}
+#protection_overview_portlets > .w3-half > .w3-card > div[id$="_content"] > .w3-row:first-child {
+	flex: 1;
+}
+</style>
+<script>
+function load_protection_overview(initial) {
+	const section = document.getElementById('protection_overview');
+	document.dispatchEvent(new CustomEvent('OnPortletDataLoad', {detail: {section: section, initial: initial}}));
+}
+</script>
+</com:TContent>
