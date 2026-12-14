@@ -4331,6 +4331,9 @@ msgstr "Job size and files per day"
 msgid "Last successful job"
 msgstr "Last successful job"
 
+msgid "Last success"
+msgstr "Last success"
+
 msgid "hour"
 msgstr "hour"
 
@@ -4348,6 +4351,9 @@ msgstr "%time ago"
 
 msgid "Last failed job"
 msgstr "Last failed job"
+
+msgid "Last failure"
+msgstr "Last failure"
 
 msgid "Rerun"
 msgstr "Rerun"
@@ -7595,6 +7601,117 @@ msgstr "Source"
 msgid "Additional restore options"
 msgstr "Additional restore options"
 
+msgid "Job settings"
+msgstr "Job settings"
+
+msgid "Enable job freshness assessment"
+msgstr "Enable job freshness assessment"
+
+msgid "Show job freshness indicators in the job list"
+msgstr "Show job freshness indicators in the job list"
+
+msgid "Default job freshness settings"
+msgstr "Default job freshness settings"
+
+msgid "These settings apply to all configured jobs without corresponding individual values. Set maximum age to zero to disable freshness assessment; set optional thresholds to zero to disable them."
+msgstr "These settings apply to all configured jobs without corresponding individual values. Set maximum age to zero to disable freshness assessment; set optional thresholds to zero to disable them."
+
+msgid "Maximum age"
+msgstr "Maximum age"
+
+msgid "Maximum age (RPO)"
+msgstr "Maximum age (RPO)"
+
+msgid "Notice threshold"
+msgstr "Notice threshold"
+
+msgid "Warning threshold"
+msgstr "Warning threshold"
+
+msgid "Job freshness"
+msgstr "Job freshness"
+
+msgid "Maximum allowed time since the last successful execution of this job. Set maximum age to zero to disable freshness assessment; set optional thresholds to zero to disable them."
+msgstr "Maximum allowed time since the last successful execution of this job. Set maximum age to zero to disable freshness assessment; set optional thresholds to zero to disable them."
+
+msgid "Reset to defaults"
+msgstr "Reset to defaults"
+
+msgid "Reset to defaults copies the current global settings to this job."
+msgstr "Reset to defaults copies the current global settings to this job."
+
+msgid "Unable to save Job Settings."
+msgstr "Unable to save Job Settings."
+
+msgid "Job Settings were saved, but application switches could not be saved."
+msgstr "Job Settings were saved, but application switches could not be saved."
+
+msgid "Application features were saved, but Job Settings were not saved: %s"
+msgstr "Application features were saved, but Job Settings were not saved: %s"
+
+msgid "Global Job Settings were saved, but application features could not be saved."
+msgstr "Global Job Settings were saved, but application features could not be saved."
+
+msgid "Unable to save application features settings."
+msgstr "Unable to save application features settings."
+
+msgid "Cannot read Job Settings configuration."
+msgstr "Cannot read Job Settings configuration."
+
+msgid "Job Settings values must be nonnegative integers."
+msgstr "Job Settings values must be nonnegative integers."
+
+msgid "Job Settings value exceeds the supported range."
+msgstr "Job Settings value exceeds the supported range."
+
+msgid "Invalid freshness threshold order. Maximum age must be greater than each enabled threshold. When both thresholds are enabled, Warning threshold must be greater than Notice threshold. A value of zero disables an optional threshold. If Maximum age is zero, both thresholds must also be zero."
+msgstr "Invalid freshness threshold order. Maximum age must be greater than each enabled threshold. When both thresholds are enabled, Warning threshold must be greater than Notice threshold. A value of zero disables an optional threshold. If Maximum age is zero, both thresholds must also be zero."
+
+msgid "Invalid time period or unsupported range."
+msgstr "Invalid time period or unsupported range."
+
+msgid "Unable to load Directors."
+msgstr "Unable to load Directors."
+
+msgid "Job context changed. Open Job settings again."
+msgstr "Job context changed. Open Job settings again."
+
+msgid "Global Job Settings conflict with job \"%s\" on API host \"%s\" and Director \"%s\"."
+msgstr "Global Job Settings conflict with job \"%s\" on API host \"%s\" and Director \"%s\"."
+
+msgid "Invalid Job Settings resource context."
+msgstr "Invalid Job Settings resource context."
+
+msgid "Director is not available on the selected API host."
+msgstr "Director is not available on the selected API host."
+
+msgid "Job is not available."
+msgstr "Job is not available."
+
+msgid "Invalid job type."
+msgstr "Invalid job type."
+
+msgid "Unable to load jobs."
+msgstr "Unable to load jobs."
+
+msgid "Open Job settings again."
+msgstr "Open Job settings again."
+
+msgid "API host or Director changed. Open Job settings again."
+msgstr "API host or Director changed. Open Job settings again."
+
+msgid "Access denied."
+msgstr "Access denied."
+
+msgid "Invalid job name."
+msgstr "Invalid job name."
+
+msgid "Invalid Job Settings values."
+msgstr "Invalid Job Settings values."
+
+msgid "Global Job Settings conflict with individual settings."
+msgstr "Global Job Settings conflict with individual settings."
+
 msgid "DB size:"
 msgstr "DB size:"
 
@@ -8065,3 +8182,580 @@ msgstr "Exhausted use"
 
 msgid "Restore test:"
 msgstr "Restore test:"
+
+msgid "Error while loading data."
+msgstr "Error while loading data."
+
+msgid "Backup coverage"
+msgstr "Backup coverage"
+
+msgid "This overview shows backup job configuration, not backup success or recoverability. Clients without backup jobs may be intended for restore operations only."
+msgstr "This overview shows backup job configuration, not backup success or recoverability. Clients without backup jobs may be intended for restore operations only."
+
+msgid "Clients by backup job configuration"
+msgstr "Clients by backup job configuration"
+
+msgid "Based on clients and backup jobs accessible to the current user."
+msgstr "Based on clients and backup jobs accessible to the current user."
+
+msgid "Enabled clients with enabled backup jobs"
+msgstr "Enabled clients with enabled backup jobs"
+
+msgid "Disabled clients with enabled backup jobs"
+msgstr "Disabled clients with enabled backup jobs"
+
+msgid "Clients with only disabled backup jobs"
+msgstr "Clients with only disabled backup jobs"
+
+msgid "Clients without backup jobs"
+msgstr "Clients without backup jobs"
+
+msgid "No clients found."
+msgstr "No clients found."
+
+msgid "Total clients"
+msgstr "Total clients"
+
+msgid "Configured backup jobs"
+msgstr "Configured backup jobs"
+
+msgid "Enabled backup jobs"
+msgstr "Enabled backup jobs"
+
+msgid "View coverage details"
+msgstr "View coverage details"
+
+msgid "Backup coverage details"
+msgstr "Backup coverage details"
+
+msgid "Client category"
+msgstr "Client category"
+
+msgid "Backup jobs"
+msgstr "Backup jobs"
+
+msgid "Enabled jobs"
+msgstr "Enabled jobs"
+
+msgid "Unable to load backup jobs."
+msgstr "Unable to load backup jobs."
+
+msgid "Unable to load clients."
+msgstr "Unable to load clients."
+
+msgid "Incomplete backup coverage data."
+msgstr "Incomplete backup coverage data."
+
+msgid "Showing %d of %d clients."
+msgstr "Showing %d of %d clients."
+
+msgid "%d of %d clients"
+msgstr "%d of %d clients"
+
+msgid "Backup freshness"
+msgstr "Backup freshness"
+
+msgid "Based on enabled backup jobs assigned to enabled clients and accessible to the current user. Freshness uses effective Job Settings and the scheduled time of the last successful execution. It does not verify backup recoverability."
+msgstr "Based on enabled backup jobs assigned to enabled clients and accessible to the current user. Freshness uses effective Job Settings and the scheduled time of the last successful execution. It does not verify backup recoverability."
+
+msgid "Backup jobs by freshness status"
+msgstr "Backup jobs by freshness status"
+
+msgid "Backup freshness is disabled."
+msgstr "Backup freshness is disabled."
+
+msgid "Enable job freshness assessment in Application settings, Features, Job settings."
+msgstr "Enable job freshness assessment in Application settings, Features, Job settings."
+
+msgid "Contact your administrator to enable job freshness assessment."
+msgstr "Contact your administrator to enable job freshness assessment."
+
+msgid "Within maximum age"
+msgstr "Within maximum age"
+
+msgid "No eligible backup jobs found."
+msgstr "No eligible backup jobs found."
+
+msgid "Total eligible backup jobs"
+msgstr "Total eligible backup jobs"
+
+msgid "Assessed jobs"
+msgstr "Assessed jobs"
+
+msgid "Excluded backup jobs"
+msgstr "Excluded backup jobs"
+
+msgid "View freshness details"
+msgstr "View freshness details"
+
+msgid "Backup freshness details"
+msgstr "Backup freshness details"
+
+msgid "Backup age"
+msgstr "Backup age"
+
+msgid "RPO"
+msgstr "RPO"
+
+msgid "RPO usage is the share of maximum age consumed since the scheduled time of the last successful execution. It does not measure a recoverable data point."
+msgstr "RPO usage is the share of maximum age consumed since the scheduled time of the last successful execution. It does not measure a recoverable data point."
+
+msgid "RPO usage"
+msgstr "RPO usage"
+
+msgid "Freshness status"
+msgstr "Freshness status"
+
+msgid "All"
+msgstr "All"
+
+msgid "Fresh"
+msgstr "Fresh"
+
+msgid "Notice"
+msgstr "Notice"
+
+msgid "Overdue"
+msgstr "Overdue"
+
+msgid "No successful job"
+msgstr "No successful job"
+
+msgid "Not assessed"
+msgstr "Not assessed"
+
+msgid "Unknown"
+msgstr "Unknown"
+
+msgid "%d of %d assessed jobs"
+msgstr "%d of %d assessed jobs"
+
+msgid "%d of %d"
+msgstr "%d of %d"
+
+msgid "Eligibility could not be confirmed for %d backup jobs because client data is unavailable."
+msgstr "Eligibility could not be confirmed for %d backup jobs because client data is unavailable."
+
+msgid "Latest successful job history is unavailable; affected assessments are Unknown."
+msgstr "Latest successful job history is unavailable; affected assessments are Unknown."
+
+msgid "Showing %d of %d backup jobs."
+msgstr "Showing %d of %d backup jobs."
+
+msgid "No successful execution found in the available job history."
+msgstr "No successful execution found in the available job history."
+
+msgid "A reliable freshness assessment is unavailable."
+msgstr "A reliable freshness assessment is unavailable."
+
+msgid "Last successful job completed with warnings."
+msgstr "Last successful job completed with warnings."
+
+msgid "Unable to verify backup freshness context."
+msgstr "Unable to verify backup freshness context."
+
+msgid "Incomplete backup freshness data."
+msgstr "Incomplete backup freshness data."
+
+msgid "Unable to load backup freshness data."
+msgstr "Unable to load backup freshness data."
+
+msgid "The percentage uses assessed jobs; the chart includes all eligible backup jobs."
+msgstr "The percentage uses assessed jobs; the chart includes all eligible backup jobs."
+
+msgid "Job Settings could not be read; affected assessments are Unknown."
+msgstr "Job Settings could not be read; affected assessments are Unknown."
+
+msgid "API host or Director changed. Reload this page."
+msgstr "API host or Director changed. Reload this page."
+
+msgid "%d of %d jobs have a reliable point count."
+msgstr "%d of %d jobs have a reliable point count."
+
+msgid "Backup jobs by number of catalog points"
+msgstr "Backup jobs by number of catalog points"
+
+msgid "Based on successful backup records visible in the Bacula catalog for enabled backup jobs and clients. Point count and history span describe visible catalog history, not guaranteed retention or recoverability. Backup chains can be inspected on demand."
+msgstr "Based on successful backup records visible in the Bacula catalog for enabled backup jobs and clients. Point count and history span describe visible catalog history, not guaranteed retention or recoverability. Backup chains can be inspected on demand."
+
+msgid "Catalog backup points"
+msgstr "Catalog backup points"
+
+msgid "Catalog chain found"
+msgstr "Catalog chain found"
+
+msgid "Catalog chain inspection is incomplete."
+msgstr "Catalog chain inspection is incomplete."
+
+msgid "Configure global or individual freshness thresholds to get started."
+msgstr "Configure global or individual freshness thresholds to get started."
+
+msgid "Configure job freshness"
+msgstr "Configure job freshness"
+
+msgid "File records have been purged for one or more jobs in the backup chain. Catalog-based file selection may be limited."
+msgstr "File records have been purged for one or more jobs in the backup chain. Catalog-based file selection may be limited."
+
+msgid "History span"
+msgstr "History span"
+
+msgid "Incomplete recovery points configuration data."
+msgstr "Incomplete recovery points configuration data."
+
+msgid "Inspect chain"
+msgstr "Inspect chain"
+
+msgid "JobErrors"
+msgstr "JobErrors"
+
+msgid "Jobs with Full backups"
+msgstr "Jobs with Full backups"
+
+msgid "Jobs with backup points"
+msgstr "Jobs with backup points"
+
+msgid "Last full"
+msgstr "Last full"
+
+msgid "Latest point"
+msgstr "Latest point"
+
+msgid "Latest point details are unavailable for some jobs. Refresh to try again."
+msgstr "Latest point details are unavailable for some jobs. Refresh to try again."
+
+msgid "Loading backup chain..."
+msgstr "Loading backup chain..."
+
+msgid "Monitor the age of your backups and identify jobs that reach or exceed your recovery point objectives."
+msgstr "Monitor the age of your backups and identify jobs that reach or exceed your recovery point objectives."
+
+msgid "Multiple backup points"
+msgstr "Multiple backup points"
+
+msgid "No backup points found"
+msgstr "No backup points found"
+
+msgid "No purged file records were reported in the inspected jobs."
+msgstr "No purged file records were reported in the inspected jobs."
+
+msgid "No warnings were detected in the inspected jobs."
+msgstr "No warnings were detected in the inspected jobs."
+
+msgid "Oldest point"
+msgstr "Oldest point"
+
+msgid "One or more jobs in the backup chain completed with warnings. Some data may not have been backed up."
+msgstr "One or more jobs in the backup chain completed with warnings. Some data may not have been backed up."
+
+msgid "Points"
+msgstr "Points"
+
+msgid "Purged file information is incomplete."
+msgstr "Purged file information is incomplete."
+
+msgid "Recovery point details"
+msgstr "Recovery point details"
+
+msgid "Recovery point status"
+msgstr "Recovery point status"
+
+msgid "Recovery points"
+msgstr "Recovery points"
+
+msgid "Retry"
+msgstr "Retry"
+
+msgid "Set up backup freshness"
+msgstr "Set up backup freshness"
+
+msgid "Single backup point"
+msgstr "Single backup point"
+
+msgid "Unable to inspect this backup chain."
+msgstr "Unable to inspect this backup chain."
+
+msgid "Unable to load backup history summary."
+msgstr "Unable to load backup history summary."
+
+msgid "Unable to load backup jobs or clients."
+msgstr "Unable to load backup jobs or clients."
+
+msgid "Unable to load recovery points data."
+msgstr "Unable to load recovery points data."
+
+msgid "Unable to verify recovery points context."
+msgstr "Unable to verify recovery points context."
+
+msgid "View recovery point details"
+msgstr "View recovery point details"
+
+msgid "Warning information is incomplete."
+msgstr "Warning information is incomplete."
+
+msgid "Catalog chain issue: no Full backup was returned for this point."
+msgstr "Catalog chain issue: no Full backup was returned for this point."
+
+msgid "Backup data may still exist on volumes. A full restore may remain possible, but recovery can take longer."
+msgstr "Backup data may still exist on volumes. A full restore may remain possible, but recovery can take longer."
+
+msgid "Enable the assessment of job freshness based on configured thresholds. This feature also enables the Backup freshness view in Protection overview."
+msgstr "Enable the assessment of job freshness based on configured thresholds. This feature also enables the Backup freshness view in Protection overview."
+
+msgid "Display color-coded freshness indicators in the Last success column of the job list. This option requires job freshness assessment to be enabled."
+msgstr "Display color-coded freshness indicators in the Last success column of the job list. This option requires job freshness assessment to be enabled."
+
+msgid "No freshness thresholds have been configured for eligible backup jobs."
+msgstr "No freshness thresholds have been configured for eligible backup jobs."
+
+msgid "Contact your administrator to configure backup freshness thresholds."
+msgstr "Contact your administrator to configure backup freshness thresholds."
+
+msgid "This job completed with warnings."
+msgstr "This job completed with warnings."
+
+msgid "File records have been purged for this job."
+msgstr "File records have been purged for this job."
+
+msgid "%d of %d jobs in the backup chain completed with warnings. Some data may not have been backed up."
+msgstr "%d of %d jobs in the backup chain completed with warnings. Some data may not have been backed up."
+
+msgid "Jobs with warnings in the inspected portion of the chain: %d. Some data may not have been backed up."
+msgstr "Jobs with warnings in the inspected portion of the chain: %d. Some data may not have been backed up."
+
+msgid "File records have been purged for %d of %d jobs in the backup chain. Catalog-based file selection may be limited."
+msgstr "File records have been purged for %d of %d jobs in the backup chain. Catalog-based file selection may be limited."
+
+msgid "Jobs with purged file records in the inspected portion of the chain: %d. Catalog-based file selection may be limited."
+msgstr "Jobs with purged file records in the inspected portion of the chain: %d. Catalog-based file selection may be limited."
+
+msgid "Passed"
+msgstr "Passed"
+
+msgid "Completed with warnings"
+msgstr "Completed with warnings"
+
+msgid "Failed"
+msgstr "Failed"
+
+msgid "Failed during restore"
+msgstr "Failed during restore"
+
+msgid "Failed during verification"
+msgstr "Failed during verification"
+
+msgid "No tests found"
+msgstr "No tests found"
+
+msgid "No restore verification results were found for this recovery point. Only results visible in the catalog to the current user are considered."
+msgstr "No restore verification results were found for this recovery point. Only results visible in the catalog to the current user are considered."
+
+msgid "The final result of restore verification could not be determined."
+msgstr "The final result of restore verification could not be determined."
+
+msgid "Unable to load restore verification results."
+msgstr "Unable to load restore verification results."
+
+msgid "The restore stage failed before native verification could be performed."
+msgstr "The restore stage failed before native verification could be performed."
+
+msgid "The scope describes the historical restore operation, not a guarantee that every file was checked or can be recovered."
+msgstr "The scope describes the historical restore operation, not a guarantee that every file was checked or can be recovered."
+
+msgid "Restore test"
+msgstr "Restore test"
+
+msgid "Restore scope"
+msgstr "Restore scope"
+
+msgid "Result JobId"
+msgstr "Result JobId"
+
+msgid "Single backup"
+msgstr "Single backup"
+
+
+msgid "%d of %d jobs with backup points"
+msgstr "%d of %d jobs with backup points"
+
+msgid "Backup jobs by verification status"
+msgstr "Backup jobs by verification status"
+
+msgid "Backup point status is known for %d of %d eligible jobs."
+msgstr "Backup point status is known for %d of %d eligible jobs."
+
+msgid "Based on restore verification results available in the catalog. A passed test applies to its recorded scope and does not guarantee full recoverability."
+msgstr "Based on restore verification results available in the catalog. A passed test applies to its recorded scope and does not guarantee full recoverability."
+
+msgid "Incomplete restore verification configuration data."
+msgstr "Incomplete restore verification configuration data."
+
+msgid "Latest point failed"
+msgstr "Latest point failed"
+
+msgid "Latest point passed"
+msgstr "Latest point passed"
+
+msgid "Latest point passed with warnings"
+msgstr "Latest point passed with warnings"
+
+msgid "Latest points tested"
+msgstr "Latest points tested"
+
+msgid "No backup points"
+msgstr "No backup points"
+
+msgid "Older point tested"
+msgstr "Older point tested"
+
+msgid "Restore verification details"
+msgstr "Restore verification details"
+
+msgid "Tested point"
+msgstr "Tested point"
+
+msgid "Unable to load latest backup points."
+msgstr "Unable to load latest backup points."
+
+msgid "Unable to load restore verification data."
+msgstr "Unable to load restore verification data."
+
+msgid "Unable to load some restore verification history. Results are marked Unknown where needed."
+msgstr "Unable to load some restore verification history. Results are marked Unknown where needed."
+
+msgid "Unable to verify restore verification context."
+msgstr "Unable to verify restore verification context."
+
+msgid "Verification status"
+msgstr "Verification status"
+
+msgid "View verification details"
+msgstr "View verification details"
+
+msgid "Historical verification result could not be determined."
+msgstr "Historical verification result could not be determined."
+
+msgid "Source backup metadata is unavailable."
+msgstr "Source backup metadata is unavailable."
+
+msgid "Backup point chronology could not be determined."
+msgstr "Backup point chronology could not be determined."
+
+msgid "Restore verification history could not be loaded."
+msgstr "Restore verification history could not be loaded."
+
+msgid "The verification procedure has not produced a conclusive result."
+msgstr "The verification procedure has not produced a conclusive result."
+
+msgid "Latest known result among confirmed older backup points. More recent results may be unavailable."
+msgstr "Latest known result among confirmed older backup points. More recent results may be unavailable."
+
+msgid "Latest successfully verified point in this chain"
+msgstr "Latest successfully verified point in this chain"
+
+msgid "Backup start time"
+msgstr "Backup start time"
+
+msgid "No passed verification results found."
+msgstr "No passed verification results found."
+
+msgid "No passed verification results found in the inspected portion of this chain."
+msgstr "No passed verification results found in the inspected portion of this chain."
+
+msgid "Verification coverage or backup point chronology is incomplete for this chain."
+msgstr "Verification coverage or backup point chronology is incomplete for this chain."
+
+msgid "Verification was not assessed for this chain job."
+msgstr "Verification was not assessed for this chain job."
+
+msgid "Verify TLS certificate"
+msgstr "Verify TLS certificate"
+
+msgid "Verify the API server certificate and hostname when using HTTPS."
+msgstr "Verify the API server certificate and hostname when using HTTPS."
+
+msgid "The connection is encrypted, but the identity of the API server is not verified."
+msgstr "The connection is encrypted, but the identity of the API server is not verified."
+
+msgid "CA certificate file (optional):"
+msgstr "CA certificate file (optional):"
+
+msgid "Absolute path to a trusted CA certificate file on the Bacularis Web server. Leave empty to use the default CA certificates."
+msgstr "Absolute path to a trusted CA certificate file on the Bacularis Web server. Leave empty to use the default CA certificates."
+
+msgid "Invalid TLS verification setting."
+msgstr "Invalid TLS verification setting."
+
+msgid "Invalid CA certificate file path."
+msgstr "Invalid CA certificate file path."
+
+msgid "The CA certificate file must have an absolute local path."
+msgstr "The CA certificate file must have an absolute local path."
+
+msgid "The CA certificate file is not readable."
+msgstr "The CA certificate file is not readable."
+
+msgid "Generate preview"
+msgstr "Generate preview"
+
+msgid "Reload settings"
+msgstr "Reload settings"
+
+msgid "Shared API host"
+msgstr "Shared API host"
+
+msgid "Changes to this API host affect every user assigned to it."
+msgstr "Changes to this API host affect every user assigned to it."
+
+msgid "This API host is assigned to multiple users. Changes to its access settings will affect all of them."
+msgstr "This API host is assigned to multiple users. Changes to its access settings will affect all of them."
+
+msgid "Manage access to Bacula resources through Console ACLs."
+msgstr "Manage access to Bacula resources through Console ACLs."
+
+msgid "Resource permissions saved."
+msgstr "Resource permissions saved."
+
+msgid "Resource access saved."
+msgstr "Resource access saved."
+
+msgid "Manage permissions for reading and modifying Bacula configuration resources."
+msgstr "Manage permissions for reading and modifying Bacula configuration resources."
+
+msgid "This API host will not be limited by an assigned Console ACL. Resource permissions are unchanged."
+msgstr "This API host will not be limited by an assigned Console ACL. Resource permissions are unchanged."
+
+msgid "Update existing Console"
+msgstr "Update existing Console"
+
+msgid "Create new Console"
+msgstr "Create new Console"
+
+msgid "Console access preview"
+msgstr "Console access preview"
+
+msgid "Console name"
+msgstr "Console name"
+
+msgid "Commands"
+msgstr "Commands"
+
+msgid "Filesets"
+msgstr "Filesets"
+
+msgid "Restore paths"
+msgstr "Restore paths"
+
+msgid "All catalogs"
+msgstr "All catalogs"
+
+msgid "All storages"
+msgstr "All storages"
+
+msgid "Any path"
+msgstr "Any path"
+
+msgid "Changes to this API host's access settings will also affect other users assigned to it."
+msgstr "Changes to this API host's access settings will also affect other users assigned to it."
+
+msgid "User configuration was saved, but the password could not be saved."
+msgstr "User configuration was saved, but the password could not be saved."
