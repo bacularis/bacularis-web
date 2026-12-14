@@ -36,7 +36,7 @@ class ConsoleACL
 	 * @param array $jobs selected Job names
 	 * @param string $name managed Console name
 	 * @param string $error error message on failure
-	 * @return array|null configuration, visible ACLs and existence flag
+	 * @return null|array configuration, visible ACLs and existence flag
 	 */
 	public static function prepareForConsole(object $api, string $api_host, array $jobs, string $name, string &$error): ?array
 	{
@@ -70,7 +70,7 @@ class ConsoleACL
 	 * @param array $prepared prepared managed ACLs
 	 * @param string $name managed Console name
 	 * @param string $error error message on failure
-	 * @return array|null configuration, visible ACLs and existence flag
+	 * @return null|array configuration, visible ACLs and existence flag
 	 */
 	public static function resolveConsole(object $api, string $api_host, array $prepared, string $name, string &$error): ?array
 	{
@@ -191,7 +191,7 @@ class ConsoleACL
 	 * @param array $jobs selected Job names
 	 * @param array $job_config effective Job resources indexed by name
 	 * @param string $error error message on failure
-	 * @return array|null prepared ACL directives or null on error
+	 * @return null|array prepared ACL directives or null on error
 	 */
 	public static function prepare(object $api, string $api_host, array $jobs, array $job_config, string &$error): ?array
 	{
@@ -372,7 +372,7 @@ class ConsoleACL
 	 * @param string $api_host target API host
 	 * @param string $type resource type
 	 * @param string $error error message on failure
-	 * @return array|null resources indexed by name or null on error
+	 * @return null|array resources indexed by name or null on error
 	 */
 	private static function readResources(object $api, string $api_host, string $type, string &$error): ?array
 	{

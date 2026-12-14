@@ -355,7 +355,7 @@ class BaculaConfigDirectives extends DirectiveListTemplate
 	 * For not restricted resource access in API host, resources are taken
 	 * only once from all Bacula config.
 	 * For restricted resource access in API host, resources are taken
-	 * one by one according to directives that currently require it. 
+	 * one by one according to directives that currently require it.
 	 *
 	 * @param null|string $host host name
 	 * @param string $component_type component type

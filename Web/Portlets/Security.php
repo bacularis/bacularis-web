@@ -201,7 +201,7 @@ class Security extends Portlets
 	 * Check if Bacula Console ACL is assigned to given API host.
 	 *
 	 * @param string $api_host API host name
-	 * @return bool|null true if assigned, false if unassigned, null on error
+	 * @return null|bool true if assigned, false if unassigned, null on error
 	 */
 	protected function isAPIHostConsole($api_host)
 	{
@@ -261,7 +261,7 @@ class Security extends Portlets
 	 *
 	 * @param string $api_host API host name
 	 * @param string $error_el_id error element identifier
-	 * @return array|null job lists or null on error
+	 * @return null|array job lists or null on error
 	 */
 	protected function getAPIHostJobs($api_host, $error_el_id): ?array
 	{
@@ -310,7 +310,7 @@ class Security extends Portlets
 	 * @param string $api_host API host name
 	 * @param array $jobs selected Job names
 	 * @param string $error_el_id error element identifier
-	 * @return array|null prepared access or null on error
+	 * @return null|array prepared access or null on error
 	 */
 	protected function prepareSelectedResourceAccess($api_host, $jobs, $error_el_id): ?array
 	{
@@ -601,7 +601,7 @@ class Security extends Portlets
 	 * @param object $control control to set jobs
 	 * @param string $api_host API host name
 	 * @param string $error_el_id error element identifier
-	 * @param bool|null $console assigned Console state
+	 * @param null|bool $console assigned Console state
 	 * @return bool true if jobs were loaded
 	 */
 	protected function setAPIHostJobs($control, $api_host, $error_el_id, &$console): bool
@@ -740,8 +740,8 @@ class Security extends Portlets
 	 * @param string $console console name
 	 * @param string $error_el_id error message container element identifier
 	 * @param string $director Director name for restricted access
-	 * @param array|null $expected_jobs selected Jobs for a generated Console
-	 * @param string|null $oauth_name existing OAuth2 client name
+	 * @param null|array $expected_jobs selected Jobs for a generated Console
+	 * @param null|string $oauth_name existing OAuth2 client name
 	 * @return bool console setting state, true for success, otherwise false
 	 */
 	protected function setResourceConsole($api_host, $console = '', $error_el_id = '', $director = '', ?array $expected_jobs = null, ?string $oauth_name = null): bool

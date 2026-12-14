@@ -477,8 +477,11 @@ class APIHostGroups extends Security
 		}
 		$permissions = $this->APIHostGroupResourcePermissions->getPermissions();
 		if (!$this->saveResourcePermissions($api_host, $permissions, $error_id)) {
-			$this->getModule('audit')->audit(AuditLog::TYPE_WARNING, AuditLog::CATEGORY_SECURITY,
-				"API host group Resource permissions change failed. API host: $api_host");
+			$this->getModule('audit')->audit(
+				AuditLog::TYPE_WARNING,
+				AuditLog::CATEGORY_SECURITY,
+				"API host group Resource permissions change failed. API host: $api_host"
+			);
 			return;
 		}
 		$cb = $this->getPage()->getCallbackClient();
@@ -500,7 +503,10 @@ class APIHostGroups extends Security
 				$cb->hide('api_host_group_access_window_error');
 			}
 		}
-		$this->getModule('audit')->audit(AuditLog::TYPE_INFO, AuditLog::CATEGORY_SECURITY,
-			"Save API host group Resource permissions. API host: $api_host");
+		$this->getModule('audit')->audit(
+			AuditLog::TYPE_INFO,
+			AuditLog::CATEGORY_SECURITY,
+			"Save API host group Resource permissions. API host: $api_host"
+		);
 	}
 }

@@ -308,8 +308,7 @@ class BaculaConfigAction
 		?string $host = null,
 		bool $show_error = true,
 		?string $component_name = null
-	): object
-	{
+	): object {
 		$app = Prado::getApplication();
 		$default_host = $app->getUser()->getDefaultAPIHost();
 		$api_host = is_null($host) ? $default_host : $host;
@@ -409,8 +408,7 @@ class BaculaConfigAction
 		string $resource_type,
 		string $resource_name,
 		?string $component_name = null
-	): void
-	{
+	): void {
 		if ($component_type === 'dir') {
 			switch ($resource_type) {
 				case 'Job': {

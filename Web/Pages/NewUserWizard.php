@@ -1069,7 +1069,7 @@ class NewUserWizard extends BaculumWebPage
 	 *
 	 * @param string $api_host target API host
 	 * @param array $jobs selected Job names
-	 * @return array|null prepared access or null on error
+	 * @return null|array prepared access or null on error
 	 */
 	private function prepareWizardConsole($api_host, $jobs): ?array
 	{
@@ -1157,8 +1157,8 @@ class NewUserWizard extends BaculumWebPage
 	 * @param string $api_host API host name
 	 * @param string $console Console name; empty means full access
 	 * @param string $director Director name for restricted access
-	 * @param array|null $expected_jobs selected Jobs for a generated Console
-	 * @param string|null $oauth_name verified OAuth2 client name
+	 * @param null|array $expected_jobs selected Jobs for a generated Console
+	 * @param null|string $oauth_name verified OAuth2 client name
 	 * @return bool true on success
 	 */
 	private function setResourceConsole($api_host, $console = '', $director = '', ?array $expected_jobs = null, ?string $oauth_name = null): bool

@@ -81,8 +81,8 @@ class HostConfig extends ConfigFileModule
 	 * Validate and read optional TLS settings for an API host.
 	 *
 	 * @param array $host_config API host configuration
-	 * @return array TLS settings with verify and ca_file keys
 	 * @throws \InvalidArgumentException if the TLS settings are invalid
+	 * @return array TLS settings with verify and ca_file keys
 	 */
 	public static function getTLSSettings(array $host_config): array
 	{

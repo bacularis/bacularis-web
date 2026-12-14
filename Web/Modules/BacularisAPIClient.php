@@ -118,9 +118,9 @@ class BacularisAPIClient extends WebModule
 	 * For data requests is used cURL interface.
 	 *
 	 * @param array $host_cfg API host config parameters
-	 * @return resource connection handler
 	 * @throws \InvalidArgumentException if the TLS settings are invalid
 	 * @throws \RuntimeException if the cURL connection cannot be configured
+	 * @return resource connection handler
 	 */
 	public function getConnection(array $host_cfg)
 	{
