@@ -16,6 +16,7 @@
 namespace Bacularis\Web\Modules;
 
 use Bacularis\Common\Modules\AuditLog;
+use Bacularis\Common\Modules\Logging;
 use Bacularis\Common\Modules\PluginConfigBase;
 use Prado\Prado;
 
@@ -297,11 +298,31 @@ class BaculaConfigAction
 	 * @param string $resource_name resource name
 	 * @param null|string $host API host name to send request
 	 * @param bool $show_error if true then it shows error as HTML error page
+	 * @param null|string $component_name name of the modified Bacula component
 	 * @return object command result with output and error
 	 */
-	public static function removeResource(string $component_type, string $resource_type, string $resource_name, ?string $host = null, bool $show_error = true): object
+	public static function removeResource(
+		string $component_type,
+		string $resource_type,
+		string $resource_name,
+		?string $host = null,
+		bool $show_error = true,
+		?string $component_name = null
+	): object
 	{
 		$app = Prado::getApplication();
+		$default_host = $app->getUser()->getDefaultAPIHost();
+		$api_host = is_null($host) ? $default_host : $host;
+		$session = $app->getSession();
+		if (is_null($component_name) && is_null($host)) {
+			$component_name = $session->contains($component_type) ? $session->itemAt($component_type) : null;
+		}
+		if ($component_type === 'dir' && $api_host === $default_host) {
+			$current_director = $session->contains('director') ? $session->itemAt('director') : null;
+			if ($component_name !== $current_director) {
+				$component_name = null;
+			}
+		}
 		$misc = $app->getModule('misc');
 		$component_full_type = $misc->getComponentFullName($component_type);
 
@@ -334,6 +355,13 @@ class BaculaConfigAction
 		$amsg = "%s Host: {$host}, Component: {$component_full_type}, Resource: {$resource_type}, Name: {$resource_name}";
 		$audit = $app->getModule('audit');
 		if ($success) {
+			self::cleanupResource(
+				$api_host,
+				$component_type,
+				$resource_type,
+				$resource_name,
+				$component_name
+			);
 			// Post-remove job actions
 			$plugin_manager->callPluginActionByType(
 				PluginConfigBase::PLUGIN_TYPE_RUN_ACTION,
@@ -362,5 +390,91 @@ class BaculaConfigAction
 			);
 		}
 		return $result;
+	}
+
+	/**
+	 * Clean up data after a Bacula resource was deleted.
+	 * Cleanup failures do not change the result of the Bacula operation.
+	 *
+	 * @param null|string $host API host used for deletion
+	 * @param string $component_type Bacula component type
+	 * @param string $resource_type Bacula resource type
+	 * @param string $resource_name deleted resource name
+	 * @param null|string $component_name Bacula component name
+	 * @return void
+	 */
+	public static function cleanupResource(
+		?string $host,
+		string $component_type,
+		string $resource_type,
+		string $resource_name,
+		?string $component_name = null
+	): void
+	{
+		if ($component_type === 'dir') {
+			switch ($resource_type) {
+				case 'Job': {
+					self::cleanupJob($host, $resource_name, $component_name);
+					break;
+				}
+			}
+		}
+	}
+
+	/**
+	 * Clean up data belonging to a configured Job.
+	 *
+	 * @param null|string $host API host used for deletion
+	 * @param string $job_name deleted Job name
+	 * @param null|string $director Director whose configuration was changed
+	 * @return void
+	 */
+	private static function cleanupJob(?string $host, string $job_name, ?string $director): void
+	{
+		self::cleanupJobSettings($host, $job_name, $director);
+	}
+
+	/**
+	 * Remove settings after a configured Job resource was deleted.
+	 *
+	 * @param null|string $api_host API host used for deletion
+	 * @param string $job_name deleted Job name
+	 * @param null|string $director Director whose configuration was changed
+	 * @return void
+	 */
+	private static function cleanupJobSettings(?string $api_host, string $job_name, ?string $director): void
+	{
+		$context = sprintf(
+			'Job "%s" on API host "%s" and Director "%s"',
+			$job_name,
+			$api_host ?? '',
+			$director ?? ''
+		);
+		$warning = null;
+		if (!is_string($api_host) || $api_host === '' || !is_string($director) || $director === '') {
+			$warning = 'incomplete resource context';
+		} else {
+			try {
+				$app = Prado::getApplication();
+				$module = $app->getModule('job_settings');
+				$result = $module->removeJobSettings($api_host, $director, $job_name);
+				if (!$result) {
+					$warning = 'configuration write failed';
+				}
+			} catch (\Throwable $e) {
+				$warning = $e->getMessage();
+			}
+		}
+		if ($warning !== null) {
+			try {
+				Logging::log(
+					Logging::CATEGORY_APPLICATION,
+					"Warning: Job Settings cleanup failed for {$context}: {$warning}.",
+					true
+				);
+			} catch (\Throwable $e) {
+				// Logging must not change the result of the Bacula deletion.
+			}
+		}
 	}
 }

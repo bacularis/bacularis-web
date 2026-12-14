@@ -17,6 +17,7 @@
 		<module id="osprofile_config" class="Bacularis\Web\Modules\OSProfileConfig" />
 		<module id="dataview_config" class="Bacularis\Web\Modules\DataViewConfig" />
 		<module id="tag_config" class="Bacularis\Web\Modules\TagConfig" />
+		<module id="job_settings" class="Bacularis\Web\Modules\JobSettings" />
 		<module id="tag_assign_config" class="Bacularis\Web\Modules\TagAssignConfig" />
 		<module id="conf_config" class="Bacularis\Web\Modules\ConfigConfig" />
 		<module id="pattern_config" class="Bacularis\Web\Modules\PatternConfig" />
@@ -70,6 +71,7 @@
 		<module id="gpg" class="Bacularis\Web\Modules\GPG" />
 		<module id="deploy_api" class="Bacularis\Web\Modules\DeployAPIHost" />
 		<module id="restore_test_manager" class="Bacularis\Web\Modules\RestoreTestManager" />
+		<module id="restore_verification_history" class="Bacularis\Web\Modules\RestoreVerificationHistory" />
 		<!-- Common modules available for web (temporary here due to no way to update composer project) -->
 		<module id="base32" class="Bacularis\Common\Modules\Base32" />
 		<module id="totp" class="Bacularis\Common\Modules\Totp" />

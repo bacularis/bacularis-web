@@ -331,7 +331,7 @@
 					CssClass="w3-check"
 				/>
 				<i class="fas fa-info-circle help_icon w3-text-green" onclick="$(this).next().slideToggle('fast');"></i>
-				<div class="directive_help" style="display: none">
+				<div class="directive_help w3-padding" style="display: none">
 					<dd><%[ Global tags are tags available for all users. Because every user can create and assign them, you may want to consider enabling this feature if Bacularis users collaborate with each other and want to have shared tags. In environments where users do not collaborate or do not know each other, it is recommended to disable this option. ]%></dd>
 				</div>
 			</div>
@@ -375,6 +375,8 @@
 	</div>
 	<!-- Features -->
 	<div class="w3-container tab_item" id="application_settings_features" style="display: none">
+		<h3><%[ Bacula messages ]%></h3>
+		<hr />
 		<div class="w3-container w3-row w3-padding">
 			<div class="w3-quarter w3-col"><%[ Enable Bacula messages log window: ]%></div>
 			<div class="w3-quarter w3-col">
@@ -383,11 +385,13 @@
 					CssClass="w3-check"
 				/>
 				<i class="fas fa-info-circle help_icon w3-text-green" onclick="$(this).next().slideToggle('fast');"></i>
-				<div class="directive_help" style="display: none">
+				<div class="directive_help w3-padding" style="display: none">
 					<dd><%[ The messages log window enables to review Bacula logs in one place available from almost every part on the interface. To collect logs is used the bconsole 'messages' command. The messages log window is displayed after clicking on the envelope icon at the top right side of the interface. This function is enabled by default. If enabled, it is available only for users with the Administrator role assigned. ]%></dd>
 				</div>
 			</div>
 		</div>
+		<h3><%[ Global search ]%></h3>
+		<hr />
 		<div class="w3-container w3-row w3-padding">
 			<div class="w3-quarter w3-col"><%[ Enable global search box ]%>:</div>
 			<div class="w3-quarter w3-col">
@@ -397,7 +401,7 @@
 					Attributes.onclick="const el = $('#application_settings_features_search_box_categories'); if (this.checked) { el.slideDown('fast'); } else { el.slideUp('fast'); }"
 				/>
 				<i class="fas fa-info-circle help_icon w3-text-green" onclick="$(this).next().slideToggle('fast');"></i>
-				<div class="directive_help" style="display: none">
+				<div class="directive_help w3-padding" style="display: none">
 					<dd><%[ This is the search field available on every regular page at the top of the interface. The search engine searches for Bacula resources by name or part of their name. ]%></dd>
 				</div>
 			</div>
@@ -474,6 +478,8 @@
 				</div>
 			</div>
 		</div>
+		<h3><%[ Bacula tags ]%></h3>
+		<hr />
 		<div class="w3-container w3-row w3-padding">
 			<div class="w3-quarter w3-col">
 				<label for="<%=$this->EnableBaculaTags->ClientID%>"><%[ Show Bacula tags in tables ]%>:</label>
@@ -484,9 +490,77 @@
 					CssClass="w3-check"
 				/>
 				<i class="fas fa-info-circle help_icon w3-text-green" onclick="$(this).next().slideToggle('fast');"></i>
-				<div class="directive_help" style="display: none">
+				<div class="directive_help w3-padding" style="display: none">
 					<dd><%[ Display native Bacula tags in the job history, client and volume lists. Bacula tags are independent of Bacularis tags. ]%></dd>
 				</div>
+			</div>
+		</div>
+		<h3><%[ Job freshness ]%></h3>
+		<hr />
+		<div id="job_settings">
+			<div class="w3-container w3-row w3-padding">
+				<div class="w3-quarter w3-col">
+					<com:TLabel ForControl="EnableJobFreshness"><%[ Enable job freshness assessment ]%></com:TLabel>:
+				</div>
+				<div class="w3-quarter w3-col">
+					<com:TCheckBox ID="EnableJobFreshness" CssClass="w3-check" />
+					<i class="fas fa-info-circle help_icon w3-text-green" onclick="$(this).next().slideToggle('fast');"></i>
+					<div class="directive_help w3-padding" style="display: none">
+						<dd><%[ Enable the assessment of job freshness based on configured thresholds. This feature also enables the Backup freshness view in Protection overview. ]%></dd>
+					</div>
+				</div>
+			</div>
+			<div class="w3-container w3-row w3-padding">
+				<div class="w3-quarter w3-col">
+					<com:TLabel ForControl="ShowJobFreshness"><%[ Show job freshness indicators in the job list ]%></com:TLabel>:
+				</div>
+				<div class="w3-quarter w3-col">
+					<com:TCheckBox ID="ShowJobFreshness" CssClass="w3-check" />
+					<i class="fas fa-info-circle help_icon w3-text-green" onclick="$(this).next().slideToggle('fast');"></i>
+					<div class="directive_help w3-padding" style="display: none">
+						<dd><%[ Display color-coded freshness indicators in the Last success column of the job list. This option requires job freshness assessment to be enabled. ]%></dd>
+					</div>
+				</div>
+			</div>
+			<div class="w3-container w3-row w3-padding">
+				<h5><%[ Default job freshness settings ]%></h5>
+				<p><%[ These settings apply to all configured jobs without corresponding individual values. Set maximum age to zero to disable freshness assessment; set optional thresholds to zero to disable them. ]%></p>
+				<com:Bacularis.Web.Portlets.DirectiveTimePeriod
+					ID="DefaultFreshnessMaxAge"
+					DirectiveName="FreshnessMaxAge"
+					Label="<%[ Maximum age ]%>"
+					ValidationGroup="AppSettingFeatures"
+					Show="true"
+					Required="true"
+					ShowResetButton="false"
+					ShowRemoveButton="false"
+					TimeFormat="day"
+					Doc=""
+				/>
+				<com:Bacularis.Web.Portlets.DirectiveTimePeriod
+					ID="DefaultFreshnessWarning"
+					DirectiveName="FreshnessWarning"
+					Label="<%[ Warning threshold ]%>"
+					ValidationGroup="AppSettingFeatures"
+					Show="true"
+					Required="true"
+					ShowResetButton="false"
+					ShowRemoveButton="false"
+					TimeFormat="day"
+					Doc=""
+				/>
+				<com:Bacularis.Web.Portlets.DirectiveTimePeriod
+					ID="DefaultFreshnessNotice"
+					DirectiveName="FreshnessNotice"
+					Label="<%[ Notice threshold ]%>"
+					ValidationGroup="AppSettingFeatures"
+					Show="true"
+					Required="true"
+					ShowResetButton="false"
+					ShowRemoveButton="false"
+					TimeFormat="day"
+					Doc=""
+				/>
 			</div>
 		</div>
 		<div class="w3-center">
@@ -1078,4 +1152,14 @@ var oAppSettingsSelfTest = {
 };
 		</script>
 	</div>
+	<script>
+	$(function() {
+		if (get_url_fragment() !== 'job_settings') {
+			return;
+		}
+		W3Tabs.open('btn_application_settings_features', 'application_settings_features');
+		const section = document.getElementById('job_settings');
+		section.scrollIntoView();
+	});
+	</script>
 </com:TContent>

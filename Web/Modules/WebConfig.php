@@ -127,6 +127,16 @@ class WebConfig extends ConfigFileModule
 	 */
 	public const DEF_ENABLE_BACULA_TAGS = 0;
 
+	/**
+	 * Default state of Backup Freshness assessment.
+	 */
+	public const DEF_ENABLE_JOB_FRESHNESS = 0;
+
+	/**
+	 * Default state of Backup Freshness indicators in JobList.
+	 */
+	public const DEF_SHOW_JOB_FRESHNESS = 0;
+
 
 	/**
 	 * Supported user/password authentication methods.
@@ -256,7 +266,9 @@ class WebConfig extends ConfigFileModule
 			'audit_log_categories' => self::DEF_AUDIT_LOG_CATEGORIES,
 			'enable_resource_search' => self::DEF_ENABLE_RESOURCE_SEARCH,
 			'resource_search_categories' => SearchCategory::getAllCategories(),
-			'enable_bacula_tags' => self::DEF_ENABLE_BACULA_TAGS
+			'enable_bacula_tags' => self::DEF_ENABLE_BACULA_TAGS,
+			'enable_job_freshness' => self::DEF_ENABLE_JOB_FRESHNESS,
+			'show_job_freshness' => self::DEF_SHOW_JOB_FRESHNESS
 		];
 		if (key_exists('baculum', $config)) {
 			$config['baculum'] = array_merge($baculum, $config['baculum']);
@@ -437,6 +449,31 @@ class WebConfig extends ConfigFileModule
 		$config = $this->getConfig('baculum');
 		$enabled = $config['enable_bacula_tags'] ?? self::DEF_ENABLE_BACULA_TAGS;
 		return $enabled === 1 || $enabled === '1';
+	}
+
+	/**
+	 * Check whether Backup Freshness assessment is enabled.
+	 *
+	 * @return bool true when assessment is enabled
+	 */
+	public function isJobFreshnessEnabled(): bool
+	{
+		$config = $this->getConfig('baculum');
+		$enabled = $config['enable_job_freshness'] ?? self::DEF_ENABLE_JOB_FRESHNESS;
+		return $enabled === 1 || $enabled === '1';
+	}
+
+	/**
+	 * Check whether JobList may display Backup Freshness indicators.
+	 * The stored show option is kept when assessment is disabled.
+	 *
+	 * @return bool true when assessment and JobList display are enabled
+	 */
+	public function isJobFreshnessShown(): bool
+	{
+		$config = $this->getConfig('baculum');
+		$show = $config['show_job_freshness'] ?? self::DEF_SHOW_JOB_FRESHNESS;
+		return $this->isJobFreshnessEnabled() && ($show === 1 || $show === '1');
 	}
 
 	/**

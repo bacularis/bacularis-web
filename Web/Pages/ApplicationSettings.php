@@ -30,9 +30,11 @@
 use Bacularis\Common\Modules\AuditLog;
 use Bacularis\Web\Modules\BaculumWebPage;
 use Bacularis\Web\Modules\JobInfo;
+use Bacularis\Web\Modules\JobSettings;
 use Bacularis\Web\Modules\SearchCategory;
 use Bacularis\Web\Modules\TagConfig;
 use Bacularis\Web\Modules\WebConfig;
+use Prado\Prado;
 
 /**
  * Application settings class.
@@ -138,6 +140,15 @@ class ApplicationSettings extends BaculumWebPage
 			$this->SearchCategoryVolume->Checked = in_array(SearchCategory::CATEGORY_VOLUME, $categories);
 			$this->SearchCategoryDirConfig->Checked = in_array(SearchCategory::CATEGORY_DIR_CONFIG, $categories);
 			$this->EnableBaculaTags->Checked = $this->getModule('web_config')->isBaculaTagsEnabled();
+			$this->EnableJobFreshness->Checked = (bool) ($this->web_config['baculum']['enable_job_freshness'] ?? WebConfig::DEF_ENABLE_JOB_FRESHNESS);
+			$this->ShowJobFreshness->Checked = (bool) ($this->web_config['baculum']['show_job_freshness'] ?? WebConfig::DEF_SHOW_JOB_FRESHNESS);
+			if (!$this->IsPostBack && !$this->IsCallback) {
+				$job_settings = $this->getModule('job_settings');
+				$global = $job_settings->getGlobalSettings();
+				$this->DefaultFreshnessMaxAge->setDirectiveValue($global[JobSettings::SETTING_OPTIONS['freshness_max_age']]);
+				$this->DefaultFreshnessWarning->setDirectiveValue($global[JobSettings::SETTING_OPTIONS['freshness_warning']]);
+				$this->DefaultFreshnessNotice->setDirectiveValue($global[JobSettings::SETTING_OPTIONS['freshness_notice']]);
+			}
 
 			if (!$this->IsPostBack && !$this->IsCallback) {
 				$api_hosts = $this->User->getAPIHosts();
@@ -198,11 +209,33 @@ class ApplicationSettings extends BaculumWebPage
 		}
 	}
 
+	/**
+	 * Save application features and global Job Settings.
+	 *
+	 * @param object $sender save button
+	 * @param null|object $param event parameters
+	 */
 	public function saveFeatures($sender, $param)
 	{
 		if (count($this->web_config) > 0) {
-			$this->web_config['baculum']['enable_messages_log'] = ($this->EnableMessagesLog->Checked === true) ? 1 : 0;
-			$this->web_config['baculum']['enable_resource_search'] = ($this->EnableSearch->Checked === true) ? 1 : 0;
+			if (!$this->IsValid) {
+				return;
+			}
+			$settings = [
+				JobSettings::SETTING_OPTIONS['freshness_max_age'] => $this->DefaultFreshnessMaxAge->getValue(),
+				JobSettings::SETTING_OPTIONS['freshness_warning'] => $this->DefaultFreshnessWarning->getValue(),
+				JobSettings::SETTING_OPTIONS['freshness_notice'] => $this->DefaultFreshnessNotice->getValue()
+			];
+			try {
+				$job_settings = $this->getModule('job_settings');
+				$job_settings->validateGlobalSettings($settings);
+			} catch (\Exception $e) {
+				$this->showFeaturesError($e->getMessage());
+				return;
+			}
+			$config = $this->web_config;
+			$config['baculum']['enable_messages_log'] = ($this->EnableMessagesLog->Checked === true) ? 1 : 0;
+			$config['baculum']['enable_resource_search'] = ($this->EnableSearch->Checked === true) ? 1 : 0;
 			$categories = [];
 			if ($this->SearchCategoryJob->Checked) {
 				$categories[] = SearchCategory::CATEGORY_JOB;
@@ -222,17 +255,54 @@ class ApplicationSettings extends BaculumWebPage
 			if ($this->SearchCategoryDirConfig->Checked) {
 				$categories[] = SearchCategory::CATEGORY_DIR_CONFIG;
 			}
-			$this->web_config['baculum']['resource_search_categories'] = $categories;
-			$this->web_config['baculum']['enable_bacula_tags'] = $this->EnableBaculaTags->Checked ? 1 : 0;
-
-			$this->getModule('web_config')->setConfig($this->web_config);
-
-			$this->getModule('audit')->audit(
+			$config['baculum']['resource_search_categories'] = $categories;
+			$config['baculum']['enable_bacula_tags'] = $this->EnableBaculaTags->Checked ? 1 : 0;
+			$config['baculum']['enable_job_freshness'] = $this->EnableJobFreshness->Checked ? 1 : 0;
+			$config['baculum']['show_job_freshness'] = $this->ShowJobFreshness->Checked ? 1 : 0;
+			$web_config = $this->getModule('web_config');
+			$web_saved = $web_config->setConfig($config);
+			if (!$web_saved) {
+				$this->showFeaturesError('Unable to save application features settings.');
+				return;
+			}
+			$this->web_config = $config;
+			$audit = $this->getModule('audit');
+			$audit->audit(
 				AuditLog::TYPE_INFO,
 				AuditLog::CATEGORY_APPLICATION,
-				"Save application features settings"
+				'Save application features settings'
+			);
+			try {
+				$job_saved = $job_settings->setGlobalSettings($settings);
+				$job_error = $job_saved ? null : 'Unable to save Job Settings.';
+			} catch (\Exception $e) {
+				$job_error = $e->getMessage();
+			}
+			if ($job_error !== null) {
+				$format = Prado::localize('Application features were saved, but Job Settings were not saved: %s');
+				$reason = Prado::localize($job_error);
+				$message = sprintf($format, $reason);
+				$this->showFeaturesError($message);
+				return;
+			}
+			$audit->audit(
+				AuditLog::TYPE_INFO,
+				AuditLog::CATEGORY_APPLICATION,
+				'Save global Job Settings'
 			);
 		}
+	}
+
+	/**
+	 * Display an error related to saving the Features tab.
+	 *
+	 * @param string $message message or validation reason
+	 */
+	private function showFeaturesError(string $message): void
+	{
+		$message = Prado::localize($message);
+		$client = $this->getCallbackClient();
+		$client->callClientFunction('show_error', [$message]);
 	}
 
 	public function saveTags($sender, $param)

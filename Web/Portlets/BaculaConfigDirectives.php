@@ -574,6 +574,13 @@ class BaculaConfigDirectives extends DirectiveListTemplate
 
 	public function saveResource($sender, $param)
 	{
+		if (!$this->getPage()->IsValid) {
+			$this->SaveDirectiveOk->Display = 'None';
+			$this->SaveDirectiveError->Display = 'Dynamic';
+			$this->SaveDirectiveErrMsg->Display = 'Dynamic';
+			$this->SaveDirectiveErrMsg->Text = Prado::localize('Invalid value.');
+			return;
+		}
 		$host = $this->getHost();
 		$component_type = $this->getComponentType();
 		$resource_type = $this->getResourceType();
@@ -720,7 +727,8 @@ class BaculaConfigDirectives extends DirectiveListTemplate
 			$resource_type,
 			$resource_name,
 			$host,
-			false
+			false,
+			$component_name
 		);
 
 		if ($result->error === 0) {

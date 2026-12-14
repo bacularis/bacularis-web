@@ -241,6 +241,15 @@ class BaculaConfigResourceList extends Portlets
 	public function removeResource($sender, $param)
 	{
 		$host = $this->getHost();
+		$api_host = is_null($host) ? $this->User->getDefaultAPIHost() : $host;
+		$director = $this->getComponentName();
+		if ($api_host === $this->User->getDefaultAPIHost()) {
+			$session = $this->getApplication()->getSession();
+			$current_director = $session->contains('director') ? $session->itemAt('director') : null;
+			if ($director !== $current_director) {
+				$director = null;
+			}
+		}
 		$component_type = $this->getComponentType();
 		$resource_type = $this->getResourceType();
 		$resource_name = $param->getCallbackParameter();
@@ -287,6 +296,13 @@ class BaculaConfigResourceList extends Portlets
 			}
 			$this->showRemovedResourceError($error_message);
 		} else {
+			BaculaConfigAction::cleanupResource(
+				$api_host,
+				$component_type,
+				$resource_type,
+				$resource_name,
+				$director
+			);
 			// Post-remove job actions
 			$plugin_manager->callPluginActionByType(
 				PluginConfigBase::PLUGIN_TYPE_RUN_ACTION,
