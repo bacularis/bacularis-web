@@ -4341,6 +4341,9 @@ msgstr "Rozmiar i ilość plików zadań na dzień"
 msgid "Last successful job"
 msgstr "Ostatnie pomyślne zadanie"
 
+msgid "Last success"
+msgstr "Ostatni sukces"
+
 msgid "hour"
 msgstr "godzina"
 
@@ -4358,6 +4361,9 @@ msgstr "%time ago"
 
 msgid "Last failed job"
 msgstr "Ostatnie nieudane zadanie"
+
+msgid "Last failure"
+msgstr "Ostatnia porażka"
 
 msgid "Rerun"
 msgstr "Ponów"
@@ -7604,3 +7610,711 @@ msgstr "Source"
 
 msgid "Additional restore options"
 msgstr "Additional restore options"
+
+msgid "Error while loading data."
+msgstr "Błąd podczas wczytywania danych."
+
+msgid "Backup coverage"
+msgstr "Pokrycie zadaniami backupowymi"
+
+msgid "This overview shows backup job configuration, not backup success or recoverability. Clients without backup jobs may be intended for restore operations only."
+msgstr "Ten przegląd przedstawia konfigurację zadań backupowych, a nie poprawność backupów ani możliwość odzyskania danych. Klienci bez zadań backupowych mogą służyć wyłącznie do przywracania danych."
+
+msgid "Clients by backup job configuration"
+msgstr "Klienci według konfiguracji zadań backupowych"
+
+msgid "Based on clients and backup jobs accessible to the current user."
+msgstr "Na podstawie klientów i zadań backupowych dostępnych dla bieżącego użytkownika."
+
+msgid "Enabled clients with enabled backup jobs"
+msgstr "Włączeni klienci z włączonymi zadaniami backupowymi"
+
+msgid "Disabled clients with enabled backup jobs"
+msgstr "Wyłączeni klienci z włączonymi zadaniami backupowymi"
+
+msgid "Clients with only disabled backup jobs"
+msgstr "Klienci mający wyłącznie wyłączone zadania backupowe"
+
+msgid "Clients without backup jobs"
+msgstr "Klienci bez zadań backupowych"
+
+msgid "No clients found."
+msgstr "Nie znaleziono klientów."
+
+msgid "Total clients"
+msgstr "Łączna liczba klientów"
+
+msgid "Configured backup jobs"
+msgstr "Skonfigurowane zadania backupowe"
+
+msgid "Enabled backup jobs"
+msgstr "Włączone zadania backupowe"
+
+msgid "View coverage details"
+msgstr "Pokaż szczegóły pokrycia"
+
+msgid "Backup coverage details"
+msgstr "Szczegóły pokrycia zadaniami backupowymi"
+
+msgid "Client category"
+msgstr "Kategoria klienta"
+
+msgid "Backup jobs"
+msgstr "Zadania backupowe"
+
+msgid "Enabled jobs"
+msgstr "Włączone zadania"
+
+msgid "Unable to load backup jobs."
+msgstr "Nie udało się wczytać zadań backupowych."
+
+msgid "Unable to load clients."
+msgstr "Nie udało się wczytać klientów."
+
+msgid "Incomplete backup coverage data."
+msgstr "Niekompletne dane pokrycia zadaniami backupowymi."
+
+msgid "Showing %d of %d clients."
+msgstr "Wyświetlono %d z %d klientów."
+
+msgid "%d of %d clients"
+msgstr "%d z %d klientów"
+
+msgid "Job settings"
+msgstr "Ustawienia zadania"
+
+msgid "Enable job freshness assessment"
+msgstr "Włącz ocenę aktualności zadań"
+
+msgid "Show job freshness indicators in the job list"
+msgstr "Pokazuj wskaźniki aktualności zadań na liście zadań"
+
+msgid "Default job freshness settings"
+msgstr "Domyślne ustawienia aktualności zadań"
+
+msgid "These settings apply to all configured jobs without corresponding individual values. Set maximum age to zero to disable freshness assessment; set optional thresholds to zero to disable them."
+msgstr "Ustawienia dotyczą wszystkich skonfigurowanych zadań bez odpowiadających im indywidualnych wartości. Ustaw maksymalny wiek na zero, aby wyłączyć ocenę aktualności; ustaw opcjonalne progi na zero, aby je wyłączyć."
+
+msgid "Maximum age"
+msgstr "Maksymalny wiek"
+
+msgid "Maximum age (RPO)"
+msgstr "Maksymalny wiek (RPO)"
+
+msgid "Notice threshold"
+msgstr "Próg informacyjny"
+
+msgid "Warning threshold"
+msgstr "Próg ostrzegawczy"
+
+msgid "Job freshness"
+msgstr "Aktualność zadań"
+
+msgid "Maximum allowed time since the last successful execution of this job. Set maximum age to zero to disable freshness assessment; set optional thresholds to zero to disable them."
+msgstr "Maksymalny czas od ostatniego pomyślnego wykonania zadania. Ustaw maksymalny wiek na zero, aby wyłączyć ocenę aktualności; ustaw opcjonalne progi na zero, aby je wyłączyć."
+
+msgid "Reset to defaults"
+msgstr "Przywróć wartości domyślne"
+
+msgid "Reset to defaults copies the current global settings to this job."
+msgstr "Przywrócenie wartości domyślnych kopiuje bieżące ustawienia globalne do formularza zadania."
+
+msgid "Unable to save Job Settings."
+msgstr "Nie udało się zapisać ustawień zadania."
+
+msgid "Job Settings were saved, but application switches could not be saved."
+msgstr "Ustawienia zadań zapisano, ale nie udało się zapisać przełączników aplikacji."
+
+msgid "Application features were saved, but Job Settings were not saved: %s"
+msgstr "Funkcje aplikacji zapisano, ale nie zapisano ustawień zadań: %s"
+
+msgid "Global Job Settings were saved, but application features could not be saved."
+msgstr "Globalne ustawienia zadań zapisano, ale nie udało się zapisać funkcji aplikacji."
+
+msgid "Unable to save application features settings."
+msgstr "Nie udało się zapisać ustawień funkcji aplikacji."
+
+msgid "Cannot read Job Settings configuration."
+msgstr "Nie można odczytać konfiguracji ustawień zadań."
+
+msgid "Job Settings values must be nonnegative integers."
+msgstr "Wartości ustawień zadań muszą być nieujemnymi liczbami całkowitymi."
+
+msgid "Job Settings value exceeds the supported range."
+msgstr "Wartość ustawień zadania przekracza obsługiwany zakres."
+
+msgid "Invalid freshness threshold order. Maximum age must be greater than each enabled threshold. When both thresholds are enabled, Warning threshold must be greater than Notice threshold. A value of zero disables an optional threshold. If Maximum age is zero, both thresholds must also be zero."
+msgstr "Nieprawidłowa kolejność progów aktualności. Maksymalny wiek musi być większy od każdego włączonego progu. Jeśli oba progi są włączone, próg Warning musi być większy od progu Notice. Zero wyłącza próg opcjonalny. Gdy maksymalny wiek wynosi zero, oba progi również muszą wynosić zero."
+
+msgid "Invalid time period or unsupported range."
+msgstr "Nieprawidłowy okres czasu lub wartość poza obsługiwanym zakresem."
+
+msgid "Unable to load Directors."
+msgstr "Nie udało się pobrać Directorów."
+
+msgid "Job context changed. Open Job settings again."
+msgstr "Kontekst zadania uległ zmianie. Otwórz ponownie ustawienia zadania."
+
+msgid "Global Job Settings conflict with job \"%s\" on API host \"%s\" and Director \"%s\"."
+msgstr "Globalne ustawienia zadań są sprzeczne z ustawieniami zadania \"%s\" na hoście API \"%s\" i Directorze \"%s\"."
+
+msgid "Invalid Job Settings resource context."
+msgstr "Nieprawidłowy kontekst zasobu ustawień zadania."
+
+msgid "Director is not available on the selected API host."
+msgstr "Director nie jest dostępny na wybranym hoście API."
+
+msgid "Job is not available."
+msgstr "Zadanie nie jest dostępne."
+
+msgid "Invalid job type."
+msgstr "Nieprawidłowy typ zadania."
+
+msgid "Unable to load jobs."
+msgstr "Nie udało się wczytać zadań."
+
+msgid "Open Job settings again."
+msgstr "Otwórz ponownie ustawienia zadania."
+
+msgid "API host or Director changed. Open Job settings again."
+msgstr "Host API lub Director uległ zmianie. Otwórz ponownie ustawienia zadania."
+
+msgid "Access denied."
+msgstr "Odmowa dostępu."
+
+msgid "Invalid job name."
+msgstr "Nieprawidłowa nazwa zadania."
+
+msgid "Invalid Job Settings values."
+msgstr "Nieprawidłowe wartości ustawień zadania."
+
+msgid "Global Job Settings conflict with individual settings."
+msgstr "Globalne ustawienia zadań są sprzeczne z ustawieniami indywidualnymi."
+
+msgid "Backup freshness"
+msgstr "Aktualność kopii zapasowych"
+
+msgid "Based on enabled backup jobs assigned to enabled clients and accessible to the current user. Freshness uses effective Job Settings and the scheduled time of the last successful execution. It does not verify backup recoverability."
+msgstr "Analiza obejmuje włączone zadania backupu przypisane do włączonych klientów i dostępne dla bieżącego użytkownika. Korzysta z efektywnych ustawień zadań i czasu zaplanowania ostatniego udanego wykonania. Nie sprawdza możliwości przywrócenia danych."
+
+msgid "Backup jobs by freshness status"
+msgstr "Zadania backupu według stanu aktualności"
+
+msgid "Backup freshness is disabled."
+msgstr "Ocena aktualności kopii zapasowych jest wyłączona."
+
+msgid "Enable job freshness assessment in Application settings, Features, Job settings."
+msgstr "Włącz ocenę aktualności zadań w Ustawieniach aplikacji, w sekcji Funkcje → Ustawienia zadań."
+
+msgid "Contact your administrator to enable job freshness assessment."
+msgstr "Skontaktuj się z administratorem, aby włączyć ocenę aktualności zadań."
+
+msgid "Within maximum age"
+msgstr "W ramach maksymalnego wieku"
+
+msgid "No eligible backup jobs found."
+msgstr "Nie znaleziono kwalifikujących się zadań backupu."
+
+msgid "Total eligible backup jobs"
+msgstr "Kwalifikujące się zadania backupu"
+
+msgid "Assessed jobs"
+msgstr "Ocenione zadania"
+
+msgid "Excluded backup jobs"
+msgstr "Wykluczone zadania backupu"
+
+msgid "View freshness details"
+msgstr "Zobacz szczegóły aktualności"
+
+msgid "Backup freshness details"
+msgstr "Szczegóły aktualności kopii zapasowych"
+
+msgid "Backup age"
+msgstr "Wiek backupu"
+
+msgid "RPO"
+msgstr "RPO"
+
+msgid "RPO usage is the share of maximum age consumed since the scheduled time of the last successful execution. It does not measure a recoverable data point."
+msgstr "Wykorzystanie RPO to część maksymalnego wieku, jaka upłynęła od zaplanowanego czasu ostatniego udanego wykonania. Nie mierzy wieku punktu danych możliwego do przywrócenia."
+
+msgid "RPO usage"
+msgstr "Wykorzystanie RPO"
+
+msgid "Freshness status"
+msgstr "Stan aktualności"
+
+msgid "All"
+msgstr "Wszystkie"
+
+msgid "Fresh"
+msgstr "Aktualne"
+
+msgid "Notice"
+msgstr "Uwaga"
+
+msgid "Overdue"
+msgstr "Przeterminowane"
+
+msgid "No successful job"
+msgstr "Brak udanego wykonania"
+
+msgid "Not assessed"
+msgstr "Nieocenione"
+
+msgid "Unknown"
+msgstr "Nieznane"
+
+msgid "%d of %d assessed jobs"
+msgstr "%d z %d ocenionych zadań"
+
+msgid "%d of %d"
+msgstr "%d z %d"
+
+msgid "Eligibility could not be confirmed for %d backup jobs because client data is unavailable."
+msgstr "Nie można potwierdzić kwalifikacji %d zadań backupu z powodu braku danych klientów."
+
+msgid "Latest successful job history is unavailable; affected assessments are Unknown."
+msgstr "Historia ostatnich udanych wykonań jest niedostępna; odpowiednie oceny mają stan Nieznane."
+
+msgid "Showing %d of %d backup jobs."
+msgstr "Wyświetlanie %d z %d zadań backupu."
+
+msgid "No successful execution found in the available job history."
+msgstr "Nie znaleziono udanego wykonania w dostępnej historii zadań."
+
+msgid "A reliable freshness assessment is unavailable."
+msgstr "Wiarygodna ocena aktualności jest niedostępna."
+
+msgid "Last successful job completed with warnings."
+msgstr "Ostatnie udane zadanie zakończyło się z ostrzeżeniami."
+
+msgid "Unable to verify backup freshness context."
+msgstr "Nie można zweryfikować kontekstu aktualności backupów."
+
+msgid "Incomplete backup freshness data."
+msgstr "Niekompletne dane aktualności backupów."
+
+msgid "Unable to load backup freshness data."
+msgstr "Nie można pobrać danych aktualności backupów."
+
+msgid "The percentage uses assessed jobs; the chart includes all eligible backup jobs."
+msgstr "Procent dotyczy ocenionych zadań; wykres obejmuje wszystkie kwalifikujące się zadania backupu."
+
+msgid "Job Settings could not be read; affected assessments are Unknown."
+msgstr "Nie można odczytać ustawień zadań; odpowiednie oceny mają stan Nieznane."
+
+msgid "API host or Director changed. Reload this page."
+msgstr "Host API lub Director uległ zmianie. Załaduj stronę ponownie."
+
+msgid "%d of %d jobs have a reliable point count."
+msgstr "Wiarygodną liczbę punktów ustalono dla %d z %d zadań."
+
+msgid "Backup jobs by number of catalog points"
+msgstr "Zadania backupu według liczby punktów w katalogu"
+
+msgid "Based on successful backup records visible in the Bacula catalog for enabled backup jobs and clients. Point count and history span describe visible catalog history, not guaranteed retention or recoverability. Backup chains can be inspected on demand."
+msgstr "Na podstawie udanych backupów widocznych w katalogu Bacula dla włączonych zadań i klientów. Liczba punktów i rozpiętość historii opisują widoczne dane katalogowe, a nie gwarantowaną retencję lub możliwość przywrócenia. Łańcuchy backupów można sprawdzić na żądanie."
+
+msgid "Catalog backup points"
+msgstr "Punkty backupu w katalogu"
+
+msgid "Catalog chain found"
+msgstr "Znaleziono łańcuch w katalogu"
+
+msgid "Catalog chain inspection is incomplete."
+msgstr "Inspekcja łańcucha w katalogu jest niepełna."
+
+msgid "Configure global or individual freshness thresholds to get started."
+msgstr "Aby rozpocząć, ustaw globalne lub indywidualne progi aktualności."
+
+msgid "Configure job freshness"
+msgstr "Konfiguruj aktualność zadań"
+
+msgid "File records have been purged for one or more jobs in the backup chain. Catalog-based file selection may be limited."
+msgstr "Rekordy plików co najmniej jednego zadania w łańcuchu zostały wyczyszczone. Wybór plików na podstawie katalogu może być ograniczony."
+
+msgid "History span"
+msgstr "Rozpiętość historii"
+
+msgid "Incomplete recovery points configuration data."
+msgstr "Niekompletne dane konfiguracji punktów przywracania."
+
+msgid "Inspect chain"
+msgstr "Sprawdź łańcuch"
+
+msgid "JobErrors"
+msgstr "Błędy zadania"
+
+msgid "Jobs with Full backups"
+msgstr "Zadania z backupem Full"
+
+msgid "Jobs with backup points"
+msgstr "Zadania z punktami backupu"
+
+msgid "Last full"
+msgstr "Ostatni Full"
+
+msgid "Latest point"
+msgstr "Najnowszy punkt"
+
+msgid "Latest point details are unavailable for some jobs. Refresh to try again."
+msgstr "Szczegóły najnowszego punktu są niedostępne dla części zadań. Odśwież widok i spróbuj ponownie."
+
+msgid "Loading backup chain..."
+msgstr "Pobieranie łańcucha backupów..."
+
+msgid "Monitor the age of your backups and identify jobs that reach or exceed your recovery point objectives."
+msgstr "Monitoruj wiek backupów i wykrywaj zadania, które osiągają lub przekraczają wyznaczone cele punktu przywracania."
+
+msgid "Multiple backup points"
+msgstr "Wiele punktów backupu"
+
+msgid "No backup points found"
+msgstr "Nie znaleziono punktów backupu"
+
+msgid "No purged file records were reported in the inspected jobs."
+msgstr "W sprawdzonych zadaniach nie zgłoszono wyczyszczonych rekordów plików."
+
+msgid "No warnings were detected in the inspected jobs."
+msgstr "W sprawdzonych zadaniach nie wykryto ostrzeżeń."
+
+msgid "Oldest point"
+msgstr "Najstarszy punkt"
+
+msgid "One or more jobs in the backup chain completed with warnings. Some data may not have been backed up."
+msgstr "Co najmniej jedno zadanie w łańcuchu zakończyło się z ostrzeżeniami. Część danych mogła nie zostać zabezpieczona."
+
+msgid "Points"
+msgstr "Punkty"
+
+msgid "Purged file information is incomplete."
+msgstr "Informacje o wyczyszczeniu rekordów plików są niepełne."
+
+msgid "Recovery point details"
+msgstr "Szczegóły punktów przywracania"
+
+msgid "Recovery point status"
+msgstr "Stan punktów przywracania"
+
+msgid "Recovery points"
+msgstr "Punkty przywracania"
+
+msgid "Retry"
+msgstr "Ponów"
+
+msgid "Set up backup freshness"
+msgstr "Skonfiguruj aktualność backupów"
+
+msgid "Single backup point"
+msgstr "Jeden punkt backupu"
+
+msgid "Unable to inspect this backup chain."
+msgstr "Nie można sprawdzić tego łańcucha backupów."
+
+msgid "Unable to load backup history summary."
+msgstr "Nie można pobrać podsumowania historii backupów."
+
+msgid "Unable to load backup jobs or clients."
+msgstr "Nie można pobrać zadań backupu lub klientów."
+
+msgid "Unable to load recovery points data."
+msgstr "Nie można pobrać danych punktów przywracania."
+
+msgid "Unable to verify recovery points context."
+msgstr "Nie można zweryfikować kontekstu punktów przywracania."
+
+msgid "View recovery point details"
+msgstr "Pokaż szczegóły punktów przywracania"
+
+msgid "Warning information is incomplete."
+msgstr "Informacje o ostrzeżeniach są niepełne."
+
+msgid "Catalog chain issue: no Full backup was returned for this point."
+msgstr "Problem z łańcuchem w katalogu: dla tego punktu nie zwrócono backupu Full."
+
+msgid "Backup data may still exist on volumes. A full restore may remain possible, but recovery can take longer."
+msgstr "Dane backupu mogą nadal istnieć na wolumenach. Pełne przywrócenie może być możliwe, ale odzyskanie danych może potrwać dłużej."
+
+msgid "No freshness thresholds have been configured for eligible backup jobs."
+msgstr "Dla kwalifikujących się zadań backupu nie skonfigurowano progów aktualności."
+
+msgid "Contact your administrator to configure backup freshness thresholds."
+msgstr "Skontaktuj się z administratorem, aby skonfigurować progi aktualności backupów."
+
+msgid "This job completed with warnings."
+msgstr "To zadanie zakończyło się z ostrzeżeniami."
+
+msgid "File records have been purged for this job."
+msgstr "Rekordy plików tego zadania zostały wyczyszczone."
+
+msgid "%d of %d jobs in the backup chain completed with warnings. Some data may not have been backed up."
+msgstr "%d z %d zadań w łańcuchu zakończyło się z ostrzeżeniami. Część danych mogła nie zostać zabezpieczona."
+
+msgid "Jobs with warnings in the inspected portion of the chain: %d. Some data may not have been backed up."
+msgstr "Zadania z ostrzeżeniami w sprawdzonej części łańcucha: %d. Część danych mogła nie zostać zabezpieczona."
+
+msgid "File records have been purged for %d of %d jobs in the backup chain. Catalog-based file selection may be limited."
+msgstr "Wyczyszczono rekordy plików dla %d z %d zadań w łańcuchu. Wybór plików na podstawie katalogu może być ograniczony."
+
+msgid "Jobs with purged file records in the inspected portion of the chain: %d. Catalog-based file selection may be limited."
+msgstr "Zadania z wyczyszczonymi rekordami plików w sprawdzonej części łańcucha: %d. Wybór plików na podstawie katalogu może być ograniczony."
+
+msgid "Passed"
+msgstr "Zaliczone"
+
+msgid "Completed with warnings"
+msgstr "Zakończone z ostrzeżeniami"
+
+msgid "Failed"
+msgstr "Niepowodzenie"
+
+msgid "Failed during restore"
+msgstr "Niepowodzenie podczas przywracania"
+
+msgid "Failed during verification"
+msgstr "Niepowodzenie podczas weryfikacji"
+
+msgid "No tests found"
+msgstr "Nie znaleziono testów"
+
+msgid "No restore verification results were found for this recovery point. Only results visible in the catalog to the current user are considered."
+msgstr "Nie znaleziono wyników weryfikacji przywracania dla tego punktu. Uwzględniono tylko wyniki widoczne w katalogu dla bieżącego użytkownika."
+
+msgid "The final result of restore verification could not be determined."
+msgstr "Nie można ustalić końcowego wyniku weryfikacji przywracania."
+
+msgid "Unable to load restore verification results."
+msgstr "Nie można pobrać wyników weryfikacji przywracania."
+
+msgid "The restore stage failed before native verification could be performed."
+msgstr "Etap przywracania zakończył się niepowodzeniem przed uruchomieniem natywnej weryfikacji."
+
+msgid "The scope describes the historical restore operation, not a guarantee that every file was checked or can be recovered."
+msgstr "Zakres opisuje historyczną operację przywracania; nie gwarantuje sprawdzenia ani odzyskiwalności każdego pliku."
+
+msgid "Restore test"
+msgstr "Test przywracania"
+
+msgid "Restore scope"
+msgstr "Zakres przywracania"
+
+msgid "Result JobId"
+msgstr "JobId wyniku"
+
+msgid "Single backup"
+msgstr "Pojedynczy backup"
+
+msgid "Restore verification"
+msgstr "Weryfikacja przywracania"
+
+msgid "Verification method"
+msgstr "Metoda weryfikacji"
+
+msgid "Rule-based verification"
+msgstr "Weryfikacja oparta na regułach"
+
+msgid "Native Bacula Verify job"
+msgstr "Natywne zadanie Verify Bacula"
+
+msgid "Entire backup restore point"
+msgstr "Cały punkt przywracania backupu"
+
+msgid "All paths from verification rules"
+msgstr "Wszystkie ścieżki z reguł weryfikacji"
+
+msgid "Random paths from verification rules"
+msgstr "Losowe ścieżki z reguł weryfikacji"
+
+msgid "%d of %d jobs with backup points"
+msgstr "%d z %d zadań z punktami backupu"
+
+msgid "Backup jobs by verification status"
+msgstr "Zadania backupu według stanu weryfikacji"
+
+msgid "Backup point status is known for %d of %d eligible jobs."
+msgstr "Stan punktów backupu jest znany dla %d z %d kwalifikujących się zadań."
+
+msgid "Based on restore verification results available in the catalog. A passed test applies to its recorded scope and does not guarantee full recoverability."
+msgstr "Na podstawie wyników weryfikacji przywracania dostępnych w katalogu. Zaliczenie testu dotyczy jego zapisanego zakresu i nie gwarantuje pełnej odzyskiwalności."
+
+msgid "Incomplete restore verification configuration data."
+msgstr "Niepełne dane konfiguracyjne weryfikacji przywracania."
+
+msgid "Last result"
+msgstr "Ostatni wynik"
+
+msgid "Latest point failed"
+msgstr "Najnowszy punkt: test nieudany"
+
+msgid "Latest point passed"
+msgstr "Najnowszy punkt: test zaliczony"
+
+msgid "Latest point passed with warnings"
+msgstr "Najnowszy punkt: test z ostrzeżeniami"
+
+msgid "Latest points tested"
+msgstr "Przetestowane najnowsze punkty"
+
+msgid "No backup points"
+msgstr "Brak punktów backupu"
+
+msgid "Older point tested"
+msgstr "Przetestowano starszy punkt"
+
+msgid "Restore verification details"
+msgstr "Szczegóły weryfikacji przywracania"
+
+msgid "Tested point"
+msgstr "Przetestowany punkt"
+
+msgid "Unable to load latest backup points."
+msgstr "Nie można pobrać najnowszych punktów backupu."
+
+msgid "Unable to load restore verification data."
+msgstr "Nie można pobrać danych weryfikacji przywracania."
+
+msgid "Unable to load some restore verification history. Results are marked Unknown where needed."
+msgstr "Nie można pobrać części historii weryfikacji przywracania. Niepewne wyniki oznaczono jako Nieznane."
+
+msgid "Unable to verify restore verification context."
+msgstr "Nie można zweryfikować kontekstu weryfikacji przywracania."
+
+msgid "Verification status"
+msgstr "Stan weryfikacji"
+
+msgid "View verification details"
+msgstr "Pokaż szczegóły weryfikacji"
+
+msgid "Historical verification result could not be determined."
+msgstr "Nie można ustalić historycznego wyniku weryfikacji."
+
+msgid "Source backup metadata is unavailable."
+msgstr "Metadane źródłowego backupu są niedostępne."
+
+msgid "Backup point chronology could not be determined."
+msgstr "Nie można ustalić chronologii punktów backupu."
+
+msgid "Restore verification history could not be loaded."
+msgstr "Nie można pobrać historii weryfikacji przywracania."
+
+msgid "The verification procedure has not produced a conclusive result."
+msgstr "Procedura weryfikacji nie dała jednoznacznego wyniku."
+
+msgid "Latest known result among confirmed older backup points. More recent results may be unavailable."
+msgstr "Najnowszy znany wynik wśród potwierdzonych starszych punktów backupu. Nowsze wyniki mogą być niedostępne."
+
+msgid "Verification"
+msgstr "Weryfikacja"
+
+msgid "Latest successfully verified point in this chain"
+msgstr "Najnowszy pomyślnie zweryfikowany punkt w tym łańcuchu"
+
+msgid "Backup start time"
+msgstr "Czas rozpoczęcia backupu"
+
+msgid "No passed verification results found."
+msgstr "Nie znaleziono pomyślnych wyników weryfikacji."
+
+msgid "No passed verification results found in the inspected portion of this chain."
+msgstr "Nie znaleziono pomyślnych wyników weryfikacji w sprawdzonej części łańcucha."
+
+msgid "Verification coverage or backup point chronology is incomplete for this chain."
+msgstr "Zakres wyników weryfikacji lub chronologia punktów backupu w tym łańcuchu są niepełne."
+
+msgid "Verification was not assessed for this chain job."
+msgstr "Nie oceniono weryfikacji dla tego zadania w łańcuchu."
+
+msgid "Verify TLS certificate"
+msgstr "Weryfikuj certyfikat TLS"
+
+msgid "Verify the API server certificate and hostname when using HTTPS."
+msgstr "Weryfikuj certyfikat i nazwę hosta serwera API podczas korzystania z HTTPS."
+
+msgid "The connection is encrypted, but the identity of the API server is not verified."
+msgstr "Połączenie jest szyfrowane, ale tożsamość serwera API nie jest weryfikowana."
+
+msgid "CA certificate file (optional):"
+msgstr "Plik certyfikatu CA (opcjonalnie):"
+
+msgid "Absolute path to a trusted CA certificate file on the Bacularis Web server. Leave empty to use the default CA certificates."
+msgstr "Bezwzględna ścieżka do pliku zaufanych certyfikatów CA na serwerze Bacularis Web. Pozostaw puste, aby użyć domyślnych certyfikatów CA."
+
+msgid "Invalid TLS verification setting."
+msgstr "Nieprawidłowe ustawienie weryfikacji TLS."
+
+msgid "Invalid CA certificate file path."
+msgstr "Nieprawidłowa ścieżka do pliku certyfikatu CA."
+
+msgid "The CA certificate file must have an absolute local path."
+msgstr "Plik certyfikatu CA musi mieć bezwzględną ścieżkę lokalną."
+
+msgid "The CA certificate file is not readable."
+msgstr "Nie można odczytać pliku certyfikatu CA."
+
+msgid "Generate preview"
+msgstr "Wygeneruj podgląd"
+
+msgid "Reload settings"
+msgstr "Wczytaj ustawienia ponownie"
+
+msgid "Shared API host"
+msgstr "Współdzielony host API"
+
+msgid "Changes to this API host affect every user assigned to it."
+msgstr "Zmiany tego hosta API dotyczą wszystkich przypisanych do niego użytkowników."
+
+msgid "This API host is assigned to multiple users. Changes to its access settings will affect all of them."
+msgstr "Ten host API jest przypisany do wielu użytkowników. Zmiany jego ustawień dostępu będą dotyczyć ich wszystkich."
+
+msgid "Manage access to Bacula resources through Console ACLs."
+msgstr "Zarządzaj dostępem do zasobów Bacula za pomocą list ACL konsoli."
+
+msgid "Resource permissions saved."
+msgstr "Uprawnienia do zasobów zostały zapisane."
+
+msgid "Resource access saved."
+msgstr "Dostęp do zasobów został zapisany."
+
+msgid "Manage permissions for reading and modifying Bacula configuration resources."
+msgstr "Zarządzaj uprawnieniami do odczytu i modyfikowania zasobów konfiguracji Bacula."
+
+msgid "This API host will not be limited by an assigned Console ACL. Resource permissions are unchanged."
+msgstr "Dostęp przez ten host API nie będzie ograniczony przez przypisaną listę ACL konsoli. Uprawnienia do zasobów pozostaną bez zmian."
+
+msgid "Update existing Console"
+msgstr "Aktualizacja istniejącej konsoli"
+
+msgid "Create new Console"
+msgstr "Utworzenie nowej konsoli"
+
+msgid "Console access preview"
+msgstr "Podgląd dostępu przez konsolę"
+
+msgid "Console name"
+msgstr "Nazwa konsoli"
+
+msgid "Commands"
+msgstr "Polecenia"
+
+msgid "Filesets"
+msgstr "Zestawy plików"
+
+msgid "Restore paths"
+msgstr "Ścieżki przywracania"
+
+msgid "All catalogs"
+msgstr "Wszystkie katalogi"
+
+msgid "All storages"
+msgstr "Wszystkie magazyny danych"
+
+msgid "Any path"
+msgstr "Dowolna ścieżka"
+
+msgid "Changes to this API host's access settings will also affect other users assigned to it."
+msgstr "Zmiany ustawień dostępu tego hosta API wpłyną również na innych przypisanych do niego użytkowników."
+
+msgid "User configuration was saved, but the password could not be saved."
+msgstr "Konfiguracja użytkownika została zapisana, ale nie udało się zapisać hasła."
