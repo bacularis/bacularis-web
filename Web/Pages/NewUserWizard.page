@@ -1,5 +1,8 @@
 <%@ MasterClass="Bacularis\Web\Layouts\Wizard" Theme="Baculum-v2"%>
 <com:TContent ID="Wizard">
+	<div id="new_user_wizard_error" class="error" style="display: <%=($this->NewJobWizard->ActiveStepIndex > 0 && $this->getViewState('wizard_error', '') !== '' ? 'block' : 'none')%>">
+		<%=Miscellaneous::html_value($this->getViewState('wizard_error', ''))%>
+	</div>
 	<com:TWizard ID="NewJobWizard"
 		CssClass="wizard"
 		StepStyle.CssClass="steps w3-container"
@@ -9,6 +12,7 @@
 		ShowSideBar="false"
 		OnCancelButtonClick="wizardStop"
 		OnCompleteButtonClick="wizardCompleted"
+		OnNextButtonClick="wizardNext"
 		>
 		<prop:HeaderTemplate>
 			<div class="w3-hide-small">
@@ -137,6 +141,9 @@
 					ShowResetButton="false"
 					ShowRemoveButton="false"
 					/>
+				<div class="error" style="display: <%=($this->getViewState('duplicate_user', false) ? 'block' : 'none')%>">
+					<%[ Username with the given name already exists. ]%>
+				</div>
 				<com:Bacularis.Web.Portlets.DirectivePassword
 					ID="UserPassword"
 					DirectiveName="Password"
@@ -748,10 +755,12 @@ var oAPIHostList = {
 						let ret;
 						if (type == 'display') {
 							const icon = document.createElement('I');
-							if (data) {
+							if (data === true) {
 								icon.className = 'fas fa-check';
-							} else {
+							} else if (data === false) {
 								icon.className = 'fas fa-minus';
+							} else {
+								icon.className = 'fas fa-question';
 							}
 							ret = icon.outerHTML;
 						} else {
@@ -763,7 +772,12 @@ var oAPIHostList = {
 				{
 					data: 'console',
 					render: function(data, type, row) {
-						const ret = data ? '<%[ Restricted ]%>' : '<%[ Full ]%>';
+						let ret = '<%[ Unknown ]%>';
+						if (data === true) {
+							ret = '<%[ Restricted ]%>';
+						} else if (data === false) {
+							ret = '<%[ Full ]%>';
+						}
 						return ret;
 					}
 				},
@@ -832,18 +846,23 @@ $(function() {
 					<div id="set_console_window" class="w3-modal">
 						<div class="w3-modal-content w3-animate-top w3-card-4">
 							<header class="w3-container w3-green">
-								<span onclick="document.getElementById('set_console_window').style.display = 'none';" class="w3-button w3-display-topright">&times;</span>
+								<span onclick="oConsoleWindow.show(false);" class="w3-button w3-display-topright">&times;</span>
 								<h2><%[ Access to resources ]%></h2>
 							</header>
 							<div class="w3-container w3-margin-left w3-margin-right w3-margin-top">
 							<p><%[ Select a way to restrict Bacula resources available for the new user: ]%></p>
+							<p class="w3-small"><%[ Changes to this API host affect every user assigned to it. ]%></p>
+							<div id="new_user_shared_api_host" class="w3-panel w3-pale-yellow w3-leftbar w3-border-orange w3-padding" style="display: none">
+								<strong><%[ Shared API host ]%></strong><br />
+								<%[ Changes to this API host's access settings will also affect other users assigned to it. ]%>
+							</div>
 
 							<!-- Select jobs -->
 							<p><com:TActiveRadioButton
 								ID="SelectedJobs"
 								GroupName="ResourceAvailability"
 								CssClass="w3-radio"
-								Attributes.onclick="const el1 = $('#new_user_step4_api_host_jobs'); const el2 = $('#new_user_step4_api_host_console'); el1.show(); el2.hide();"
+								Attributes.onclick="const el1 = $('#new_user_step4_api_host_jobs'); const el2 = $('#new_user_step4_api_host_console'); el1.show(); el2.hide(); oConsoleWindow.stop_preview();"
 								Checked="true"
 								/> <label for="<%=$this->SelectedJobs->ClientID%>"><%[ Create a Console with selected job(s) and with the job dependent resources (FileSet, Client, Storage, Schedule...etc.). After creating assign this Console to the API host. ]%></label></p>
 							<div id="new_user_step4_api_host_jobs" class="w3-margin-left" style="display: <%=$this->SelectedJobs->Checked ? 'block' : 'none'%>">
@@ -857,6 +876,7 @@ $(function() {
 											CssClass="w3-select w3-border"
 											ValidationGroup="NewAPIHostConsole"
 											AutoPostBack="false"
+											Attributes.onchange="oConsoleWindow.preview_selection_changed();"
 										/> &nbsp;<i class="fa fa-asterisk w3-text-red opt_req" style="vertical-align: top"></i>
 										<com:TRequiredFieldValidator
 											ControlCssClass="field_invalid"
@@ -874,6 +894,22 @@ $(function() {
 										<p style="margin: 0 16px 0 0"><%[ Use CTRL + left-click to multiple item selection ]%></p>
 									</div>
 								</div>
+								<com:TActiveLinkButton
+									ID="NewAPIHostConsolePreview"
+									Attributes.onclick="if (this.classList.contains('w3-disabled')) { return false; } oConsoleWindow.begin_preview();"
+									ClientSide.OnComplete="oConsoleWindow.finish_preview();"
+									ClientSide.OnFailure="oConsoleWindow.finish_preview();"
+									CausesValidation="false"
+									OnCallback="previewSelectedJobs"
+									CssClass="w3-button w3-green w3-section"
+								>
+									<i class="fa fa-eye"></i> &nbsp;<%[ Generate preview ]%>
+								</com:TActiveLinkButton>
+								<div id="new_user_console_preview" class="w3-card w3-light-grey w3-round w3-section w3-display-container" style="display: none; padding: 24px; overflow-wrap: anywhere">
+									<i id="new_user_console_preview_loading" class="fa-solid fa-sync fa-spin w3-large w3-text-green w3-display-topright w3-margin" style="display: none" aria-hidden="true"></i>
+									<div id="new_user_console_preview_content"></div>
+								</div>
+								<div id="new_user_console_preview_pending" style="display: none"></div>
 							</div>
 
 							<!-- Select console -->
@@ -881,7 +917,7 @@ $(function() {
 								ID="ExistingConsole"
 								GroupName="ResourceAvailability"
 								CssClass="w3-radio"
-								Attributes.onclick="const el1 = $('#new_user_step4_api_host_jobs'); const el2 = $('#new_user_step4_api_host_console'); el1.hide(); el2.show();"
+								Attributes.onclick="const el1 = $('#new_user_step4_api_host_jobs'); const el2 = $('#new_user_step4_api_host_console'); el1.hide(); el2.show(); oConsoleWindow.stop_preview();"
 								/> <label for="<%=$this->ExistingConsole->ClientID%>"><%[ Select already existing Console and assign it to the API host. ]%></label></p>
 							<div id="new_user_step4_api_host_console" class="w3-margin-left" style="display: none">
 								<div class="w3-row directive_field">
@@ -894,7 +930,7 @@ $(function() {
 										/> &nbsp;<i class="fa fa-asterisk w3-text-red opt_req"></i>
 									</div>
 								</div>
-								<span><a href="javascript:void(0)" onclick="$('#new_console_window').show(); oBaculaConfigSection.show_sections(true);" class="w3-button w3-green w3-margin-top w3-margin-bottom" ><i class="fa fa-plus"></i> &nbsp;<%[ Add console ]%></a></span>
+								<span><a href="javascript:void(0)" onclick="if (oConsoleWindow.loaded) { $('#new_console_window').show(); oBaculaConfigSection.show_sections(true); }" class="w3-button w3-green w3-margin-top w3-margin-bottom" ><i class="fa fa-plus"></i> &nbsp;<%[ Add console ]%></a></span>
 							</div>
 
 							<!-- Select full access -->
@@ -902,7 +938,7 @@ $(function() {
 								ID="FullAccess"
 								GroupName="ResourceAvailability"
 								CssClass="w3-radio"
-								Attributes.onclick="const el1 = $('#new_user_step4_api_host_jobs'); const el2 = $('#new_user_step4_api_host_console'); el1.hide(); el2.hide();"
+								Attributes.onclick="const el1 = $('#new_user_step4_api_host_jobs'); const el2 = $('#new_user_step4_api_host_console'); el1.hide(); el2.hide(); oConsoleWindow.stop_preview();"
 								/> <label for="<%=$this->FullAccess->ClientID%>"><%[ Full access to all resources. The Console access is not used. ]%></label></p>
 
 
@@ -917,7 +953,7 @@ $(function() {
 									<i class="fas fa-save"></i> &nbsp;<%[ Save ]%>
 								</com:TActiveLinkButton>
 							</div>
-							<com:TActiveLabel ID="NewAPIHostConsoleError" CssClass="w3-text-red" Display="None" Style="white-space: pre-wrap" />
+							<com:TActiveLabel ID="NewAPIHostConsoleError" CssClass="w3-panel w3-pale-yellow w3-leftbar w3-border-orange w3-padding" Display="None" Style="white-space: pre-wrap" />
 						</div>
 					</div>
 					<div id="new_console_window" class="w3-modal">
@@ -944,6 +980,12 @@ $(function() {
 									ShowBottomButtons="false"
 									SaveDirectiveActionOk="oConsoles.save_console();"
 								/>
+								<com:TCustomValidator
+									ID="ConsoleHostValidator"
+									ValidationGroup="Directive"
+									OnServerValidate="validateConsoleHost"
+									Display="None"
+								/>
 							</div>
 						</div>
 						<com:TCallback ID="ConsoleWindow" OnCallback="TemplateControl.loadConsoleWindow" />
@@ -959,18 +1001,189 @@ var oConsoleWindow = {
 		api_host: '<%=$this->AccessWindowAPIHost->ClientID%>'
 	},
 	api_host: null,
+	loaded: false,
+	preview_enabled: false,
+	preview_loading: false,
+	preview_ready: false,
+	preview_result: false,
+	preview_shown: false,
+	preview_dirty: false,
+	preview_timer: null,
+	preview_snapshot: '',
+	preview_selection: function() {
+		const host = document.getElementById(this.ids.api_host);
+		const selected = document.getElementById(this.ids.jobs_radio);
+		const jobs = document.getElementById('<%=$this->APIHostJobs->ClientID%>');
+		const names = Array.from(jobs.selectedOptions, option => option.value).sort();
+		return JSON.stringify([host.value, selected.checked, names]);
+	},
+	update_preview_controls: function() {
+		const selected = document.getElementById(this.ids.jobs_radio);
+		const jobs = document.getElementById('<%=$this->APIHostJobs->ClientID%>');
+		const button = document.getElementById('<%=$this->NewAPIHostConsolePreview->ClientID%>');
+		if (this.loaded && !this.preview_loading && selected.checked && jobs.selectedOptions.length > 0) {
+			button.classList.remove('w3-disabled');
+		} else {
+			button.classList.add('w3-disabled');
+		}
+		const save = document.getElementById('<%=$this->NewAPIHostConsole->ClientID%>');
+		const ready = this.loaded && (!this.preview_enabled ||
+			this.preview_ready && !this.preview_loading && !this.preview_dirty);
+		save.style.pointerEvents = ready ? '' : 'none';
+		save.style.opacity = ready ? '' : '0.5';
+	},
+	invalidate_preview: function() {
+		const preview = document.getElementById('new_user_console_preview');
+		const content = document.getElementById('new_user_console_preview_content');
+		content.style.opacity = '0.5';
+		if (!oConsoleWindow.preview_shown) {
+			preview.style.display = 'none';
+		}
+	},
+	show_preview_cb: function(host, jobs) {
+		oConsoleWindow.preview_result = JSON.stringify([host, true, jobs.slice().sort()]);
+	},
+	preview_save_rejected_cb: function() {
+		const self = oConsoleWindow;
+		if (self.preview_enabled) {
+			self.preview_ready = false;
+			self.invalidate_preview();
+			self.update_preview_controls();
+		}
+	},
+	begin_preview: function() {
+		this.preview_enabled = true;
+		this.preview_loading = true;
+		this.preview_dirty = false;
+		this.preview_ready = false;
+		this.preview_result = false;
+		this.preview_snapshot = this.preview_selection();
+		this.invalidate_preview();
+		const pending = document.getElementById('new_user_console_preview_pending');
+		pending.textContent = '';
+		const preview = document.getElementById('new_user_console_preview');
+		if (!this.preview_shown) {
+			$(preview).slideDown('fast');
+			this.preview_shown = true;
+		}
+		preview.setAttribute('aria-busy', 'true');
+		const loader = document.getElementById('new_user_console_preview_loading');
+		loader.style.display = 'inline-block';
+		this.update_preview_controls();
+	},
+	finish_preview: function() {
+		this.preview_loading = false;
+		const pending = document.getElementById('new_user_console_preview_pending');
+		const win = document.getElementById(this.ids.window);
+		if (!this.preview_enabled || win.style.display === 'none') {
+			pending.textContent = '';
+			this.update_preview_controls();
+			return;
+		}
+		if (this.preview_dirty || this.preview_snapshot !== this.preview_selection()) {
+			pending.textContent = '';
+			this.preview_selection_changed();
+			return;
+		}
+		const loader = document.getElementById('new_user_console_preview_loading');
+		loader.style.display = 'none';
+		const preview = document.getElementById('new_user_console_preview');
+		preview.removeAttribute('aria-busy');
+		const content = document.getElementById('new_user_console_preview_content');
+		if (this.preview_result === this.preview_snapshot) {
+			content.replaceChildren(...pending.childNodes);
+			content.style.opacity = '';
+			this.preview_ready = true;
+		} else {
+			pending.textContent = '';
+			if (!content.hasChildNodes()) {
+				preview.style.display = 'none';
+				this.preview_shown = false;
+			}
+		}
+		this.preview_result = false;
+		this.update_preview_controls();
+	},
+	preview_selection_changed: function() {
+		this.invalidate_preview();
+		if (!this.preview_enabled) {
+			this.update_preview_controls();
+			return;
+		}
+		this.preview_ready = false;
+		this.preview_dirty = true;
+		this.update_preview_controls();
+		clearTimeout(this.preview_timer);
+		const selected = document.getElementById(this.ids.jobs_radio);
+		const jobs = document.getElementById('<%=$this->APIHostJobs->ClientID%>');
+		const loader = document.getElementById('new_user_console_preview_loading');
+		if (!selected.checked || jobs.selectedOptions.length === 0) {
+			loader.style.display = 'none';
+			const preview = document.getElementById('new_user_console_preview');
+			preview.removeAttribute('aria-busy');
+			return;
+		}
+		loader.style.display = 'inline-block';
+		const preview = document.getElementById('new_user_console_preview');
+		preview.setAttribute('aria-busy', 'true');
+		this.update_preview_controls();
+		this.preview_timer = setTimeout(() => {
+			if (!this.preview_loading && this.preview_enabled) {
+				this.begin_preview();
+				const cb = <%=$this->NewAPIHostConsolePreview->ActiveControl->Javascript%>;
+				cb.dispatch();
+			}
+		}, 300);
+	},
+	stop_preview: function() {
+		const self = oConsoleWindow;
+		clearTimeout(self.preview_timer);
+		self.preview_enabled = false;
+		self.preview_ready = false;
+		self.preview_result = false;
+		self.preview_shown = false;
+		self.preview_dirty = false;
+		const loader = document.getElementById('new_user_console_preview_loading');
+		loader.style.display = 'none';
+		self.invalidate_preview();
+		const preview = document.getElementById('new_user_console_preview');
+		preview.removeAttribute('aria-busy');
+		const content = document.getElementById('new_user_console_preview_content');
+		content.textContent = '';
+		const pending = document.getElementById('new_user_console_preview_pending');
+		pending.textContent = '';
+		self.update_preview_controls();
+	},
 	open: function(data) {
+		this.loaded = false;
+		this.stop_preview();
+		const jobs = document.getElementById('<%=$this->APIHostJobs->ClientID%>');
+		jobs.options.length = 0;
+		const consoles = document.getElementById('<%=$this->APIHostConsoles->ClientID%>');
+		consoles.options.length = 0;
+		const error = document.getElementById('<%=$this->NewAPIHostConsoleError->ClientID%>');
+		error.style.display = 'none';
+		const console_window = document.getElementById('new_console_window');
+		console_window.style.display = 'none';
 		this.set_api_host(data);
 		this.load();
 		this.prepare();
 		this.show(true);
 	},
+	set_loaded_cb: function(api_host) {
+		oConsoleWindow.loaded = oConsoleWindow.api_host === api_host;
+		oConsoleWindow.update_preview_controls();
+	},
 	set_api_host(api_host) {
+		this.stop_preview();
 		this.api_host = api_host;
 		const el = document.getElementById(this.ids.api_host);
 		el.value = api_host;
 	},
 	show: function(show) {
+		if (!show) {
+			oConsoleWindow.stop_preview();
+		}
 		const win = document.getElementById(oConsoleWindow.ids.window);
 		win.style.display = show ? 'block' : 'none';
 	},

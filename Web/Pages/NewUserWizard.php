@@ -14,8 +14,11 @@
  */
 
 use Bacularis\Common\Modules\AuditLog;
+use Bacularis\Common\Modules\Errors\BaculaConfigError;
 use Bacularis\Common\Modules\Miscellaneous;
 use Bacularis\Web\Modules\BaculumWebPage;
+use Bacularis\Web\Modules\ConsoleACL;
+use Bacularis\Web\Modules\HostConfig;
 use Bacularis\Web\Modules\JobInfo;
 use Bacularis\Web\Modules\OAuth2Record;
 use Bacularis\Web\Modules\WebUserConfig;
@@ -78,6 +81,63 @@ class NewUserWizard extends BaculumWebPage
 	}
 
 	/**
+	 * Check that the wizard is creating a new Web user.
+	 *
+	 * @return bool true if the user does not exist
+	 */
+	private function isNewUserAvailable(): bool
+	{
+		$org_id = $this->Organization->getValue() ?? '';
+		$user_id = $this->Username->Value;
+		if (is_string($user_id) && $user_id !== '' &&
+			!$this->getModule('user_config')->userExists($org_id, $user_id)) {
+			$this->setViewState('duplicate_user', false);
+			$this->setViewState('wizard_error', '');
+			if ($this->IsCallback) {
+				$this->getCallbackClient()->hide('new_user_wizard_error');
+			}
+			return true;
+		}
+		$message = 'Username with the given name already exists.';
+		if (!is_string($user_id) || $user_id === '') {
+			$message = 'Field required.';
+		}
+		$this->setViewState('duplicate_user', $message !== 'Field required.');
+		$this->setWizardError($message);
+		return false;
+	}
+
+	/**
+	 * Show a wizard error without exposing account or API credentials.
+	 *
+	 * @param string $message message to display
+	 */
+	private function setWizardError(string $message): void
+	{
+		$message = Prado::localize($message);
+		$this->setViewState('wizard_error', $message);
+		if ($this->IsCallback) {
+			$cb = $this->getCallbackClient();
+			$error = Miscellaneous::html_value($message);
+			$cb->update('new_user_wizard_error', $error);
+			$cb->show('new_user_wizard_error');
+		}
+	}
+
+	/**
+	 * Stop navigation before any account or resource can be created for an existing user.
+	 *
+	 * @param TWizard $sender wizard control
+	 * @param TWizardNavigationEventParameter $param navigation parameters
+	 */
+	public function wizardNext($sender, $param): void
+	{
+		if ($param->getCurrentStepIndex() === 0 && !$this->isNewUserAvailable()) {
+			$param->setCancelNavigation(true);
+		}
+	}
+
+	/**
 	 * Set role list control.
 	 *
 	 * @param null|mixed $selected_value
@@ -135,6 +195,9 @@ class NewUserWizard extends BaculumWebPage
 	 */
 	public function saveRole($sender, $param)
 	{
+		if (!$this->isNewUserAvailable()) {
+			return;
+		}
 		$role = $this->Role->Text;
 		$this->getCallbackClient()->hide('role_window_role_exists');
 		$config = $this->getModule('user_role')->getRole($role);
@@ -311,6 +374,9 @@ class NewUserWizard extends BaculumWebPage
 	 */
 	public function createAPIHost($sender, $param)
 	{
+		if (!$this->isNewUserAvailable()) {
+			return;
+		}
 		$host_config = $this->getModule('host_config');
 		$admin_api_host = $this->AdminAPIHost->getSelectedValue();
 		if (!$host_config->hostConfigExists($admin_api_host)) {
@@ -426,6 +492,9 @@ class NewUserWizard extends BaculumWebPage
 	 */
 	public function createAPIHostGroup($sender, $param)
 	{
+		if (!$this->isNewUserAvailable()) {
+			return;
+		}
 		$hgc = $this->getModule('host_group_config');
 		$host_group_name = trim($this->NewAPIHostGroupName->Text);
 		$host_exists = $hgc->isHostGroupConfig($host_group_name);
@@ -500,17 +569,6 @@ class NewUserWizard extends BaculumWebPage
 	{
 		$host_config = $this->getModule('host_config')->getConfig();
 		$ahg = $this->getModule('host_group_config');
-		$basic_users_result = $this->getModule('api')->get(['basic', 'users']);
-		if ($basic_users_result->error !== 0) {
-			return;
-		}
-		$basic_users = $basic_users_result->output;
-
-		$oauth2_clients_result = $this->getModule('api')->get(['oauth2', 'clients']);
-		if ($oauth2_clients_result->error !== 0) {
-			return;
-		}
-		$oauth2_clients = $oauth2_clients_result->output;
 
 		$hosts = [];
 		$groups = [];
@@ -545,20 +603,19 @@ class NewUserWizard extends BaculumWebPage
 			if (!key_exists($hosts[$i], $host_config)) {
 				continue;
 			}
-			$console = false;
+			$console = null;
+			$endpoint = [];
 			if ($host_config[$hosts[$i]]['auth_type'] == 'basic') {
-				for ($j = 0; $j < count($basic_users); $j++) {
-					if ($host_config[$hosts[$i]]['login'] === $basic_users[$j]->username) {
-						$console = !empty($basic_users[$j]->bconsole_cfg_path);
-						break;
-					}
-				}
+				$endpoint = ['basic', 'users', $host_config[$hosts[$i]]['login']];
 			} elseif ($host_config[$hosts[$i]]['auth_type'] == 'oauth2') {
-				for ($j = 0; $j < count($oauth2_clients); $j++) {
-					if ($host_config[$hosts[$i]]['client_id'] === $oauth2_clients[$j]->client_id) {
-						$console = !empty($oauth2_clients[$j]->bconsole_cfg_path);
-						break;
-					}
+				$endpoint = ['oauth2', 'clients', $host_config[$hosts[$i]]['client_id']];
+			}
+			if ($endpoint) {
+				$account = $this->getModule('api')->get($endpoint, $hosts[$i], false);
+				if ($account->error === 0 && is_object($account->output) &&
+					property_exists($account->output, 'bconsole_cfg_path') &&
+					is_string($account->output->bconsole_cfg_path)) {
+					$console = $account->output->bconsole_cfg_path !== '';
 				}
 			}
 			$api_hosts[] = [
@@ -574,15 +631,70 @@ class NewUserWizard extends BaculumWebPage
 	 *
 	 * @param string $api_host API host name
 	 */
-	private function setAPIHostJobs($api_host)
+	private function setAPIHostJobs($api_host): bool
 	{
-		$result = $this->getModule('api')->get(['jobs', 'resnames'], $api_host);
-		if ($result->error === 0) {
-			$res = array_values((array) $result->output);
-			$jobs = array_shift($res);
-			$this->APIHostJobs->DataSource = array_combine($jobs, $jobs);
-			$this->APIHostJobs->dataBind();
+		$this->APIHostJobs->DataSource = [];
+		$this->APIHostJobs->dataBind();
+		$result = $this->getModule('api')->get(['config', 'dir', 'Job'], $api_host, false);
+		if ($result->error !== 0 || !is_array($result->output)) {
+			$this->setConsoleError('Unable to load configured Jobs from the selected API host.');
+			return false;
 		}
+		$jobs = [];
+		foreach ($result->output as $item) {
+			if (!is_object($item) || !isset($item->Job) || !is_object($item->Job) ||
+				!isset($item->Job->Name) || !is_string($item->Job->Name) || $item->Job->Name === '') {
+				$this->setConsoleError('Invalid configured Job list.');
+				return false;
+			}
+			$jobs[] = $item->Job->Name;
+		}
+		$current = $this->getModule('api')->get(['jobs', 'resnames'], $api_host, false);
+		if ($current->error !== 0 || !is_object($current->output)) {
+			$this->setConsoleError('Unable to load Jobs from the selected Director.');
+			return false;
+		}
+		$directors = (array) $current->output;
+		if (count($directors) !== 1 || !is_string(key($directors)) || key($directors) === '' ||
+			!is_array(current($directors))) {
+			$this->setConsoleError('Unable to identify one Director for the selected API host.');
+			return false;
+		}
+		foreach (current($directors) as $job) {
+			if (!is_string($job) || !in_array($job, $jobs, true)) {
+				$this->setConsoleError('Director Job list differs from the configuration on disk.');
+				return false;
+			}
+		}
+		$this->APIHostJobs->DataSource = $jobs ? array_combine($jobs, $jobs) : [];
+		$this->APIHostJobs->dataBind();
+		return true;
+	}
+
+	/**
+	 * Check that the selected API host belongs to this wizard's user.
+	 *
+	 * @param string $api_host API host name
+	 * @return bool true if the host can be managed
+	 */
+	private function isWizardAPIHostAllowed($api_host): bool
+	{
+		if (!is_string($api_host) || $api_host === '' || $api_host === HostConfig::MAIN_CATALOG_HOST) {
+			return false;
+		}
+		$host = $this->getModule('host_config')->getHostConfig($api_host);
+		if (count($host) === 0) {
+			return false;
+		}
+		$hosts = [];
+		if ($this->APIHostsOpt->Checked) {
+			$hosts = $this->getMultiSelectValues($this->UserAPIHosts);
+		} elseif ($this->APIHostGroupsOpt->Checked) {
+			$groups = $this->getMultiSelectValues($this->UserAPIHostGroups);
+			$host_groups = $this->getModule('host_group_config');
+			$hosts = $host_groups->getAPIHostsByGroups($groups);
+		}
+		return in_array($api_host, $hosts, true);
 	}
 
 	/**
@@ -592,30 +704,45 @@ class NewUserWizard extends BaculumWebPage
 	 * @param null|TCallbackEventParameter parameter object
 	 * @param mixed $param
 	 */
-	public function setAPIHostConsoles($sender, $param)
+	public function setAPIHostConsoles($sender, $param): bool
 	{
 		// get existing selection (if any)
 		$selected = '';
 		if (is_object($param)) {
 			$selected = $param->getCallbackParameter();
-		} else {
-			$selected = $this->APIHostConsoles->getSelectedValue();
 		}
 
 		// get new consoles from API host
 		$consoles = [];
-		$result = $this->getModule('api')->get(['config', 'dir', 'Console']);
-		if ($result->error == 0) {
-			for ($i = 0; $i < count($result->output); $i++) {
-				$consoles[] = $result->output[$i]->Console->Name;
+		$api_host = $this->AccessWindowAPIHost->Value;
+		if (!$this->isWizardAPIHostAllowed($api_host)) {
+			$this->setConsoleError('Selected API host is not assigned to this user.');
+			return false;
+		}
+		if ($sender !== null && $this->getViewState('access_loaded_host', '') !== $api_host) {
+			$this->setConsoleError('Reload access settings before saving.');
+			return false;
+		}
+		$result = $this->getModule('api')->get(['config', 'dir', 'Console'], $api_host, false);
+		if ($result->error === 0 && is_array($result->output)) {
+			foreach ($result->output as $item) {
+				if (!is_object($item) || !isset($item->Console->Name) || !is_string($item->Console->Name)) {
+					$this->setConsoleError('Invalid Console list.');
+					return false;
+				}
+				$consoles[] = $item->Console->Name;
 			}
+		} else {
+			$this->setConsoleError('Unable to load Consoles from the selected API host.');
+			return false;
 		}
 
-		$this->APIHostConsoles->DataSource = array_combine($consoles, $consoles);
+		$this->APIHostConsoles->DataSource = $consoles ? array_combine($consoles, $consoles) : [];
 		if ($selected) {
 			$this->APIHostConsoles->setSelectedValue($selected);
 		}
 		$this->APIHostConsoles->dataBind();
+		return true;
 	}
 
 	/**
@@ -623,15 +750,18 @@ class NewUserWizard extends BaculumWebPage
 	 *
 	 * @param mixed $api_host
 	 */
-	private function setAPIHostCustomConsole($api_host)
+	private function setAPIHostCustomConsole($api_host): bool
 	{
-		$sess = $this->getApplication()->getSession();
-		$component_name = $sess->itemAt('dir');
+		$component_name = $this->getTargetDirector($api_host);
+		if ($component_name === '') {
+			return false;
+		}
 		$this->ConsoleConfig->setHost($api_host);
 		$this->ConsoleConfig->setComponentName($component_name);
 		$this->ConsoleConfig->setLoadValues(false);
 		$this->ConsoleConfig->IsDirectiveCreated = false;
 		$this->ConsoleConfig->raiseEvent('OnDirectiveListLoad', $this, null);
+		return true;
 	}
 
 	/**
@@ -642,10 +772,82 @@ class NewUserWizard extends BaculumWebPage
 	 */
 	public function loadConsoleWindow($sender, $param)
 	{
+		$this->setViewState('access_loaded_host', '');
+		$this->setViewState('access_preview', '');
+		$this->APIHostJobs->DataSource = [];
+		$this->APIHostJobs->dataBind();
+		$this->APIHostConsoles->DataSource = [];
+		$this->APIHostConsoles->dataBind();
+		$this->ConsoleConfig->setHost('');
+		$this->ConsoleConfig->setComponentName('');
 		$api_host = $param->getCallbackParameter();
-		$this->setAPIHostJobs($api_host);
-		$this->setAPIHostConsoles(null, null);
-		$this->setAPIHostCustomConsole($api_host);
+		$this->NewAPIHostConsoleError->Display = 'None';
+		if ($this->AccessWindowAPIHost->Value !== $api_host ||
+			!$this->isWizardAPIHostAllowed($api_host)) {
+			$this->setConsoleError('Selected API host is not assigned to this user.');
+			return;
+		}
+		if (!$this->setAPIHostJobs($api_host)) {
+			return;
+		}
+		if (!$this->setAPIHostConsoles(null, null)) {
+			return;
+		}
+		if (!$this->setAPIHostCustomConsole($api_host)) {
+			$this->ConsoleConfig->setHost('');
+			$this->ConsoleConfig->setComponentName('');
+			return;
+		}
+		$this->setViewState('access_loaded_host', $api_host);
+		$cb = $this->getCallbackClient();
+		$count = $this->getModule('user_config')->getAPIHostUserCount($api_host);
+		if ($count > 0) {
+			$cb->show('new_user_shared_api_host');
+		} else {
+			$cb->hide('new_user_shared_api_host');
+		}
+		$cb->callClientFunction('oConsoleWindow.set_loaded_cb', [$api_host]);
+	}
+
+	/**
+	 * Preview ACLs for the selected Jobs without modifying a Console.
+	 *
+	 * @param TActiveLinkButton $sender callback sender
+	 * @param TCallbackEventParameter $param callback parameter
+	 */
+	public function previewSelectedJobs($sender, $param): void
+	{
+		$api_host = $this->AccessWindowAPIHost->Value;
+		$jobs = $this->getMultiSelectValues($this->APIHostJobs);
+		$selected = array_values(array_unique($jobs));
+		sort($selected, SORT_STRING);
+		$selection = ConsoleACL::checksum(['host' => $api_host, 'mode' => 'selected',
+			'jobs' => $selected]);
+		$this->setViewState('access_preview', ['selection' => $selection, 'checksum' => null]);
+		$cb = $this->getCallbackClient();
+		if (!$this->isWizardAPIHostAllowed($api_host) ||
+			$this->getViewState('access_loaded_host', '') !== $api_host ||
+			!$this->SelectedJobs->Checked) {
+			$this->setConsoleError('Reload access settings before generating a preview.');
+			return;
+		}
+		$prepared = $this->prepareWizardConsole($api_host, $jobs);
+		if ($prepared === null) {
+			return;
+		}
+		$checksum = ConsoleACL::checksum($prepared);
+		if ($checksum === '') {
+			$this->setConsoleError('Unable to prepare Console ACL preview.');
+			return;
+		}
+		$selection = ConsoleACL::checksum(['host' => $api_host, 'mode' => 'selected',
+			'jobs' => $prepared['jobs']]);
+		$this->setViewState('access_preview', ['selection' => $selection, 'checksum' => $checksum]);
+		$this->NewAPIHostConsoleError->Display = 'None';
+		$cb = $this->getCallbackClient();
+		$html = ConsoleACL::renderPreview($prepared);
+		$cb->update('new_user_console_preview_pending', $html);
+		$cb->callClientFunction('oConsoleWindow.show_preview_cb', [$api_host, $jobs]);
 	}
 
 	/**
@@ -657,11 +859,43 @@ class NewUserWizard extends BaculumWebPage
 	 */
 	public function setAllCommandAcls($sender, $param)
 	{
+		$api_host = $this->AccessWindowAPIHost->Value;
+		if (!$this->isWizardAPIHostAllowed($api_host) ||
+			$this->getViewState('access_loaded_host', '') !== $api_host ||
+			$this->ConsoleConfig->getHost() !== $api_host) {
+			$this->setConsoleError('Reload access settings before saving.');
+			return;
+		}
 		$config = (object) [
 			"CommandAcl" => JobInfo::COMMAND_ACL_USED_BY_WEB
 		];
 		$this->ConsoleConfig->loadConfig($sender, $param, 'ondirectivelistload', $config);
 		$this->getCallbackClient()->callClientFunction('oBaculaConfigSection.show_sections', [true]);
+	}
+
+	/**
+	 * Allow saving a custom Console only for the loaded API host.
+	 *
+	 * @param TCustomValidator $sender sender object
+	 * @param TServerValidateEventParameter $param event parameter
+	 */
+	public function validateConsoleHost($sender, $param): void
+	{
+		$target = $this->getCallbackEventTarget();
+		if ($target !== $this->ConsoleConfig->Save) {
+			return;
+		}
+		if (!$this->isNewUserAvailable()) {
+			$param->IsValid = false;
+			return;
+		}
+		$api_host = $this->AccessWindowAPIHost->Value;
+		$param->IsValid = $this->isWizardAPIHostAllowed($api_host) &&
+			$this->getViewState('access_loaded_host', '') === $api_host &&
+			$this->ConsoleConfig->getHost() === $api_host;
+		if (!$param->IsValid) {
+			$this->setConsoleError('Reload access settings before saving.');
+		}
 	}
 
 	/**
@@ -672,246 +906,357 @@ class NewUserWizard extends BaculumWebPage
 	 */
 	public function setResourceAccess($sender, $param)
 	{
-		$api_host = $this->AccessWindowAPIHost->Value;
-		if ($this->SelectedJobs->Checked) {
-			$selected = $this->getMultiSelectValues($this->APIHostJobs);
-			$this->setJobResourceAccess($api_host, $selected);
-		} elseif ($this->ExistingConsole->Checked) {
-			$this->setExistingConsole($api_host);
-		} elseif ($this->FullAccess->Checked) {
-			$this->setFullAccess($api_host);
-		}
-		$this->setAPIHostList(null, null);
-	}
-
-	/**
-	 * Set resource access for given jobs.
-	 * Create console with the jobs and all dependent resources (Clients, Filesets...etc)
-	 *
-	 * @param string $api_host api host name
-	 * @param array $jobs job names
-	 */
-	private function setJobResourceAccess($api_host, $jobs)
-	{
-		$result = $this->getModule('api')->get([
-			'config',
-			'dir',
-			'Job',
-			'?apply_jobdefs=1'
-		], $api_host);
-
-		if ($result->error !== 0) {
-			$error_message = Miscellaneous::html_value($result->output);
-			$this->getCallbackClient()->update(
-				$this->NewAPIHostConsoleError,
-				$error_message
-			);
-			$this->NewAPIHostConsoleError->Display = 'Dynamic';
+		if (!$this->isNewUserAvailable()) {
 			return;
 		}
+		$api_host = $this->AccessWindowAPIHost->Value;
+		$this->NewAPIHostConsoleError->Display = 'None';
+		if (!$this->isWizardAPIHostAllowed($api_host)) {
+			$this->setConsoleError('Selected API host is not assigned to this user.');
+			return;
+		}
+		if ($this->getViewState('access_loaded_host', '') !== $api_host) {
+			$this->setConsoleError('Reload access settings before saving.');
+			return;
+		}
+		$modes = (int) $this->SelectedJobs->Checked + (int) $this->ExistingConsole->Checked +
+			(int) $this->FullAccess->Checked;
+		if ($modes !== 1) {
+			$this->setConsoleError('Select one access mode.');
+			return;
+		}
+		if ($this->SelectedJobs->Checked) {
+			$selected = $this->getMultiSelectValues($this->APIHostJobs);
+			$saved = $this->setJobResourceAccess($api_host, $selected);
+			if (!$saved) {
+				$this->getCallbackClient()->callClientFunction('oConsoleWindow.preview_save_rejected_cb', []);
+			} else {
+				$this->getCallbackClient()->callClientFunction('oConsoleWindow.stop_preview', []);
+			}
+		} elseif ($this->ExistingConsole->Checked) {
+			$this->setViewState('access_preview', '');
+			$this->setViewState('access_loaded_host', '');
+			$saved = $this->setExistingConsole($api_host);
+		} elseif ($this->FullAccess->Checked) {
+			$this->setViewState('access_preview', '');
+			$this->setViewState('access_loaded_host', '');
+			$saved = $this->setResourceConsole($api_host);
+		} else {
+			$this->setConsoleError('Select one access mode.');
+			return;
+		}
+		if ($saved) {
+			$this->getCallbackClient()->callClientFunction('oConsoleWindow.set_loaded_cb', ['']);
+			$this->setAPIHostList(null, null);
+		}
+	}
 
-		$acls = [
-			'Name' => 'Console - ' . $api_host,
-			'Password' => $this->getModule('crypto')->getRandomString(40),
-			'JobAcl' => [],
-			'ClientAcl' => [],
-			'StorageAcl' => [],
-			'FilesetAcl' => [],
-			'PoolAcl' => [],
-			'ScheduleAcl' => [],
-			'CatalogAcl' => ['*all*'],
-			'WhereAcl' => ['*all*'],
-			'CommandAcl' => JobInfo::COMMAND_ACL_USED_BY_WEB
-		];
-		for ($i = 0; $i < count($jobs); $i++) {
-			for ($j = 0; $j < count($result->output); $j++) {
-				if ($result->output[$j]->Job->Name === $jobs[$i]) {
-					// job
-					$acls['JobAcl'][] = $result->output[$j]->Job->Name;
-					// client
-					if (!in_array($result->output[$j]->Job->Client, $acls['ClientAcl'])) {
-						$acls['ClientAcl'][] = $result->output[$j]->Job->Client;
-					}
-					// storage
-					$acls['StorageAcl'] = array_merge($acls['StorageAcl'], $result->output[$j]->Job->Storage);
-					$acls['StorageAcl'] = array_unique($acls['StorageAcl']);
-					$acls['StorageAcl'] = array_values($acls['StorageAcl']);
-					// fileset
-					if (!in_array($result->output[$j]->Job->Fileset, $acls['FilesetAcl'])) {
-						$acls['FilesetAcl'][] = $result->output[$j]->Job->Fileset;
-					}
-					// pool
-					if (!in_array($result->output[$j]->Job->Pool, $acls['PoolAcl'])) {
-						$acls['PoolAcl'][] = $result->output[$j]->Job->Pool;
-					}
-					// schedule
-					if (property_exists($result->output[$j]->Job, 'Schedule') && !in_array($result->output[$j]->Job->Schedule, $acls['ScheduleAcl'])) {
-						$acls['ScheduleAcl'][] = $result->output[$j]->Job->Schedule;
-					}
-					break;
-				}
+	/**
+	 * Show an error in the resource access window.
+	 *
+	 * @param string $message safe error message
+	 */
+	private function setConsoleError(string $message): void
+	{
+		$error = Miscellaneous::html_value($message);
+		$cb = $this->getCallbackClient();
+		$cb->update($this->NewAPIHostConsoleError, $error);
+		$this->NewAPIHostConsoleError->Display = 'Dynamic';
+	}
+
+	/**
+	 * Get the only Director of the selected API host.
+	 *
+	 * @param string $api_host API host name
+	 * @return string Director name or empty string on error
+	 */
+	private function getTargetDirector($api_host): string
+	{
+		$result = $this->getModule('api')->get(['directors'], $api_host, false);
+		$misc = $this->getModule('misc');
+		if ($result->error !== 0 || !is_array($result->output) || count($result->output) !== 1 ||
+			!is_string($result->output[0]) || !$misc->isValidName($result->output[0])) {
+			$this->setConsoleError('Unable to identify one Director for the selected API host.');
+			return '';
+		}
+		return $result->output[0];
+	}
+
+	/**
+	 * Set resource access for selected Jobs and dependent resources.
+	 *
+	 * @param string $api_host API host name
+	 * @param array $jobs Job names
+	 * @return bool true on success
+	 */
+	private function setJobResourceAccess($api_host, $jobs): bool
+	{
+		$prepared = $this->prepareWizardConsole($api_host, $jobs);
+		if ($prepared === null) {
+			return false;
+		}
+		$preview = $this->getViewState('access_preview', '');
+		$checksum = ConsoleACL::checksum($prepared);
+		$selection = ConsoleACL::checksum(['host' => $api_host, 'mode' => 'selected',
+			'jobs' => $prepared['jobs']]);
+		if ($checksum === '') {
+			$this->setConsoleError('Unable to prepare Console ACL preview.');
+			return false;
+		}
+		if (is_array($preview)) {
+			if (!key_exists('selection', $preview) || !key_exists('checksum', $preview) ||
+				!is_string($preview['selection']) ||
+				($preview['checksum'] !== null && !is_string($preview['checksum']))) {
+				$this->setConsoleError('Invalid Console ACL preview.');
+				return false;
+			}
+			if ($preview['selection'] === $selection &&
+				($preview['checksum'] === null || !hash_equals($preview['checksum'], $checksum))) {
+				$this->setConsoleError('The Console ACL preview is no longer up to date. Generate a new preview before saving.');
+				return false;
+			}
+		} elseif ($preview !== '') {
+			$this->setConsoleError('Invalid Console ACL preview.');
+			return false;
+		}
+		$oauth_name = null;
+		$host = $this->getModule('host_config')->getHostConfig($api_host);
+		if (isset($host['auth_type']) && $host['auth_type'] === 'oauth2') {
+			$client_id = $host['client_id'];
+			$current = $this->getModule('api')->get(['oauth2', 'clients', $client_id], $api_host, false);
+			if ($current->error !== 0 || !is_object($current->output) ||
+				!isset($current->output->name) || !is_string($current->output->name)) {
+				$this->setConsoleError('Unable to load API account settings.');
+				return false;
+			}
+			$oauth_name = $current->output->name;
+		}
+		$this->setViewState('access_preview', '');
+		$this->setViewState('access_loaded_host', '');
+		$config = $prepared['config'];
+		$config['Password'] = $this->getModule('crypto')->getRandomString(40);
+		$config_json = json_encode($config);
+		if ($config_json === false) {
+			$this->setConsoleError('Unable to prepare Console configuration.');
+			return false;
+		}
+		$api = $this->getModule('api');
+		$endpoint = ['config', 'dir', 'Console', $prepared['name']];
+		if ($prepared['exists']) {
+			$result = $api->set($endpoint, ['config' => $config_json], $api_host, false);
+		} else {
+			$result = $api->create($endpoint, ['config' => $config_json], $api_host, false);
+		}
+		if ($result->error !== 0) {
+			$this->setConsoleError('Unable to save Console configuration. Existing access may have been partially affected.');
+			return false;
+		}
+		$director = $prepared['director'];
+		$reload = $api->set([
+			'console',
+			'?director=' . rawurlencode($director)
+		], ['reload'], $api_host, false);
+		if ($reload->error !== 0 || !is_array($reload->output) || count($reload->output) !== 1 ||
+			!is_string($reload->output[0]) || !preg_match('/^\*?reload$/i', trim($reload->output[0]))) {
+			$this->setConsoleError('Director reload could not be confirmed. Console configuration may have been partially applied.');
+			return false;
+		}
+		return $this->setResourceConsole($api_host, $prepared['name'], $director, $prepared['jobs'], $oauth_name);
+	}
+
+	/**
+	 * Prepare the effective Console ACL for this wizard's selected Jobs.
+	 *
+	 * @param string $api_host target API host
+	 * @param array $jobs selected Job names
+	 * @return array|null prepared access or null on error
+	 */
+	private function prepareWizardConsole($api_host, $jobs): ?array
+	{
+		if (!is_array($jobs) || !$jobs) {
+			$this->setConsoleError('Select at least one Job.');
+			return null;
+		}
+		$director = $this->getTargetDirector($api_host);
+		if ($director === '') {
+			return null;
+		}
+		$api = $this->getModule('api');
+		$result = $api->get(['config', 'dir', 'Job', '?apply_jobdefs=1'], $api_host, false);
+		if ($result->error !== 0 || !is_array($result->output)) {
+			$this->setConsoleError('Unable to load Job configuration from the selected API host.');
+			return null;
+		}
+		$job_config = [];
+		foreach ($result->output as $item) {
+			if (!is_object($item) || !isset($item->Job) || !is_object($item->Job) ||
+				!isset($item->Job->Name) || !is_string($item->Job->Name) || $item->Job->Name === '' ||
+				key_exists($item->Job->Name, $job_config)) {
+				$this->setConsoleError('Invalid Job configuration.');
+				return null;
+			}
+			$job_config[$item->Job->Name] = $item->Job;
+		}
+		$current = $api->get(['jobs', 'resnames'], $api_host, false);
+		if ($current->error !== 0 || !is_object($current->output)) {
+			$this->setConsoleError('Unable to load Jobs from the selected Director.');
+			return null;
+		}
+		$directors = (array) $current->output;
+		if (count($directors) !== 1 || key($directors) !== $director || !is_array(current($directors))) {
+			$this->setConsoleError('Director information is inconsistent for the selected API host.');
+			return null;
+		}
+		foreach (current($directors) as $job) {
+			if (!is_string($job) || !key_exists($job, $job_config)) {
+				$this->setConsoleError('Director Job list differs from the configuration on disk.');
+				return null;
 			}
 		}
-
-		$result = $this->getModule('api')->create([
-			'config',
-			'dir',
-			'Console',
-			$acls['Name']
-		], [
-			'config' => json_encode($acls)
-		], $api_host);
-
-		if ($result->error === 0) {
-			$this->getModule('api')->set(['console'], ['reload']);
-			$this->setResourceConsole($api_host, $acls['Name']);
-		} else {
-			$error_message = Miscellaneous::html_value($result->output);
-			$this->getCallbackClient()->update(
-				$this->NewAPIHostConsoleError,
-				$error_message
-			);
-			$this->NewAPIHostConsoleError->Display = 'Dynamic';
+		$error = '';
+		$managed = ConsoleACL::prepare($api, $api_host, $jobs, $job_config, $error);
+		if ($managed === null) {
+			$this->setConsoleError($error);
+			return null;
 		}
+		$name = 'Console - ' . $api_host;
+		$console = ConsoleACL::resolveConsole($api, $api_host, $managed, $name, $error);
+		if ($console === null) {
+			$this->setConsoleError($error);
+			return null;
+		}
+		$selected = array_values(array_unique($jobs));
+		sort($selected, SORT_STRING);
+		return ['host' => $api_host, 'mode' => 'selected', 'director' => $director,
+			'jobs' => $selected, 'name' => $name] + $console;
 	}
 
 	/**
-	 * Set full resource access for given API host.
+	 * Set existing Console for an API host.
 	 *
 	 * @param string $api_host API host name
+	 * @return bool true on success
 	 */
-	private function setFullAccess($api_host)
-	{
-		$this->setResourceConsole($api_host);
-	}
-
-	/**
-	 * Set existing console for given API host.
-	 *
-	 * @param string $api_host API host name
-	 */
-	private function setExistingConsole($api_host)
+	private function setExistingConsole($api_host): bool
 	{
 		$console = $this->APIHostConsoles->getSelectedValue();
-		$this->setResourceConsole($api_host, $console);
+		if (!is_string($console) || $console === '') {
+			$this->setConsoleError('Select a Console.');
+			return false;
+		}
+		$director = $this->getTargetDirector($api_host);
+		if ($director === '') {
+			return false;
+		}
+		return $this->setResourceConsole($api_host, $console, $director);
 	}
 
 	/**
-	 * Set resource access  with Consoles for given API host.
-	 * If console is not given, full access is set.
+	 * Assign a Console or consciously grant full access to an API host.
 	 *
 	 * @param string $api_host API host name
-	 * @param string $console console name
+	 * @param string $console Console name; empty means full access
+	 * @param string $director Director name for restricted access
+	 * @param array|null $expected_jobs selected Jobs for a generated Console
+	 * @param string|null $oauth_name verified OAuth2 client name
+	 * @return bool true on success
 	 */
-	private function setResourceConsole($api_host, $console = '')
+	private function setResourceConsole($api_host, $console = '', $director = '', ?array $expected_jobs = null, ?string $oauth_name = null): bool
 	{
-		$host_config = $this->getModule('host_config')->getConfig();
-		if (!key_exists($api_host, $host_config)) {
-			$error_message = "API host $api_host does not exist";
-			$error_message = Miscellaneous::html_value($error_message);
-			$this->getCallbackClient()->update(
-				$this->NewAPIHostConsoleError,
-				$error_message
-			);
-			$this->NewAPIHostConsoleError->Display = 'Dynamic';
-		} else {
-			$result = $this->getModule('api')->get(['directors'], $api_host);
-			if ($result->error !== 0) {
-				$error_message = Miscellaneous::html_value($result->output);
-				$this->getCallbackClient()->update(
-					$this->NewAPIHostConsoleError,
-					$error_message
-				);
-				$this->NewAPIHostConsoleError->Display = 'Dynamic';
-				return;
-			}
-			$director = $result->output[0];
-			if ($host_config[$api_host]['auth_type'] === 'basic') {
-				$username = $host_config[$api_host]['login'];
-				$config = [
-					'username' => $username
-				];
-				if (!empty($console) && !empty($director)) {
-					$config['console'] = $console;
-					$config['director'] = $director;
-				}
-				$result = $this->getModule('api')->set([
-					'basic',
-					'users',
-					$username
-				], $config, $api_host);
-				if ($result->error !== 0) {
-					$error_message = Miscellaneous::html_value($result->output);
-					$this->getCallbackClient()->update(
-						$this->NewAPIHostConsoleError,
-						$error_message
-					);
-					$this->NewAPIHostConsoleError->Display = 'Dynamic';
-					return;
-				}
-			} elseif ($host_config[$api_host]['auth_type'] === 'oauth2') {
-				$client_id = $host_config[$api_host]['client_id'];
-				$client_secret = $host_config[$api_host]['client_secret'];
-				$redirect_uri = $host_config[$api_host]['redirect_uri'];
-				$scope = $host_config[$api_host]['scope'];
-				$config = [
-					'client_id' => $client_id,
-					'client_secret' => $client_secret,
-					'redirect_uri' => $redirect_uri,
-					'scope' => $scope,
-					'bconsole_cfg_path' => '',
-					'name' => $api_host
-				];
-				if (!empty($console) && !empty($director)) {
-					$config['console'] = $console;
-					$config['director'] = $director;
-				}
-				$result = $this->getModule('api')->set([
-					'oauth2',
-					'clients',
-					$client_id
-				], $config, $api_host);
-
-				/**
-				 * Remove token information because now the API host has new console assigned.
-				 * To apply the new console config, current token has to discarded (removed).
-				 */
-				$oa2 = new OAuth2Record();
-				$oa2::deleteByPk($api_host);
-
-				if ($result->error !== 0) {
-					$error_message = Miscellaneous::html_value($result->output);
-					$this->getCallbackClient()->update(
-						$this->NewAPIHostConsoleError,
-						$error_message
-					);
-					$this->NewAPIHostConsoleError->Display = 'Dynamic';
-					return;
-				}
-			}
-			$this->getCallbackClient()->callClientFunction(
-				'oConsoleWindow.show',
-				[false]
-			);
+		$host = $this->getModule('host_config')->getHostConfig($api_host);
+		if (count($host) === 0) {
+			$this->setConsoleError('Selected API host does not exist.');
+			return false;
 		}
+		$misc = $this->getModule('misc');
+		if (!is_string($console) || ($console !== '' && !$misc->isValidName($console))) {
+			$this->setConsoleError('Invalid Console name.');
+			return false;
+		}
+		if ($console !== '' && (!is_string($director) || !$misc->isValidName($director))) {
+			$this->setConsoleError('Invalid Director name.');
+			return false;
+		}
+		if ($host['auth_type'] === 'basic') {
+			$username = $host['login'];
+			$config = ['username' => $username];
+			$endpoint = ['basic', 'users', $username];
+		} elseif ($host['auth_type'] === 'oauth2') {
+			$client_id = $host['client_id'];
+			$endpoint = ['oauth2', 'clients', $client_id];
+			if ($oauth_name === null) {
+				$current = $this->getModule('api')->get($endpoint, $api_host, false);
+				if ($current->error !== 0 || !is_object($current->output) ||
+					!isset($current->output->name) || !is_string($current->output->name)) {
+					$this->setConsoleError('Unable to load API account settings.');
+					return false;
+				}
+				$oauth_name = $current->output->name;
+			}
+			$config = ['client_id' => $client_id, 'name' => $oauth_name];
+		} else {
+			$this->setConsoleError('Unsupported API host authentication type.');
+			return false;
+		}
+		if ($console === '') {
+			$config['bconsole_cfg_path'] = '';
+		} else {
+			$config['console'] = $console;
+			$config['director'] = $director;
+		}
+		$result = $this->getModule('api')->set($endpoint, $config, $api_host, false);
+		if ($result->error !== 0) {
+			$this->setConsoleError('Unable to assign Console ACL. Changes may have been partially applied.');
+			return false;
+		}
+		if ($host['auth_type'] === 'oauth2') {
+			$oa2 = new OAuth2Record();
+			$oa2::deleteByPk($api_host);
+		}
+		if ($console !== '') {
+			$jobs = $this->getModule('api')->get(['jobs', 'resnames'], $api_host, false);
+			$directors = is_object($jobs->output) ? (array) $jobs->output : [];
+			if ($jobs->error !== 0 || count($directors) !== 1 ||
+				!key_exists($director, $directors) || !is_array($directors[$director])) {
+				$this->setConsoleError('Assigned Console access could not be confirmed. Changes may have been partially applied.');
+				return false;
+			}
+			$actual_jobs = $directors[$director];
+			foreach ($actual_jobs as $job) {
+				if (!is_string($job) || $job === '') {
+					$this->setConsoleError('Assigned Console access could not be confirmed. Changes may have been partially applied.');
+					return false;
+				}
+			}
+			if ($expected_jobs !== null) {
+				$expected = array_values(array_unique($expected_jobs));
+				$actual = array_values(array_unique($actual_jobs));
+				sort($expected, SORT_STRING);
+				sort($actual, SORT_STRING);
+				if ($expected !== $actual) {
+					$this->setConsoleError('Effective Job access differs from the selected Jobs. Changes may have been partially applied.');
+					return false;
+				}
+			}
+		}
+		$cb = $this->getCallbackClient();
+		$cb->callClientFunction('oConsoleWindow.show', [false]);
+		return true;
 	}
 
 	/**
 	 * Create user.
 	 *
-	 * @param TCallback $sender sender object
-	 * @param TCallbackEventParameter $param callback parameter
+	 * @return bool true if user configuration and required password were saved
 	 */
-	public function saveUser()
+	public function saveUser(): bool
 	{
+		if (!$this->isNewUserAvailable()) {
+			return false;
+		}
 		$org_id = $this->Organization->getValue() ?? '';
 		$user_id = $this->Username->Value;
 		$user_config = $this->getModule('user_config');
-		$config = $user_config->getUserConfig($org_id, $user_id);
-		if (count($config) > 0) {
-			return false;
-		}
-
 		$config = [];
 		$config['username'] = $user_id;
 		$config['long_name'] = '';
@@ -936,12 +1281,16 @@ class NewUserWizard extends BaculumWebPage
 		$config['ips'] = '';
 		$config['enabled'] = 1;
 		$result = $user_config->setUserConfig($org_id, $user_id, $config);
+		if ($result !== true) {
+			$this->setWizardError('Error while writing config.');
+			return false;
+		}
 
 		// Set password if auth method supports it
-		if ($result === true && !empty($this->UserPassword->Value) && $this->isManageUsersAvail()) {
+		if (!empty($this->UserPassword->Value) && $this->isManageUsersAvail()) {
 			$basic = $this->getModule('basic_webuser');
 			if ($this->getModule('web_config')->isAuthMethodLocal()) {
-				$basic->setUsersConfig(
+				$result = $basic->setUsersConfig(
 					$user_id,
 					$this->UserPassword->Value
 				);
@@ -953,7 +1302,7 @@ class NewUserWizard extends BaculumWebPage
 				}
 
 				// Setting basic users works both for adding and editing users
-				$basic->setUsersConfig(
+				$result = $basic->setUsersConfig(
 					$user_id,
 					$this->UserPassword->Value,
 					false,
@@ -961,15 +1310,18 @@ class NewUserWizard extends BaculumWebPage
 					$opts
 				);
 			}
+			if ($result !== true) {
+				$this->setWizardError('User configuration was saved, but the password could not be saved.');
+				return false;
+			}
 		}
 
-		if ($result === true) {
-			$this->getModule('audit')->audit(
-				AuditLog::TYPE_INFO,
-				AuditLog::CATEGORY_ACTION,
-				"Create new user. Org: '{$org_id}', User: '{$user_id}'"
-			);
-		}
+		$this->getModule('audit')->audit(
+			AuditLog::TYPE_INFO,
+			AuditLog::CATEGORY_ACTION,
+			"Create new user. Org: '{$org_id}', User: '{$user_id}'"
+		);
+		return true;
 	}
 
 	/**
@@ -989,7 +1341,10 @@ class NewUserWizard extends BaculumWebPage
 
 	public function wizardCompleted($sender, $param)
 	{
-		$this->saveUser();
+		if (!$this->saveUser()) {
+			$param->setCancelNavigation(true);
+			return;
+		}
 		$this->wizardStop(null, null);
 	}
 
@@ -1065,7 +1420,13 @@ class NewUserWizard extends BaculumWebPage
 		$api_hosts = $this->getAPIHostsWithConsoles();
 		for ($i = 0; $i < count($api_hosts); $i++) {
 			$api_host = Miscellaneous::html_value($api_hosts[$i]['api_host']);
-			$result[] = Prado::localize('API host:') . ' ' . $api_host . ', ' . Prado::localize('Console:') . ' ' . ($api_hosts[$i]['console'] ? Prado::localize('Yes') : Prado::localize('No'));
+			$console = Prado::localize('Unknown');
+			if ($api_hosts[$i]['console'] === true) {
+				$console = Prado::localize('Yes');
+			} elseif ($api_hosts[$i]['console'] === false) {
+				$console = Prado::localize('No');
+			}
+			$result[] = Prado::localize('API host:') . ' ' . $api_host . ', ' . Prado::localize('Console:') . ' ' . $console;
 		}
 		return implode('<br />', $result);
 	}
