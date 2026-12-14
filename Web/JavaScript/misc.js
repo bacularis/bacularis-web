@@ -335,6 +335,14 @@ var Strings = {
 };
 
 const Numbers = {
+	parse_non_negative_integer: function(value) {
+		if (typeof value !== 'number' &&
+			(typeof value !== 'string' || !/^\d+$/.test(value) || /[\r\n]/.test(value))) {
+			return null;
+		}
+		const number = Number(value);
+		return Number.isSafeInteger(number) && number >= 0 ? number : null;
+	},
 	add_commas: function(val) {
 		if (typeof(val) != 'string') {
 			if ((val).toString) {
@@ -2412,3 +2420,172 @@ $(function() {
 	set_sbbr_compatibility();
 	set_icon_css();
 });
+/** Index catalog job records for configured job matching. */
+const oJobCatalog = {
+	get_job_key: function(type, name) {
+		if (typeof type !== 'string' || type === '' ||
+			typeof name !== 'string' || name === '') {
+			return null;
+		}
+		return JSON.stringify([type, name]);
+	},
+	get_key: function(type, name, client, fileset) {
+		const job_key = this.get_job_key(type, name);
+		if (job_key === null) {
+			return null;
+		}
+		// Admin, Verify and Restore executions may use different Client and FileSet values.
+		if (['D', 'V', 'R'].includes(type)) {
+			return job_key;
+		}
+		if (typeof client !== 'string' || client === '' ||
+			typeof fileset !== 'string' || fileset === '') {
+			return null;
+		}
+		return JSON.stringify([type, name, client, fileset]);
+	},
+	is_newer: function(job, previous) {
+		if (!previous) {
+			return true;
+		}
+		// Catalog StartTime strings sort chronologically in their stored format.
+		const start = typeof job.starttime === 'string' ? job.starttime : '';
+		const old_start = typeof previous.starttime === 'string' ? previous.starttime : '';
+		return start > old_start ||
+			(start === old_start && Number(job.jobid) > Number(previous.jobid));
+	},
+	index_history: function(history) {
+		const index = {jobs: new Map(), incomplete: new Set(), ready: false};
+		if (!Array.isArray(history)) {
+			return index;
+		}
+		for (const job of history) {
+			if (!job || typeof job.type !== 'string' || typeof job.name !== 'string') {
+				return {jobs: new Map(), incomplete: new Set(), ready: false};
+			}
+			const key = this.get_key(job.type, job.name, job.client, job.fileset);
+			if (key === null) {
+				const job_key = this.get_job_key(job.type, job.name);
+				if (job_key !== null) {
+					index.incomplete.add(job_key);
+				}
+				continue;
+			}
+			const previous = index.jobs.get(key);
+			if (this.is_newer(job, previous)) {
+				index.jobs.set(key, job);
+			}
+		}
+		index.ready = true;
+		return index;
+	},
+	get_latest: function(row, index) {
+		if (!index.ready) {
+			return undefined;
+		}
+		const key = this.get_key(row.type, row.job, row.client, row.fileset);
+		if (key === null) {
+			return undefined;
+		}
+		if (index.jobs.has(key)) {
+			return index.jobs.get(key);
+		}
+		const job_key = this.get_job_key(row.type, row.job);
+		return index.incomplete.has(job_key) ? undefined : null;
+	}
+};
+window.oJobCatalog = oJobCatalog;
+
+/** Assess the age of the last successful execution of a configured job. */
+const oJobFreshness = {
+	statuses: {
+		fresh: 'fresh',
+		notice: 'notice',
+		warning: 'warning',
+		overdue: 'overdue',
+		no_successful_job: 'no_successful_job',
+		not_assessed: 'not_assessed',
+		unknown: 'unknown'
+	},
+	get_local_time_epoch: function() {
+		// Represent browser-local wall time as seconds since the epoch.
+		const now = new Date();
+		return Math.trunc((now.getTime() - now.getTimezoneOffset() * 60000) / 1000);
+	},
+	get_settings: function(settings) {
+		if (!settings || typeof settings !== 'object') {
+			return null;
+		}
+		const max_age = Numbers.parse_non_negative_integer(settings.freshness_max_age);
+		const warning = Numbers.parse_non_negative_integer(settings.freshness_warning);
+		const notice = Numbers.parse_non_negative_integer(settings.freshness_notice);
+		if (max_age === null || warning === null || notice === null ||
+			(max_age === 0 && (warning !== 0 || notice !== 0)) ||
+			(max_age > 0 && ((warning >= max_age && warning > 0) ||
+				(notice >= max_age && notice > 0) ||
+				(warning > 0 && notice > 0 && notice >= warning)))) {
+			return null;
+		}
+		return {freshness_max_age: max_age, freshness_warning: warning, freshness_notice: notice};
+	},
+	get_status: function(age, settings) {
+		const values = this.get_settings(settings);
+		if (!values) {
+			return this.statuses.unknown;
+		}
+		if (values.freshness_max_age === 0) {
+			return this.statuses.not_assessed;
+		}
+		if (!Number.isSafeInteger(age) || age < 0) {
+			return this.statuses.unknown;
+		}
+		if (age >= values.freshness_max_age) {
+			return this.statuses.overdue;
+		}
+		if (values.freshness_warning > 0 && age >= values.freshness_warning) {
+			return this.statuses.warning;
+		}
+		if (values.freshness_notice > 0 && age >= values.freshness_notice) {
+			return this.statuses.notice;
+		}
+		return this.statuses.fresh;
+	},
+	get_usage: function(age, settings) {
+		const values = this.get_settings(settings);
+		if (!values || values.freshness_max_age === 0 ||
+			!Number.isSafeInteger(age) || age < 0) {
+			return null;
+		}
+		const usage = age / values.freshness_max_age * 100;
+		return Number.isFinite(usage) ? usage : null;
+	},
+	assess: function(job, settings, now) {
+		const result = {status: this.statuses.unknown, age: null, usage: null};
+		const values = this.get_settings(settings);
+		if (!values) {
+			return result;
+		}
+		if (values.freshness_max_age === 0) {
+			result.status = this.statuses.not_assessed;
+			return result;
+		}
+		if (job === null) {
+			result.status = this.statuses.no_successful_job;
+			return result;
+		}
+		if (!job || job.jobstatus !== 'T') {
+			return result;
+		}
+		const scheduled = Numbers.parse_non_negative_integer(job.schedtime_epoch);
+		const current = Numbers.parse_non_negative_integer(now);
+		if (scheduled === null || scheduled === 0 || current === null || current < scheduled) {
+			return result;
+		}
+		const age = current - scheduled;
+		result.status = this.get_status(age, values);
+		result.age = age;
+		result.usage = this.get_usage(age, values);
+		return result;
+	}
+};
+window.oJobFreshness = oJobFreshness;

@@ -28,7 +28,7 @@
 		<a id="btn_job_history" href="javascript:void(0)" class="w3-bar-item w3-button tab_btn w3-grey" onclick="W3Tabs.open(this.id, 'job_history'); if (oJobHistoryList.table) { oJobHistoryList.table.responsive.recalc(); oJobHistoryList.table.fixedHeader.adjust(); set_page_tables([oJobHistoryList, oJobList, oJobHistoryReport]); }">
 			<%[ Job history ]%>
 		</a>
-		<a id="btn_job_details" href="javascript:void(0)" class="w3-bar-item w3-button tab_btn" onclick="W3Tabs.open(this.id, 'job_details'); if (oJobList.table) { oJobList.table.responsive.recalc(); oJobList.table.fixedHeader.adjust(); oJobList.table.columns.adjust().draw(); set_page_tables([oJobHistoryList, oJobList, oJobHistoryReport]); }">
+		<a id="btn_job_details" href="javascript:void(0)" class="w3-bar-item w3-button tab_btn" onclick="W3Tabs.open(this.id, 'job_details'); oJobList.ensure_latest_jobs(); if (oJobList.table) { oJobList.table.responsive.recalc(); oJobList.table.fixedHeader.adjust(); oJobList.table.columns.adjust().draw(); set_page_tables([oJobHistoryList, oJobList, oJobHistoryReport]); }">
 			<%[ Jobs ]%>
 		</a>
 		<a id="btn_job_reports" href="javascript:void(0)" class="w3-bar-item w3-button tab_btn" onclick="W3Tabs.open(this.id, 'job_reports'); oJobHistoryReport.table.responsive.recalc(); oJobHistoryReport.table.fixedHeader.adjust(); set_page_tables([oJobHistoryList, oJobList, oJobHistoryReport]);">
@@ -992,6 +992,9 @@ function update_job_history_table(data, init) {
 MonitorParams = {jobs: null};
 $(function() {
 	MonitorCallsInterval.push(() => {
+		oJobList.update_monitor_jobs();
+		oJobList.redraw_last_jobs();
+		oJobList.ensure_latest_jobs();
 		<%=$this->JobHistoryViews->ClientID%>_TabViews.tabs.apply_filters();
 	});
 	<%=$this->getModule('web_config')->isBaculaTagsEnabled() ? 'oBaculaJobTags.load_job_tags();' : ''%>
@@ -1041,6 +1044,11 @@ $(function() {
 
 	<!-- Tag tools -->
 	<com:Bacularis.Web.Portlets.TagTools ID="TagToolsJobList" ViewName="job_list" />
+	<com:TConditional Condition="$this->User->isInRole(\Bacularis\Web\Modules\WebUserRoles::ADMIN)">
+		<prop:TrueTemplate>
+			<com:Bacularis.Web.Portlets.JobSettingsEditor ID="JobSettingsEditor" />
+		</prop:TrueTemplate>
+	</com:TConditional>
 
 	<!-- Run verify job -->
 	<div id="job_history_list_verify_job_window" class="w3-modal">
@@ -1161,14 +1169,15 @@ $(function() {
 						<th><%[ Status ]%></th>
 						<th><%[ Name ]%></th>
 						<th><%[ Type ]%></th>
-						<th><%[ Last successful job ]%></th>
-						<th><%[ Last failed job ]%></th>
+						<th><%[ Last success ]%></th>
+						<th><%[ Last failure ]%></th>
 						<th><%[ Next run ]%></th>
 						<th><%[ Starts in ]%></th>
 						<th><%[ Enabled ]%></th>
 						<th>Max. con. jobs</th>
 						<th><%[ Priority ]%></th>
 						<th><%[ Tag ]%></th>
+						<th class="w3-center"><%[ Settings ]%></th>
 						<th><%[ Actions ]%></th>
 					</tr>
 				</thead>
@@ -1180,14 +1189,15 @@ $(function() {
 						<th><%[ Status ]%></th>
 						<th><%[ Name ]%></th>
 						<th><%[ Type ]%></th>
-						<th><%[ Last successful job ]%></th>
-						<th><%[ Last failed job ]%></th>
+						<th><%[ Last success ]%></th>
+						<th><%[ Last failure ]%></th>
 						<th><%[ Next run ]%></th>
 						<th><%[ Starts in ]%></th>
 						<th><%[ Enabled ]%></th>
 						<th>Max. con. jobs</th>
 						<th><%[ Priority ]%></th>
 						<th><%[ Tag ]%></th>
+						<th class="w3-center"><%[ Settings ]%></th>
 						<th><%[ Actions ]%></th>
 					</tr>
 				</tfoot>
@@ -1195,12 +1205,21 @@ $(function() {
 			<p class="info w3-hide-medium w3-hide-small"><%[ Tip: Use left-click to select table row. Use CTRL + left-click to multiple row selection. Use SHIFT + left-click to add a range of rows to selection. ]%></p>
 		</div>
 		<com:TCallback ID="LoadJobList" OnCallback="loadJobList" />
+		<com:TCallback ID="LoadLatestJobs" OnCallback="loadLatestJobs">
+			<prop:ClientSide.OnFailure>
+				oJobList.latest_failed(sender.options.CallbackParameter);
+			</prop:ClientSide.OnFailure>
+			<prop:ClientSide.OnException>
+				oJobList.latest_failed(sender.options.CallbackParameter);
+			</prop:ClientSide.OnException>
+		</com:TCallback>
 <script>
 function get_run_job_callback() {
 	return <%=$this->RunJobAction->ActiveControl->Javascript%>;
 }
 var oJobList = {
 	ids: {
+		job_details: 'job_details',
 		job_details_list: 'job_details_list',
 		job_details_list_body: 'job_details_list_body'
 	},
@@ -1218,6 +1237,21 @@ var oJobList = {
 	},
 	data: [],
 	data_all: [],
+	last_successful_jobs: new Map(),
+	last_failed_jobs: new Map(),
+	latest_jobs: new Map(),
+	incomplete_latest_jobs: new Set(),
+	latest_ready: false,
+	latest_busy: false,
+	latest_request: 0,
+	config_request: 0,
+	latest_loaded_at: 0,
+	latest_stale: false,
+	monitor_jobs: null,
+	monitor_success_ids: null,
+	context: null,
+	latest_types: '',
+	freshness_shown: <%=$this->getModule('web_config')->isJobFreshnessShown() ? 'true' : 'false'%>,
 		table: null,
 		table_toolbar: null,
 		actions: [
@@ -1299,12 +1333,137 @@ var oJobList = {
 		}.bind(this));
 	},
 	load_job_list: function() {
+		const request = ++oJobList.config_request;
 		const cb = <%=$this->LoadJobList->ActiveControl->Javascript%>;
+		cb.setCallbackParameter(String(request));
 		cb.dispatch();
 	},
-	load_job_list_cb: function(data) {
-		oJobList.data_all = data;
+	load_job_list_cb: function(request, data, context) {
+		const self = oJobList;
+		if (Number(request) !== self.config_request) {
+			return;
+		}
+		const same_context = self.context && context &&
+			self.context.host === context.host && self.context.director === context.director;
+		self.data_all = data;
+		self.context = context;
+		const types = self.get_freshness_types().join('');
+		if (!same_context) {
+			self.latest_request++;
+			self.latest_busy = false;
+			self.latest_ready = false;
+			self.latest_stale = true;
+			self.latest_jobs.clear();
+			self.incomplete_latest_jobs.clear();
+		}
+		if (types !== self.latest_types) {
+			self.latest_stale = true;
+			self.latest_ready = false;
+		}
 		<%=$this->JobViews->ClientID%>_TabViews.tabs.apply_filters();
+		self.ensure_latest_jobs();
+	},
+	is_active: function() {
+		const jobs_tab = document.getElementById(this.ids.job_details);
+		return jobs_tab && jobs_tab.style.display !== 'none';
+	},
+	get_freshness_types: function() {
+		const jobs = this.data_all.filter(job =>
+			job.enabled == 1 && job.settings &&
+			Number(job.settings.freshness_max_age) > 0 &&
+			oJobCatalog.get_key(job.type, job.job, job.client, job.fileset) !== null
+		);
+		return [...new Set(jobs.map(job => job.type))];
+	},
+	ensure_latest_jobs: function() {
+		if (!this.freshness_shown ||
+			!this.context || !this.is_active() || this.latest_busy) {
+			return;
+		}
+		if (!this.latest_stale && Date.now() - this.latest_loaded_at < 120000) {
+			return;
+		}
+		const types = this.get_freshness_types();
+		this.latest_types = types.join('');
+		if (types.length === 0) {
+			this.latest_jobs.clear();
+			this.incomplete_latest_jobs.clear();
+			this.latest_ready = true;
+			this.latest_loaded_at = Date.now();
+			this.latest_stale = false;
+			return;
+		}
+		this.latest_busy = true;
+		this.latest_stale = false;
+		const request = ++this.latest_request;
+		const cb = <%=$this->LoadLatestJobs->ActiveControl->Javascript%>;
+		cb.setCallbackParameter(request + ':' + types.join(''));
+		cb.dispatch();
+	},
+	load_latest_jobs_cb: function(request, context, jobs) {
+		const self = oJobList;
+		if (Number(request) !== self.latest_request) {
+			return;
+		}
+		self.latest_busy = false;
+		if (self.latest_stale) {
+			self.latest_ready = false;
+			self.ensure_latest_jobs();
+			return;
+		}
+		const same_context = self.context && context &&
+			context.host === self.context.host && context.director === self.context.director;
+		const index = oJobCatalog.index_history(same_context ? jobs : null);
+		self.latest_jobs = index.jobs;
+		self.incomplete_latest_jobs = index.incomplete;
+		self.latest_ready = index.ready;
+		self.latest_loaded_at = Date.now();
+		self.redraw_last_jobs();
+	},
+	latest_failed: function(parameter) {
+		const request = Number(String(parameter).split(':', 1)[0]);
+		if (request !== this.latest_request) {
+			return;
+		}
+		this.latest_busy = false;
+		this.latest_ready = false;
+		this.latest_loaded_at = Date.now();
+		this.latest_jobs.clear();
+		this.incomplete_latest_jobs.clear();
+		this.redraw_last_jobs();
+	},
+	redraw_last_jobs: function() {
+		if (this.table) {
+			this.table.cells(null, [5, 6]).invalidate('data').draw(false);
+		}
+	},
+	update_monitor_jobs: function() {
+		if (!oData || !Array.isArray(oData.terminated_jobs) ||
+			(oData.error && oData.error.error !== 0) ||
+			this.monitor_jobs === oData.terminated_jobs) {
+			return;
+		}
+		this.monitor_jobs = oData.terminated_jobs;
+		this.last_successful_jobs.clear();
+		this.last_failed_jobs.clear();
+		const successful_ids = [];
+		for (const job of this.monitor_jobs) {
+			if (JobStatus.is_ok(job.jobstatus) && !this.last_successful_jobs.has(job.name)) {
+				this.last_successful_jobs.set(job.name, job);
+			}
+			if (JobStatus.is_error(job.jobstatus) && !this.last_failed_jobs.has(job.name)) {
+				this.last_failed_jobs.set(job.name, job);
+			}
+			if (job.jobstatus === 'T') {
+				successful_ids.push(job.jobid);
+			}
+		}
+		const signature = successful_ids.join(',');
+		if (this.monitor_success_ids !== null && signature !== this.monitor_success_ids) {
+			this.latest_stale = true;
+		}
+		this.monitor_success_ids = signature;
+		this.set_weather();
 	},
 	set_table: function() {
 		this.table = $('#' + this.ids.job_details_list).DataTable({
@@ -1321,7 +1480,11 @@ var oJobList = {
 						pageLength: {}
 					},
 					{
-						buttons: ['copy', 'csv', 'colvis']
+						buttons: [
+							{extend: 'copy', exportOptions: {orthogonal: 'export'}},
+							{extend: 'csv', exportOptions: {orthogonal: 'export'}},
+							'colvis'
+						]
 					},
 					{
 						div: {
@@ -1341,6 +1504,31 @@ var oJobList = {
 			},
 			stateSave: true,
 			stateDuration: KEEP_TABLE_SETTINGS,
+			stateLoadParams: function(settings, state) {
+				if (!Array.isArray(state.columns)) {
+					return;
+				}
+				if (state.columns.length === 14) {
+					// The old table had 14 columns, with Actions at index 13.
+					// Insert Settings before Actions to match the new 15-column table.
+					const named = state.columns.some(column => column.name);
+					const column = named ? {name: 'settings'} : {};
+					column.visible = <%=$this->User->isInRole(WebUserRoles::ADMIN) ? 'true' : 'false'%>;
+					state.columns.splice(13, 0, column);
+					// Actions moved to index 14; adjust saved sorting indexes.
+					if (Array.isArray(state.order)) {
+						for (const item of state.order) {
+							if (item[0] >= 13) {
+								item[0]++;
+							}
+						}
+					}
+				}
+				if (state.columns.length === 15 && !<%=$this->User->isInRole(WebUserRoles::ADMIN) ? 'true' : 'false'%>) {
+					// Never expose the Settings column by restoring a regular user's state.
+					state.columns[13].visible = false;
+				}
+			},
 			columns: [
 				{
 					orderable: false,
@@ -1406,18 +1594,7 @@ var oJobList = {
 				{
 					data: 'job',
 					render: (data, type, row) => {
-						let ret = '-';
-						let ljob;
-						for (const job of oData.terminated_jobs) {
-							if (job.name == data && JobStatus.is_ok(job.jobstatus)) {
-								ljob = job;
-								break;
-							}
-						}
-						if (ljob) {
-							ret = this.render_last_job(ljob.schedtime_epoch, type);
-						}
-						return ret;
+						return this.render_last_successful_job(data, type, row);
 					},
 					responsivePriority: 7,
 					width: '10%'
@@ -1425,18 +1602,8 @@ var oJobList = {
 				{
 					data: 'job',
 					render: (data, type, row) => {
-						let ret = '-';
-						let ljob;
-						for (const job of oData.terminated_jobs) {
-							if (job.name == data && JobStatus.is_error(job.jobstatus)) {
-								ljob = job;
-								break;
-							}
-						}
-						if (ljob) {
-							ret = this.render_last_job(ljob.schedtime_epoch, type);
-						}
-						return ret;
+						const job = this.last_failed_jobs.get(data);
+						return job ? this.render_last_job(job.schedtime_epoch, type) : '-';
 					},
 					responsivePriority: 6,
 					width: '10%'
@@ -1491,7 +1658,15 @@ var oJobList = {
 				{
 					data: 'enabled',
 					render: function(data, type, row) {
-						return (data == 1 ? '<%[ Yes ]%>' : '<%[ No ]%>');
+						if (type === 'display') {
+							if (data == 1) {
+								const check = document.createElement('I');
+								check.className = 'fas fa-check';
+								return check;
+							}
+							return '';
+						}
+						return (data == 1 ? '<%[ Enabled ]%>' : '<%[ Disabled ]%>');
 					},
 				},
 				{
@@ -1509,10 +1684,48 @@ var oJobList = {
 						const tt_obj = oTagTools_<%=$this->TagToolsJobList->ClientID%>;
 						const table = oJobList;
 						return render_tags(type, id, data, tt_obj, table);
+					},
+					className: 'tag_col dt-center'
+				},
+				{
+					data: 'job',
+					name: 'settings',
+					visible: <%=$this->User->isInRole(WebUserRoles::ADMIN) ? 'true' : 'false'%>,
+					orderable: false,
+					searchable: false,
+					className: 'settings_col dt-center',
+					responsivePriority: 9,
+					render: function(data, type, row) {
+						if (type !== 'display' || !<%=$this->User->isInRole(WebUserRoles::ADMIN) ? 'true' : 'false'%>) {
+							return '';
+						}
+						const button = document.createElement('BUTTON');
+						button.type = 'button';
+						button.className = 'pointer';
+						button.style.border = '0';
+						button.style.background = 'transparent';
+						button.style.color = 'inherit';
+						button.title = '<%[ Job settings ]%>';
+						button.setAttribute('aria-label', '<%[ Job settings ]%>');
+						const icon = document.createElement('I');
+						icon.className = 'fa fa-cog';
+						button.appendChild(icon);
+						button.addEventListener('click', (event) => {
+							event.stopPropagation();
+							const editor = window['oJobSettingsEditor_<%=$this->User->isInRole(WebUserRoles::ADMIN) ? $this->JobSettingsEditor->ClientID : ''%>'];
+							if (editor) {
+								editor.open(data);
+							}
+						});
+						return button;
 					}
 				},
 				{
 					data: 'job',
+					name: 'actions',
+					className: 'action_col dt-center',
+					orderable: false,
+					searchable: false,
 					render: function(data, type, row) {
 						const container = document.createElement('DIV');
 						let img;
@@ -1584,17 +1797,12 @@ var oJobList = {
 				targets: 0
 			},
 			{
-				className: 'action_col',
-				orderable: false,
-				targets: [ 13 ]
-			},
-			{
 				className: "dt-center",
-				targets: [ 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 ]
+				targets: [ 1, 2, 4, 5, 6, 7, 8, 9, 10, 11 ]
 			}],
 			select: {
 				style:    'os',
-				selector: 'td:not(:last-child):not(:first-child):not(:nth-last-child(2))',
+				selector: 'td:not(.dtr-control-custom):not(.tag_col):not(.settings_col):not(.action_col)',
 				blurable: false
 			},
 			order: [3, 'asc'],
@@ -1611,7 +1819,8 @@ var oJobList = {
 						.search(val ? '^' + val + '$' : '', true, false)
 						.draw();
 					});
-					column.cells('', column[0]).render('display').unique().sort().each(function(d, j) {
+					const render_type = column[0][0] == 9 ? 'filter' : 'display';
+					column.cells('', column[0]).render(render_type).unique().sort().each(function(d, j) {
 						const option = document.createElement('OPTION');
 						option.value = d;
 						option.textContent = d;
@@ -1625,15 +1834,130 @@ var oJobList = {
 	set_weather: function() {
 		this.job_weather = Weather.get_job_weather(oData.terminated_jobs, 5);
 	},
-	render_last_job: function(schedtime_epoch, type) {
+	get_latest_job: function(row) {
+		if (!this.latest_ready || !this.context || !this.latest_types.includes(row.type)) {
+			return undefined;
+		}
+		const index = {
+			jobs: this.latest_jobs,
+			incomplete: this.incomplete_latest_jobs,
+			ready: this.latest_ready
+		};
+		return oJobCatalog.get_latest(row, index);
+	},
+	render_last_successful_job: function(name, type, row) {
+		let job = this.last_successful_jobs.get(name);
+		let assessment = null;
+		let use_latest = false;
+		const now = oJobFreshness.get_local_time_epoch();
+		if (this.freshness_shown && row.enabled == 1) {
+			const latest = this.get_latest_job(row);
+			assessment = oJobFreshness.assess(latest, row.settings, now);
+			if (assessment.status !== oJobFreshness.statuses.not_assessed &&
+				assessment.status !== oJobFreshness.statuses.unknown) {
+				job = latest;
+				use_latest = true;
+			}
+		}
+		const age = job ? this.render_last_job(job.schedtime_epoch, type, use_latest ? now : undefined) : '-';
+		if (type === 'sort') {
+			return use_latest && assessment.age !== null ? assessment.age : age;
+		}
+		if (type !== 'display' || !assessment ||
+			assessment.status === oJobFreshness.statuses.not_assessed) {
+			return age;
+		}
+		const container = document.createElement('SPAN');
+		container.style.display = 'block';
+		container.style.position = 'relative';
+		container.style.padding = '0 1.2em';
+
+		const marker = document.createElement('SPAN');
+		const colors = {
+			fresh: 'w3-success',
+			notice: 'w3-yellow',
+			warning: 'w3-orange',
+			overdue: 'w3-red',
+			no_successful_job: 'w3-red'
+		};
+		if (assessment.status === oJobFreshness.statuses.unknown) {
+			marker.className = 'fa fa-question-circle w3-text-grey';
+		} else {
+			marker.className = colors[assessment.status] || 'w3-grey';
+			marker.style.display = 'inline-block';
+			marker.style.width = '0.65em';
+			marker.style.height = '0.65em';
+			marker.style.borderRadius = '50%';
+		}
+		marker.style.position = 'absolute';
+		marker.style.left = '0';
+		marker.style.top = '50%';
+		marker.style.transform = 'translateY(-50%)';
+		marker.title = this.get_freshness_tooltip(assessment, row.settings, job, now);
+		marker.setAttribute('role', 'img');
+		marker.setAttribute('aria-label', marker.title);
+		marker.tabIndex = 0;
+		container.appendChild(marker);
+		container.appendChild(document.createTextNode(age));
+		return container;
+	},
+	get_freshness_tooltip: function(assessment, settings, job, now) {
+		if (assessment.status === oJobFreshness.statuses.unknown) {
+			return '<%[ Freshness: Unknown. Reliable assessment is unavailable. ]%>';
+		}
+		if (assessment.status === oJobFreshness.statuses.no_successful_job) {
+			return '<%[ No successful execution found in the available job history. ]%>';
+		}
+		const labels = {
+			fresh: '<%[ Fresh ]%>',
+			notice: '<%[ Notice ]%>',
+			warning: '<%[ Warning ]%>',
+			overdue: '<%[ Overdue ]%>'
+		};
+		const lines = [
+			'<%[ Freshness ]%>: ' + labels[assessment.status],
+			'<%[ Age ]%>: ' + this.render_last_job(job.schedtime_epoch, 'display', now),
+			'<%[ Maximum age ]%>: ' + this.format_freshness_period(settings.freshness_max_age),
+			'<%[ Usage ]%>: ' + assessment.usage.toFixed(1) + '%'
+		];
+		if (Number(settings.freshness_warning) > 0) {
+			lines.push('<%[ Warning threshold ]%>: ' + this.format_freshness_period(settings.freshness_warning));
+		}
+		if (Number(settings.freshness_notice) > 0) {
+			lines.push('<%[ Notice threshold ]%>: ' + this.format_freshness_period(settings.freshness_notice));
+		}
+		const errors = Number(job.joberrors);
+		if (Number.isSafeInteger(errors) && errors > 0) {
+			lines.push('<%[ Last successful job completed with warnings. ]%> ' + errors + ' <%[ job errors ]%>');
+		}
+		return lines.join('\n');
+	},
+	format_freshness_period: function(seconds) {
+		const value = Numbers.parse_non_negative_integer(seconds);
+		if (value === null) {
+			return '—';
+		}
+		const composed = Units.units.time.some(unit =>
+			unit.full > 1 && value >= unit.full && value % unit.full !== 0);
+		if (composed) {
+			return Units.format_time_duration(value).trim();
+		}
+		const period = Units.format_time_period(value);
+		const forms = this.txts.time[period.format];
+		if (forms && Number.isInteger(period.value)) {
+			return period.value + ' ' + forms[period.value === 1 ? 0 : 1];
+		}
+		return '—';
+	},
+	render_last_job: function(schedtime_epoch, type, now_epoch) {
 		const empty = '-';
 		let ret = empty;
 		const ts = schedtime_epoch * 1000;
 		const d = new Date();
 		const tz = d.getTimezoneOffset() * 60 * 1000;
-		const now = d.getTime() - tz;
+		const now = Number.isSafeInteger(now_epoch) ? now_epoch * 1000 : d.getTime() - tz;
 		const tdiff = parseInt((now - ts) / 1000);
-		if (type == 'display' || type == 'filter') {
+		if (type == 'display' || type == 'filter' || type == 'export') {
 			const val = Units.format_time_period(tdiff, null, true);
 			const t = parseInt(val.value, 10);
 			if (this.txts.time.hasOwnProperty(val.format)) {
@@ -2930,6 +3254,16 @@ MonitorParams = {
 let oJobHistoryReport;
 let oJobRunningOverTimeReport;
 $(function() {
+	const editor = window['oJobSettingsEditor_<%=$this->User->isInRole(WebUserRoles::ADMIN) ? $this->JobSettingsEditor->ClientID : ''%>'];
+	if (editor) {
+		editor.on_saved = (context) => {
+			if (oJobList.context && context &&
+				oJobList.context.host === context.host &&
+				oJobList.context.director === context.director) {
+				oJobList.load_job_list();
+			}
+		};
+	}
 	MonitorCalls.push(() => {
 		setTimeout(() => {
 			oJobHistoryReport = new JobHistoryReport();

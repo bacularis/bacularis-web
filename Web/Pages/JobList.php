@@ -31,8 +31,10 @@ use Bacularis\Common\Modules\AuditLog;
 use Bacularis\Common\Modules\Errors\BaculaConfigError;
 use Bacularis\Common\Modules\Miscellaneous;
 use Bacularis\Common\Modules\PluginConfigBase;
+use Bacularis\Web\Modules\BaculaConfigAction;
 use Bacularis\Web\Modules\BaculumWebPage;
 use Bacularis\Web\Modules\JobAction;
+use Bacularis\Web\Modules\JobSettings;
 use Bacularis\Web\Modules\WebUserRoles;
 use Bacularis\Web\Portlets\BaculaConfigDirectives;
 use Prado\Prado;
@@ -120,10 +122,12 @@ class JobList extends BaculumWebPage
 	 * Load job resource list.
 	 *
 	 * @param TCallback $sender callback object
-	 * @param TCallbackEventPrameter $param event parameter
+	 * @param TCallbackEventParameter $param event parameter
+	 * @return void
 	 */
 	public function loadJobList($sender, $param)
 	{
+		$request = $param->getCallbackParameter();
 		$api = $this->getModule('api');
 		$result = $api->get(
 			['jobs', 'show', '?output=json'],
@@ -133,22 +137,125 @@ class JobList extends BaculumWebPage
 		);
 		if ($result->error === 0) {
 			$jobs = [];
+			$show_freshness = $this->getModule('web_config')->isJobFreshnessShown();
+			$context = $show_freshness ? $this->getFreshnessContext() : null;
+			$job_settings = $show_freshness && $context ? $this->getModule('job_settings') : null;
+			if ($job_settings) {
+				try {
+					$job_settings->getGlobalSettings();
+				} catch (\Exception $e) {
+					$job_settings = null;
+				}
+			}
 			for ($i = 0; $i < count($result->output); $i++) {
-				$jobs[] = [
-					'job' => $result->output[$i]->name,
-					'enabled' => $result->output[$i]->enabled,
-					'priority' => $result->output[$i]->priority,
-					'type' => chr($result->output[$i]->jobtype),
-					'maxjobs' => $result->output[$i]->maxjobs,
-					'schedule' => ($result->output[$i]->schedule ?? '')
+				$resource = $result->output[$i];
+				$job = [
+					'job' => $resource->name,
+					'enabled' => $resource->enabled,
+					'priority' => $resource->priority,
+					'type' => chr($resource->jobtype),
+					'maxjobs' => $resource->maxjobs,
+					'schedule' => ($resource->schedule ?? '')
 				];
+				if ($show_freshness) {
+					$job['client'] = is_string($resource->client ?? null) ? $resource->client : null;
+					$job['fileset'] = is_string($resource->fileset ?? null) ? $resource->fileset : null;
+					$job['settings'] = null;
+					if ($job_settings) {
+						try {
+							$settings = $job_settings->getEffectiveJobSettings(
+								$context['host'],
+								$context['director'],
+								$resource->name
+							);
+							$job['settings'] = array_intersect_key($settings, JobSettings::SETTING_OPTIONS);
+						} catch (\Exception $e) {
+							// The job list remains usable when its settings cannot be read.
+						}
+					}
+				}
+				$jobs[] = $job;
 			}
 			$cb = $this->getCallbackClient();
 			$cb->callClientFunction(
 				'oJobList.load_job_list_cb',
-				[$jobs]
+				[$request, $jobs, $context]
 			);
 		}
+	}
+
+	/**
+	 * Get the API host and Director used for this job list.
+	 *
+	 * @return null|array verified context, or null when it cannot be established
+	 */
+	private function getFreshnessContext(): ?array
+	{
+		$host = $this->User->getDefaultAPIHost();
+		$session = $this->getApplication()->getSession();
+		$director = $session->contains('director') ? $session->itemAt('director') : null;
+		if (!is_string($host) || $host === '' || !is_string($director) || $director === '') {
+			return null;
+		}
+		$api = $this->getModule('api');
+		try {
+			$directors = $api->get(['directors'], $host, false);
+		} catch (\Exception $e) {
+			return null;
+		}
+		if (($directors->error ?? null) !== 0 || !is_array($directors->output ?? null) ||
+			!in_array($director, $directors->output, true)) {
+			return null;
+		}
+		return ['host' => $host, 'director' => $director];
+	}
+
+	/**
+	 * Load the latest successful executions for configured catalog job types.
+	 *
+	 * @param TCallback $sender callback source
+	 * @param TCallbackEventParameter $param callback parameters
+	 * @return void
+	 */
+	public function loadLatestJobs(TCallback $sender, TCallbackEventParameter $param): void
+	{
+		$request = $param->getCallbackParameter();
+		$parts = is_string($request) ? explode(':', $request, 2) : [];
+		$misc = $this->getModule('misc');
+		$allowed_types = array_keys($misc->job_types);
+		$types = count($parts) === 2 ?
+			$misc->parseCharacterList($parts[1], $allowed_types) : null;
+		if (count($parts) !== 2 || !$misc->isValidInteger($parts[0]) || is_null($types)) {
+			return;
+		}
+		$shown = $this->getModule('web_config')->isJobFreshnessShown();
+		$context = $shown ? $this->getFreshnessContext() : null;
+		$jobs = [];
+		$ok = (bool) $context;
+		if ($ok) {
+			$api = $this->getModule('api');
+			foreach ($types as $type) {
+				$query = http_build_query(['type' => $type, 'jobstatus' => 'T']);
+				try {
+					$result = $api->get(['jobs', 'latest', '?' . $query], $context['host'], false);
+				} catch (\Exception $e) {
+					$ok = false;
+					break;
+				}
+				if (($result->error ?? null) !== 0 || !is_array($result->output ?? null)) {
+					$ok = false;
+					break;
+				}
+				foreach ($result->output as $job) {
+					$jobs[] = $job;
+				}
+			}
+		}
+		$client = $this->getCallbackClient();
+		$client->callClientFunction(
+			'oJobList.load_latest_jobs_cb',
+			[$parts[0], $context, $ok ? $jobs : null]
+		);
 	}
 
 	/**
@@ -368,6 +475,13 @@ class JobList extends BaculumWebPage
 		$error = null;
 		$err_job = '';
 		$api = $this->getModule('api');
+		$api_host = $this->User->getDefaultAPIHost();
+		$session = $this->getApplication()->getSession();
+		$director = $session->contains('dir') ? $session->itemAt('dir') : null;
+		$current_director = $session->contains('director') ? $session->itemAt('director') : null;
+		if ($director !== $current_director) {
+			$director = null;
+		}
 		for ($i = 0; $i < count($jobs); $i++) {
 			$params = [
 				'config',
@@ -381,6 +495,13 @@ class JobList extends BaculumWebPage
 				$err_job = $jobs[$i];
 				break;
 			}
+			BaculaConfigAction::cleanupResource(
+				$api_host,
+				'dir',
+				'Job',
+				$jobs[$i],
+				$director
+			);
 			$amsg = sprintf(
 				'Remove Bacula config resource. Component: %s, Resource: %s, Name: %s',
 				$this->getApplication()->getSession()->itemAt('dir'),
