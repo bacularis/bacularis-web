@@ -26,13 +26,10 @@
 	<url ServiceParameter="ClientList" pattern="web/client/" />
 	<url ServiceParameter="ClientView" pattern="web/client/{clientid}/" parameters.clientid="\d+" />
 	<url ServiceParameter="ClientView" pattern="web/client/{client}/" parameters.client="[a-zA-Z0-9:.\-_ ]+" />
-	<url ServiceParameter="FileSetList" pattern="web/fileset/" />
-	<url ServiceParameter="FileSetView" pattern="web/fileset/{fileset}/" parameters.fileset="[a-zA-Z0-9:.\-_ ]+" />
 	<url ServiceParameter="ScheduleList" pattern="web/schedule/" />
 	<url ServiceParameter="ScheduleStatusList" pattern="web/schedule/status/" />
 	<url ServiceParameter="ScheduleView" pattern="web/schedule/{schedule}/" parameters.schedule="[a-zA-Z0-9:.\-_ ]+" />
 	<url ServiceParameter="Graphs" pattern="web/graphs/" />
-	<url ServiceParameter="Console" pattern="web/webconsole/" />
 	<url ServiceParameter="AccountSettings" pattern="web/account/" />
 	<url ServiceParameter="ApplicationSettings" pattern="web/settings/" />
 	<url ServiceParameter="Security" pattern="web/security/" />
