@@ -171,7 +171,7 @@ const oRecoveryPointsBox_<%=$this->ClientID%> = {
 		level: '<%[ Level ]%>',
 		start_time: '<%[ Start time ]%>',
 		job_status: '<%[ Job status ]%>',
-		job_errors: '<%[ Job errors ]%>',
+		job_errors: <%=\Bacularis\Common\Modules\Miscellaneous::json_value(Prado::localize('Job errors'))%>,
 		purged_files: '<%[ Purged files ]%>',
 		job_details: '<%[ Job details ]%>',
 		verification: '<%[ Restore verification ]%>',
