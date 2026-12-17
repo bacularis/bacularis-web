@@ -8759,3 +8759,6 @@ msgstr "Changes to this API host's access settings will also affect other users 
 
 msgid "User configuration was saved, but the password could not be saved."
 msgstr "User configuration was saved, but the password could not be saved."
+
+msgid "Assess the protection and recoverability of your backup environment."
+msgstr "Assess the protection and recoverability of your backup environment."
