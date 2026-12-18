@@ -435,7 +435,7 @@ function show_storage_warning(storage, pool, jobs) {
 	if (jobs.length == 0) {
 		previous_storage = storage;
 	}
-	var msg = '<%[ To chosen destination pool %pool will be assigned new Storage %storage. This action can affect all jobs (listed below) that use this pool. Are you sure you want to assign the storage %storage to pool %pool? ]%>';
+	var msg = <%=BTranslate::js('To chosen destination pool %pool will be assigned new Storage %storage. This action can affect all jobs (listed below) that use this pool. Are you sure you want to assign the storage %storage to pool %pool?')%>;
 	msg = msg.replace(/%pool/g, pool);
 	msg = msg.replace(/%storage/g, storage);
 	var warn_box = document.getElementById('warning_message_box');

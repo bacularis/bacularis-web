@@ -60,7 +60,7 @@ var oStorageList = {
 				<prop:TrueTemplate>
 					{
 						action: 'apply_configs',
-						label: '<%[ Apply configs ]%>',
+						label: <%=BTranslate::js('Apply configs')%>,
 						value: 'name',
 						before: function() {
 							const cb = () => {
@@ -79,7 +79,7 @@ var oStorageList = {
 			</com:TConditional>
 			{
 			action: 'enable',
-			label: '<%[ Enable ]%>',
+			label: <%=BTranslate::js('Enable')%>,
 			enabled: <%=$this->User->isInRole(WebUserRoles::ADMIN) && $this->getApplication()->getSession()->itemAt('dir') ? 'true' : 'false'%>,
 			value: ['storageid', 'name'],
 			before: function() {
@@ -95,7 +95,7 @@ var oStorageList = {
 		},
 		{
 			action: 'disable',
-			label: '<%[ Disable ]%>',
+			label: <%=BTranslate::js('Disable')%>,
 			enabled: <%=$this->User->isInRole(WebUserRoles::ADMIN) && $this->getApplication()->getSession()->itemAt('dir') ? 'true' : 'false'%>,
 			value: ['storageid', 'name'],
 			before: function() {
@@ -112,7 +112,7 @@ var oStorageList = {
 		{
 			action: 'delete',
 			enabled: <%=$this->User->isInRole(WebUserRoles::ADMIN) && $this->getApplication()->getSession()->itemAt('dir') ? 'true' : 'false'%>,
-			label: '<%[ Delete ]%>',
+			label: <%=BTranslate::js('Delete')%>,
 			value: ['name'],
 			before: function() {
 				const cb = () => {
@@ -198,7 +198,7 @@ var oStorageList = {
 				{
 					data: 'autochanger',
 					render: function(data, type, row) {
-						return ((data === 1) ? '<%[ Yes ]%>' : '<%[ No ]%>');
+						return ((data === 1) ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>);
 					}
 				},
 				{
@@ -220,7 +220,7 @@ var oStorageList = {
 							const quick_edit = document.createElement('BUTTON');
 							quick_edit.className = 'w3-button w3-green';
 							quick_edit.type = 'button';
-							quick_edit.title = '<%[ Quick edit ]%>';
+							quick_edit.title = <%=BTranslate::js('Quick edit')%>;
 							quick_edit.style.marginRight = '4px';
 							i = document.createElement('I');
 							i.className = 'fa fa-edit';
@@ -233,7 +233,7 @@ var oStorageList = {
 						const details = document.createElement('BUTTON');
 						details.className = 'w3-button w3-green';
 						details.type = 'button';
-						details.title = '<%[ Details ]%>';
+						details.title = <%=BTranslate::js('Details')%>;
 						i = document.createElement('I');
 						i.className = 'fa fa-list-ul';
 						details.appendChild(i);
@@ -294,8 +294,8 @@ var oStorageList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	},
 	load_storage_list: function() {

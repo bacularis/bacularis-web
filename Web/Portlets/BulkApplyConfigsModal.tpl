@@ -223,12 +223,12 @@ var oBulkApplyConfigsModal = {
 		if (success) {
 			item_status.classList.replace('fa-sync-alt', 'fa-check');
 			item_status.classList.add('w3-text-success');
-			text.textContent = ' <%[ OK ]%>';
+			text.textContent = ' ' + <%=BTranslate::js('OK')%>;
 			row.appendChild(text);
 		} else {
 			item_status.classList.replace('fa-sync-alt', 'fa-times');
 			item_status.classList.add('w3-text-red');
-			text.textContent = ' <%[ Error ]%>';
+			text.textContent = ' ' + <%=BTranslate::js('Error')%>;
 			row.appendChild(text);
 			const msg = document.createElement('SPAN');
 			msg.classList.add('w3-small');
@@ -252,15 +252,15 @@ var oBulkApplyConfigsModal = {
 		col_r.classList.add('w3-small', 'w3-code');
 		col_r.style.display = 'none';
 		const col_l = document.createElement('SPAN');
-		col_l.textContent = resource ? '<%[ Show result ]%>' : '';
+		col_l.textContent = resource ? <%=BTranslate::js('Show result')%> : '';
 		col_l.classList.add('pointer');
 		col_l.addEventListener('click', (e) => {
 			if (col_r.style.display == 'none') {
 				$(col_r).slideDown('fast');
-				col_l.textContent = '<%[ Hide result ]%>';
+				col_l.textContent = <%=BTranslate::js('Hide result')%>;
 			} else {
 				$(col_r).slideUp('fast');
-				col_l.textContent = '<%[ Show result ]%>';
+				col_l.textContent = <%=BTranslate::js('Show result')%>;
 			}
 		});
 		row.appendChild(col_l);
@@ -294,7 +294,7 @@ var oBulkApplyConfigsModal = {
 		const container = document.getElementById(this.ids.vars);
 
 		const header = document.createElement('H4');
-		header.textContent = '<%[ Variables ]%>';
+		header.textContent = <%=BTranslate::js('Variables')%>;
 		container.appendChild(header);
 
 		let cont, left, right, input;

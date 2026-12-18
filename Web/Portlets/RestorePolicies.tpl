@@ -42,7 +42,7 @@ const oRestorePolicyList = {
 	actions: [
 		{
 			action: 'remove',
-			label: '<%[ Remove ]%>',
+			label: <%=BTranslate::js('Remove')%>,
 			value: ['name', 'orgs'],
 			callback: <%=$this->RemoveRestorePoliciesAction->ActiveControl->Javascript%>,
 			validate: function(selected) {
@@ -77,7 +77,7 @@ const oRestorePolicyList = {
 					}
 					lines.push(line);
 				}
-				const msg = '<%[ The following restore policies are used by restore tests and cannot be removed: %used_restore_policies Please unassign these restore policies from the restore tests and try removing them again. ]%>';
+				const msg = <%=BTranslate::js('The following restore policies are used by restore tests and cannot be removed: %used_restore_policies Please unassign these restore policies from the restore tests and try removing them again.')%>;
 				const emsg = msg.replace('%used_restore_policies', "\n\n" + lines.join("\n\n") + "\n\n");
 				oBulkActionsModal.set_error(emsg);
 				return false;
@@ -158,15 +158,15 @@ const oRestorePolicyList = {
 						let ret = 'Unknown';
 						switch (data) {
 							case '<%=RestorePolicyConfig::RUN_METHOD_SCHEDULE%>': {
-								ret = '<%[ Schedule ]%>';
+								ret = <%=BTranslate::js('Schedule')%>;
 								break;
 							}
 							case '<%=RestorePolicyConfig::RUN_METHOD_AFTER_BACKUP%>': {
-								ret = '<%[ After backup ]%>';
+								ret = <%=BTranslate::js('After backup')%>;
 								break;
 							}
 							case '<%=RestorePolicyConfig::RUN_METHOD_MANUALLY%>': {
-								ret = '<%[ Manually ]%>';
+								ret = <%=BTranslate::js('Manually')%>;
 								break;
 							}
 						}
@@ -212,7 +212,7 @@ const oRestorePolicyList = {
 						btn_edit.type = 'button';
 						const i_edit = document.createElement('I');
 						i_edit.className = 'fa fa-edit';
-						const label_edit = document.createTextNode(' <%[ Edit ]%>');
+						const label_edit = document.createTextNode(' ' + <%=BTranslate::js('Edit')%>);
 						btn_edit.appendChild(i_edit);
 						btn_edit.innerHTML += '&nbsp';
 						btn_edit.style.marginRight = '8px';
@@ -274,9 +274,9 @@ const oRestorePolicyList = {
 					var ds = d;
 					if (column[0][0] == 4) { // Enabled column
 						if (d === '1') {
-							ds = '<%[ Enabled ]%>';
+							ds = <%=BTranslate::js('Enabled')%>;
 						} else if (d === '0') {
-							ds = '<%[ Disabled ]%>';
+							ds = <%=BTranslate::js('Disabled')%>;
 						}
 					}
 					if (column.search() == '^' + dtEscapeRegex(d) + '$' || ds) {
@@ -303,8 +303,8 @@ const oRestorePolicyList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	}
 };

@@ -316,7 +316,7 @@ var oBSearchField = {
 		div.classList.add('w3-bar-item');
 		const span_name = document.createElement('SPAN');
 		span_name.classList.add('w3-large');
-		span_name.textContent = '<%[ No result found. ]%>';
+		span_name.textContent = <%=BTranslate::js('No result found.')%>;
 
 		div.appendChild(span_name);
 		span_icon.appendChild(img_icon);
@@ -371,7 +371,7 @@ var oBSearchField = {
 		this.clear_last_search();
 		const last = document.getElementById(this.ids.last);
 		const label = document.createElement('SPAN');
-		label.textContent = '<%[ Recent ]%>:';
+		label.textContent = <%=BTranslate::js('Recent')%> + ':';
 		label.classList.add('bold');
 		last.appendChild(label);
 		const bsearch = this.get_user_bsearch();

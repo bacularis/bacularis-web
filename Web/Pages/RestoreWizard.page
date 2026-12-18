@@ -522,7 +522,7 @@ var oJobsToRestoreList = {
 							a.href = '/web/job/history/' + data + '/';
 							a.target = '_blank';
 							a.appendChild(i);
-							a.title = "<%[ Go to job with jobid %jobid ]%>".replace('%jobid', data);
+							a.title = <%=BTranslate::js('Go to job with jobid %jobid')%>.replace('%jobid', data);
 							const jobid = document.createTextNode(data + ' ');
 							container.appendChild(jobid);
 							container.appendChild(a);
@@ -544,7 +544,7 @@ var oJobsToRestoreList = {
 							a.href = '/web/job/' + encodeURIComponent(data) + '/';
 							a.target = '_blank';
 							a.appendChild(i);
-							a.title = '<%[ Go to job %job ]%>'.replace('%job', data);
+							a.title = <%=BTranslate::js('Go to job %job')%>.replace('%job', data);
 							const span = document.createElement('SPAN');
 							span.textContent = data + ' ';
 							container.appendChild(span);
@@ -916,8 +916,8 @@ var oRestoreBrowserFiles = {
 		size: 'size'
 	},
 	txts: {
-		no_files: "<%[ It seems that there is no files for choosing or file records in database for this job has been purged (file retention period expired) ]%>",
-		add: '<%[ Add ]%>'
+		no_files: <%=BTranslate::js('It seems that there is no files for choosing or file records in database for this job has been purged (file retention period expired)')%>,
+		add: <%=BTranslate::js('Add')%>
 	},
 	browsers: {
 		flat: <%=RestoreWizard::BROWSER_TYPE_FLAT%>,
@@ -1295,15 +1295,15 @@ var oRestoreBrowserVersions = {
 		link: 'link'
 	},
 	txts: {
-		no_files: "<%[ To see file versions please click a file on the left files browser. ]%>",
-		add: '<%[ Add ]%>',
-		jobid: '<%[ JobId: ]%>',
-		volume: '<%[ Volume: ]%>',
-		inchanger: '<%[ InChanger: ]%>',
-		sumhex: '<%[ Sum: ]%> (hex)',
-		sumbase64: '<%[ Sum: ]%> (base64)',
-		yes: '<%[ Yes ]%>',
-		no: '<%[ No ]%>'
+		no_files: <%=BTranslate::js('To see file versions please click a file on the left files browser.')%>,
+		add: <%=BTranslate::js('Add')%>,
+		jobid: <%=BTranslate::js('JobId:')%>,
+		volume: <%=BTranslate::js('Volume:')%>,
+		inchanger: <%=BTranslate::js('InChanger:')%>,
+		sumhex: <%=BTranslate::js('Sum:')%> + ' (hex)',
+		sumbase64: <%=BTranslate::js('Sum:')%> + ' (base64)',
+		yes: <%=BTranslate::js('Yes')%>,
+		no: <%=BTranslate::js('No')%>
 	},
 	types: {
 		file: 'file'
@@ -1376,7 +1376,7 @@ var oRestoreBrowserVersions = {
 		span_size.className = this.cls.third;
 		var span_size_cont = document.createElement('SPAN');
 		span_size_cont.className = this.cls.size;
-		var size_label = document.createTextNode('<%[ Size: ]%> ');
+		var size_label = document.createTextNode(<%=BTranslate::js('Size:')%> + ' ');
 		var lsize = item.lstat ? item.lstat.size : 0;
 		var size = document.createTextNode(lsize);
 		span_size_cont.appendChild(size);
@@ -1460,7 +1460,7 @@ var oRestoreBrowserSelectedFiles = {
 		item_sel_btn: 'item_selected_del_btn'
 	},
 	txts: {
-		no_files: '<%=$this->Page->getFileBrowserMode() == RestoreWizard::BROWSER_MODE_SIMPLE ? Prado::localize('To add a file to restore, click the "Add" link or drag the file from the box on the left.') : Prado::localize('To add a file to restore please click "Add" link or please drag here the file from the top frame or from the frame on the left.')%>'
+		no_files: <%=$this->Page->getFileBrowserMode() == RestoreWizard::BROWSER_MODE_SIMPLE ? BTranslate::js('To add a file to restore, click the "Add" link or drag the file from the box on the left.') : BTranslate::js('To add a file to restore please click "Add" link or please drag here the file from the top frame or from the frame on the left.')%>
 	},
 	types: {
 		directory: 'dir',
@@ -1557,7 +1557,7 @@ var oRestoreBrowserSelectedFiles = {
 		span_size.className = this.cls.third;
 		var span_size_cont = document.createElement('SPAN');
 		span_size_cont.className = this.cls.size;
-		var size_label = document.createTextNode('<%[ Size: ]%> ');
+		var size_label = document.createTextNode(<%=BTranslate::js('Size:')%> + ' ');
 		var lsize = item.lstat ? item.lstat.size : 0;
 		var size = document.createTextNode(lsize);
 		span_size_cont.appendChild(size);

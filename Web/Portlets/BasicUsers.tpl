@@ -34,7 +34,7 @@ ids: {
 actions: [
 	{
 		action: 'remove',
-		label: '<%[ Remove ]%>',
+		label: <%=BTranslate::js('Remove')%>,
 		value: 'username',
 		callback: <%=$this->RemoveAPIBasicUsersAction->ActiveControl->Javascript%>
 	}
@@ -132,7 +132,7 @@ set_table: function() {
 					edit_btn.type = 'button';
 					var i = document.createElement('I');
 					i.className = 'fas fa-edit';
-					var label = document.createTextNode(' <%[ Edit ]%>');
+					var label = document.createTextNode(' ' + <%=BTranslate::js('Edit')%>);
 					edit_btn.appendChild(i);
 					edit_btn.innerHTML += '&nbsp';
 					edit_btn.appendChild(label);
@@ -176,8 +176,8 @@ set_table: function() {
 },
 set_bulk_actions: function() {
 	this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-		actions: '<%[ Select action ]%>',
-		ok: '<%[ OK ]%>'
+		actions: <%=BTranslate::js('Select action')%>,
+		ok: <%=BTranslate::js('OK')%>
 	});
 }
 };

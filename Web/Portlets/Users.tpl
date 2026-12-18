@@ -63,7 +63,7 @@ var oUserList = {
 	actions: [
 		{
 			action: 'assign_user_roles',
-			label: '<%[ Assign roles ]%>',
+			label: <%=BTranslate::js('Assign roles')%>,
 			value: ['organization_id', 'username'],
 			before: function() {
 				const cb = () => {
@@ -78,7 +78,7 @@ var oUserList = {
 		},
 		{
 			action: 'unassign_user_roles',
-			label: '<%[ Unassign roles ]%>',
+			label: <%=BTranslate::js('Unassign roles')%>,
 			value: ['organization_id', 'username'],
 			before: function() {
 				const cb = () => {
@@ -93,7 +93,7 @@ var oUserList = {
 		},
 		{
 			action: 'set_user_organization',
-			label: '<%[ Set organization ]%>',
+			label: <%=BTranslate::js('Set organization')%>,
 			value: ['organization_id', 'username'],
 			before: function() {
 				const cb = () => {
@@ -108,7 +108,7 @@ var oUserList = {
 		},
 		{
 			action: 'set_user_api_hosts_groups',
-			label: '<%[ Set API hosts or groups ]%>',
+			label: <%=BTranslate::js('Set API hosts or groups')%>,
 			value: ['organization_id', 'username'],
 			before: function() {
 				const cb = () => {
@@ -123,7 +123,7 @@ var oUserList = {
 		},
 		{
 			action: 'remove',
-			label: '<%[ Remove ]%>',
+			label: <%=BTranslate::js('Remove')%>,
 			value: ['organization_id', 'username'],
 			callback: <%=$this->RemoveUsersAction->ActiveControl->Javascript%>
 		}
@@ -223,9 +223,9 @@ var oUserList = {
 					render: (data, type, row) => {
 						let ret;
 						if (type == 'display') {
-							ret = '<%[ Hosts ]%>';
+							ret = <%=BTranslate::js('Hosts')%>;
 							if (data == 'host_groups') {
-								ret = '<%[ Host groups ]%>';
+								ret = <%=BTranslate::js('Host groups')%>;
 							}
 						} else {
 							ret = render_text(data, type, row);
@@ -291,7 +291,7 @@ var oUserList = {
 						access_btn.type = 'button';
 						const i = document.createElement('I');
 						i.className = 'fa-solid fa-shield';
-						const label = document.createTextNode(" <%[ Set access ]%>");
+						const label = document.createTextNode(" " + <%=BTranslate::js('Set access')%>);
 						access_btn.appendChild(i);
 						access_btn.innerHTML += '&nbsp';
 						access_btn.appendChild(label);
@@ -307,7 +307,7 @@ var oUserList = {
 						btn_edit.type = 'button';
 						var i_edit = document.createElement('I');
 						i_edit.className = 'fa fa-edit';
-						var label_edit = document.createTextNode(' <%[ Edit ]%>');
+						var label_edit = document.createTextNode(' ' + <%=BTranslate::js('Edit')%>);
 						btn_edit.appendChild(i_edit);
 						btn_edit.innerHTML += '&nbsp';
 						btn_edit.style.marginRight = '8px';
@@ -381,15 +381,15 @@ var oUserList = {
 					let ds = '';
 					if (column[0][0] == 8) {
 						if (item === '' || item === 'hosts') {
-							ds = '<%[ Hosts ]%>';
+							ds = <%=BTranslate::js('Hosts')%>;
 						} else if (item === 'host_groups') {
-							ds = '<%[ Host groups ]%>';
+							ds = <%=BTranslate::js('Host groups')%>;
 						}
 					} else if (column[0][0] == 12) {
 						if (item === '1') {
-							ds = '<%[ Enabled ]%>';
+							ds = <%=BTranslate::js('Enabled')%>;
 						} else if (item === '0') {
-							ds = '<%[ Disabled ]%>';
+							ds = <%=BTranslate::js('Disabled')%>;
 						}
 					} else {
 						ds = item;
@@ -416,8 +416,8 @@ var oUserList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	}
 };

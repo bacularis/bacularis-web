@@ -42,7 +42,7 @@ var oAmazonAccountList = {
 	actions: [
 		{
 			action: 'remove',
-			label: '<%[ Remove ]%>',
+			label: <%=BTranslate::js('Remove')%>,
 			value: ['name'],
 			callback: <%=$this->RemoveAmazonAccountsAction->ActiveControl->Javascript%>
 		}
@@ -122,9 +122,9 @@ var oAmazonAccountList = {
 						let ret;
 						if (type == 'display' || type == 'filter') {
 							if (data == '<%=Bacularis\Common\Modules\Cloud\Amazon\Account::ACCOUNT_ACCESS_METHOD_STATIC_CREDENTIALS%>') {
-								ret = '<%[ static credentials ]%>';
+								ret = <%=BTranslate::js('static credentials')%>;
 							} else if (data == '<%=Bacularis\Common\Modules\Cloud\Amazon\Account::ACCOUNT_ACCESS_METHOD_ASSUME_ROLE%>') {
-								ret = '<%[ assume role ]%>';
+								ret = <%=BTranslate::js('assume role')%>;
 							}
 						} else {
 							ret = render_text(data, type, row);
@@ -167,7 +167,7 @@ var oAmazonAccountList = {
 						btn_edit.type = 'button';
 						const i_edit = document.createElement('I');
 						i_edit.className = 'fa fa-edit';
-						const label_edit = document.createTextNode(' <%[ Edit ]%>');
+						const label_edit = document.createTextNode(' ' + <%=BTranslate::js('Edit')%>);
 						btn_edit.appendChild(i_edit);
 						btn_edit.innerHTML += '&nbsp';
 						btn_edit.style.marginRight = '8px';
@@ -229,9 +229,9 @@ var oAmazonAccountList = {
 					var ds = d;
 					if (column[0][0] == 4) { // Enabled column
 						if (d === '1') {
-							ds = '<%[ Enabled ]%>';
+							ds = <%=BTranslate::js('Enabled')%>;
 						} else if (d === '0') {
-							ds = '<%[ Disabled ]%>';
+							ds = <%=BTranslate::js('Disabled')%>;
 						}
 					}
 					if (column.search() == '^' + dtEscapeRegex(d) + '$' || ds) {
@@ -258,8 +258,8 @@ var oAmazonAccountList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	}
 };

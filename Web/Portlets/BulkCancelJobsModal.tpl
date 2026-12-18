@@ -85,7 +85,7 @@ var oBulkCancelJobsModal = {
 			coll = document.createElement('DIV');
 			coll.classList.add('w3-third', 'w3-col');
 			if (i == 0) {
-				coll.textContent = '<%[ Component name ]%>:';
+				coll.textContent = <%=BTranslate::js('Component name')%> + ':';
 			} else {
 				coll.innerHTML = '&nbsp;';
 			}
@@ -117,7 +117,7 @@ var oBulkCancelJobsModal = {
 			coll = document.createElement('DIV');
 			coll.classList.add('w3-third', 'w3-col');
 			if (i == 0) {
-				coll.textContent = '<%[ Jobs ]%>:';
+				coll.textContent = <%=BTranslate::js('Jobs')%> + ':';
 			} else {
 				coll.innerHTML = '&nbsp;';
 			}
@@ -195,11 +195,11 @@ var oBulkCancelJobsModal = {
 		if (stat) {
 			el.classList.remove('w3-text-red');
 			el.classList.add('w3-text-success');
-			el.textContent =' <%[ cancelling ]%>';
+			el.textContent =' ' + <%=BTranslate::js('cancelling')%>;
 		} else {
 			el.classList.remove('w3-text-success');
 			el.classList.add('w3-text-red');
-			el.textContent =' <%[ error ]%>';
+			el.textContent =' ' + <%=BTranslate::js('error')%>;
 		}
 	},
 	cancel_jobs: function() {

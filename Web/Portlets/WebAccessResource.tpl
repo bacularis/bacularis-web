@@ -66,7 +66,7 @@ var oWebAccessResourceList = {
 	actions: [
 		{
 			action: 'remove',
-			label: '<%[ Remove ]%>',
+			label: <%=BTranslate::js('Remove')%>,
 			value: 'token',
 			callback: <%=$this->RemoveWebAccessResources->ActiveControl->Javascript%>
 		}
@@ -175,11 +175,11 @@ var oWebAccessResourceList = {
 						let ret = data;
 						if (type == 'display' || type == 'filter') {
 							if (data == '<%=WebAccessConfig::WEB_ACCESS_TIME_METHOD_UNLIMITED%>') {
-								ret = '<%[ No limit ]%>';
+								ret = <%=BTranslate::js('No limit')%>;
 							} else if (data == '<%=WebAccessConfig::WEB_ACCESS_TIME_METHOD_FOR_DAYS%>') {
-								ret = '<%[ For X days ]%>';
+								ret = <%=BTranslate::js('For X days')%>;
 							} else if (data == '<%=WebAccessConfig::WEB_ACCESS_TIME_METHOD_DATE_RANGE%>') {
-								ret = '<%[ Date range ]%>';
+								ret = <%=BTranslate::js('Date range')%>;
 							} else {
 								ret = '';
 							}
@@ -193,11 +193,11 @@ var oWebAccessResourceList = {
 						let ret = data;
 						if (type == 'display' || type == 'filter') {
 							if (data == '<%=WebAccessConfig::WEB_ACCESS_USAGE_METHOD_UNLIMITED%>') {
-								ret = '<%[ No limit ]%>';
+								ret = <%=BTranslate::js('No limit')%>;
 							} else if (data == '<%=WebAccessConfig::WEB_ACCESS_USAGE_METHOD_ONE_USE%>') {
-								ret = '<%[ One-time use ]%>';
+								ret = <%=BTranslate::js('One-time use')%>;
 							} else if (data == '<%=WebAccessConfig::WEB_ACCESS_USAGE_METHOD_NUMBER_USES%>') {
-								ret = '<%[ Numer of use ]%>';
+								ret = <%=BTranslate::js('Numer of use')%>;
 							} else {
 								ret = '';
 							}
@@ -211,9 +211,9 @@ var oWebAccessResourceList = {
 						let ret = data;
 						if (type == 'display' || type == 'filter') {
 							if (data == '<%=WebAccessConfig::WEB_ACCESS_SOURCE_METHOD_NO_RESTRICTION%>') {
-								ret = '<%[ No limit ]%>';
+								ret = <%=BTranslate::js('No limit')%>;
 							} else if (data == '<%=WebAccessConfig::WEB_ACCESS_SOURCE_METHOD_IP_RESTRICTION%>') {
-								ret = '<%[ IP addr. restriction ]%>';
+								ret = <%=BTranslate::js('IP addr. restriction')%>;
 							} else {
 								ret = '';
 							}
@@ -239,7 +239,7 @@ var oWebAccessResourceList = {
 						let ret = data;
 						if (type == 'display') {
 							if (data == 0) {
-								ret = '<%[ Not used yet ]%>';
+								ret = <%=BTranslate::js('Not used yet')%>;
 							} else {
 								const ts = parseInt(data, 10) * 1000;
 								ret = Units.format_date(ts, true);
@@ -254,11 +254,11 @@ var oWebAccessResourceList = {
 					data: 'action_params',
 					render: function (data, type, row) {
 						const cont = document.createElement('SPAN');
-						cont.title = '<%[ See resource params ]%>';
+						cont.title = <%=BTranslate::js('See resource params')%>;
 						const img = document.createElement('I');
 						img.classList.add('fa-solid', 'fa-fw', 'fa-braille');
 						const txt = document.createElement('SPAN');
-						txt.textContent = ' <%[ Params ]%>';
+						txt.textContent = ' ' + <%=BTranslate::js('Params')%>;
 						cont.addEventListener('click', () => {
 							oWebAccessParams.add_params(data);
 							oWebAccessParams.show_window(true);
@@ -278,11 +278,11 @@ var oWebAccessResourceList = {
 							data
 						].join('/');
 						const cont = document.createElement('SPAN');
-						cont.title = '<%[ Copy to clipboard ]%>';
+						cont.title = <%=BTranslate::js('Copy to clipboard')%>;
 						const img = document.createElement('I');
 						img.classList.add('fa-solid', 'fa-fw', 'fa-copy');
 						const txt = document.createElement('SPAN');
-						txt.textContent = ' <%[ Copy ]%>';
+						txt.textContent = ' ' + <%=BTranslate::js('Copy')%>;
 						cont.addEventListener('click', function () {
 							oWebAccessResourceList.copy_link.call(this, link);
 						});
@@ -295,86 +295,86 @@ var oWebAccessResourceList = {
 					data: 'access_time',
 					render: function (data, type, row) {
 						const cont = document.createElement('SPAN');
-						cont.title = '<%[ See statistics ]%>';
+						cont.title = <%=BTranslate::js('See statistics')%>;
 						const img = document.createElement('I');
 						img.classList.add('fa-solid', 'fa-fw', 'fa-chart-simple');
 						const txt = document.createElement('SPAN');
-						txt.textContent = ' <%[ Stats ]%>';
+						txt.textContent = ' ' + <%=BTranslate::js('Stats')%>;
 
 						const params = {};
 
 						// Create time
 						const ct = parseInt(row.create_time, 10) * 1000;
 						let ret = Units.format_date(ct, true);
-						params['<%[ Create time ]%>'] = ret;
+						params[<%=BTranslate::js('Create time')%>] = ret;
 
 						// Access time
 						if (row.access_time >  0) {
 							const at = parseInt(row.access_time, 10) * 1000;
 							ret = Units.format_date(at, true);
 						} else {
-							ret = '<%[ Not used yet ]%>';
+							ret = <%=BTranslate::js('Not used yet')%>;
 						}
-						params['<%[ Access time ]%>'] = ret;
+						params[<%=BTranslate::js('Access time')%>] = ret;
 
 						// Time method
 						if (row.time_method == '<%=WebAccessConfig::WEB_ACCESS_TIME_METHOD_UNLIMITED%>') {
-							ret = '<%[ No limit ]%>';
+							ret = <%=BTranslate::js('No limit')%>;
 						} else if (row.time_method == '<%=WebAccessConfig::WEB_ACCESS_TIME_METHOD_FOR_DAYS%>') {
-							ret = '<%[ For X days ]%>';
+							ret = <%=BTranslate::js('For X days')%>;
 						} else if (row.time_method == '<%=WebAccessConfig::WEB_ACCESS_TIME_METHOD_DATE_RANGE%>') {
-							ret = '<%[ Date range ]%>';
+							ret = <%=BTranslate::js('Date range')%>;
 						}
-						params["<%[ Time access ]%>"] = ret;
+						params[<%=BTranslate::js('Time access')%>] = ret;
 
 						if (row.time_method == '<%=WebAccessConfig::WEB_ACCESS_TIME_METHOD_UNLIMITED%>') {
-							params['<%[ Valid from ]%>'] = '-';
-							params['<%[ Valid to ]%>'] = '-';
-							params['<%[ Number of days ]%>'] = '-';
-							params['<%[ Valid for ]%>'] = '-';
-							params['<%[ Time state ]%>'] = '-';
+							params[<%=BTranslate::js('Valid from')%>] = '-';
+							params[<%=BTranslate::js('Valid to')%>] = '-';
+							params[<%=BTranslate::js('Number of days')%>] = '-';
+							params[<%=BTranslate::js('Valid for')%>] = '-';
+							params[<%=BTranslate::js('Time state')%>] = '-';
 						} else {
 							const ft = parseInt(row.time_from, 10);
 							ret = Units.format_date(ft * 1000, true);
-							params['<%[ Valid from ]%>'] = ret;
+							params[<%=BTranslate::js('Valid from')%>] = ret;
 
 							const tt = parseInt(row.time_to, 10);
 							ret = Units.format_date(tt * 1000, true);
-							params['<%[ Valid to ]%>'] = ret;
+							params[<%=BTranslate::js('Valid to')%>] = ret;
 
 							const nb_days = (tt - ft) + 1;
 							const nod = Units.format_time_duration(nb_days, true);
-							params['<%[ Number of days ]%>'] = nod;
+							params[<%=BTranslate::js('Number of days')%>] = nod;
 
 							const now_ms = (new Date()).getTime();
 							const now_s = parseInt(now_ms / 1000);
 							const valid_diff = (now_s >= ft && now_s < tt) ? (tt - now_s) : '-';
 							const valid_for = Units.format_time_duration(valid_diff, true);
-							params['<%[ Valid for ]%>'] = valid_for;
+							params[<%=BTranslate::js('Valid for')%>] = valid_for;
 
 							const time_state = valid_diff > 0;
-							params['<%[ Time state ]%>'] = time_state ? 'ok/<%[ Valid ]%>' : 'error/<%[ Expired ]%>';
+							params[<%=BTranslate::js('Time state')%>] = time_state ? 'ok/' + <%=BTranslate::js('Valid')%> : 'error/' + <%=BTranslate::js('Expired')%>;
 						}
 
 						// Usage method
 						if (row.usage_method == '<%=WebAccessConfig::WEB_ACCESS_USAGE_METHOD_UNLIMITED%>') {
-							ret = '<%[ No limit ]%>';
+							ret = <%=BTranslate::js('No limit')%>;
 						} else if (row.usage_method == '<%=WebAccessConfig::WEB_ACCESS_USAGE_METHOD_ONE_USE%>') {
-							ret = '<%[ One-time use ]%>';
+							ret = <%=BTranslate::js('One-time use')%>;
 						} else if (row.usage_method == '<%=WebAccessConfig::WEB_ACCESS_USAGE_METHOD_NUMBER_USES%>') {
-							ret = '<%[ Numer of use ]%>';
+							ret = <%=BTranslate::js('Numer of use')%>;
 						}
-						params['<%[ Usage access ]%>'] = ret;
+						params[<%=BTranslate::js('Usage access')%>] = ret;
 						const um = parseInt(row.usage_max, 10);
 						const  ul = parseInt(row.usage_left, 10);
-						params['<%[ Max. usage ]%>'] = um == -1 ? '-' : um;
-						params['<%[ Usage left ]%>'] = ul == -1 ? '-' : ul;
+						params[<%=BTranslate::js('Max. usage')%>] = um == -1 ? '-' : um;
+						params[<%=BTranslate::js('Usage left')%>] = ul == -1 ? '-' : ul;
 
 						const usage_state = (ul > -1) ? ul > 0 : true;
 						if (um == -1) {
-							params['<%[ Usage state ]%>'] = '-';
+							params[<%=BTranslate::js('Usage state')%>] = '-';
 						} else {
-							params['<%[ Usage state ]%>'] = usage_state ? 'ok/<%[ Valid ]%>' : 'error/<%[ Exhausted use ]%>';
+							params[<%=BTranslate::js('Usage state')%>] = usage_state ? 'ok/' + <%=BTranslate::js('Valid')%> : 'error/' + <%=BTranslate::js('Exhausted use')%>;
 						}
 
 
@@ -397,7 +397,7 @@ var oWebAccessResourceList = {
 						access_btn.type = 'button';
 						const i = document.createElement('I');
 						i.className = 'fa-solid fa-edit';
-						const label = document.createTextNode(' <%[ Edit ]%>');
+						const label = document.createTextNode(' ' + <%=BTranslate::js('Edit')%>);
 						access_btn.appendChild(i);
 						access_btn.innerHTML += '&nbsp';
 						access_btn.appendChild(label);
@@ -463,8 +463,8 @@ var oWebAccessResourceList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	},
 	copy_link: function(link) {

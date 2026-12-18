@@ -120,9 +120,9 @@ var oSaveComponentToPattern = {
 		error_msg: 'save_component_to_pattern_error_msg'
 	},
 	theaders: [
-		'<%=Prado::localize('Name')%>',
-		'<%=Prado::localize('Description')%>',
-		'<%=Prado::localize('Save')%>'
+		<%=BTranslate::js('Name')%>,
+		<%=BTranslate::js('Description')%>,
+		<%=BTranslate::js('Save')%>
 	],
 	init: function() {
 		this.clear_resource_lists();
@@ -286,7 +286,7 @@ var oSaveComponentToPattern = {
 		});
 		const img = document.createElement('I');
 		img.classList.add('fa-solid', 'fa-check');
-		const label = document.createTextNode(' <%[ Check/uncheck all ]%>');
+		const label = document.createTextNode(' ' + <%=BTranslate::js('Check/uncheck all')%>);
 		check_uncheck_all.appendChild(img);
 		check_uncheck_all.appendChild(label);
 		options.appendChild(check_uncheck_all);

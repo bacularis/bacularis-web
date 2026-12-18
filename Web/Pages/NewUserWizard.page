@@ -772,11 +772,11 @@ var oAPIHostList = {
 				{
 					data: 'console',
 					render: function(data, type, row) {
-						let ret = '<%[ Unknown ]%>';
+						let ret = <%=BTranslate::js('Unknown')%>;
 						if (data === true) {
-							ret = '<%[ Restricted ]%>';
+							ret = <%=BTranslate::js('Restricted')%>;
 						} else if (data === false) {
-							ret = '<%[ Full ]%>';
+							ret = <%=BTranslate::js('Full')%>;
 						}
 						return ret;
 					}
@@ -795,7 +795,7 @@ var oAPIHostList = {
 							edit_btn.type = 'button';
 							const i = document.createElement('I');
 							i.className = 'fas fa-edit';
-							const label = document.createTextNode(' <%[ Set access ]%>');
+							const label = document.createTextNode(' ' + <%=BTranslate::js('Set access')%>);
 							edit_btn.appendChild(i);
 							edit_btn.appendChild(document.createTextNode('\u00a0'));
 							edit_btn.appendChild(label);

@@ -254,7 +254,7 @@ ThemeMode.add_cb(() => {
 });
 $(() => {
 	Dashboard.set_text({
-		job_age_custom: '<%[ Last %time %unit (custom) ]%>'
+		job_age_custom: <%=BTranslate::js('Last %time %unit (custom)')%>
 	});
 	Dashboard.init_job_age(DATA_AGE);
 	MonitorCallsInterval.push(() => {

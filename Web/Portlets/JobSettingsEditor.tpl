@@ -176,7 +176,7 @@ const oJobSettingsEditor_<%=$this->ClientID%> = {
 	},
 	failed: function() {
 		this.finish();
-		this.error('<%[ Error while loading data. ]%>');
+		this.error(<%=BTranslate::js('Error while loading data.')%>);
 	},
 	error: function(message) {
 		const error = document.getElementById(this.ids.error);
@@ -224,7 +224,7 @@ const oJobSettingsEditor_<%=$this->ClientID%> = {
 		host.textContent = data.context.host;
 		director.textContent = data.context.director;
 		const max_age_label = document.getElementById(this.ids.max_age_label);
-		max_age_label.textContent = data.context.backup ? '<%[ Maximum age (RPO) ]%>' : '<%[ Maximum age ]%>';
+		max_age_label.textContent = data.context.backup ? <%=BTranslate::js('Maximum age (RPO)')%> : <%=BTranslate::js('Maximum age')%>;
 		this.set_values(data.settings);
 	},
 	set_values: function(settings) {

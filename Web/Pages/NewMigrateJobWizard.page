@@ -420,7 +420,7 @@ var oVolumeList = {
 				{
 					data: 'inchanger',
 					render: function(data, type, row) {
-						return (data === 1) ? '<%[ Yes ]%>' : '<%[ No ]%>';
+						return (data === 1) ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>;
 					}
 				},
 				{
@@ -440,14 +440,14 @@ var oVolumeList = {
 				{
 					data: 'enabled',
 					render: function(data, type, row) {
-						return (data === 1) ? '<%[ Yes ]%>' : '<%[ No ]%>';
+						return (data === 1) ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>;
 					},
 					visible: false
 				},
 				{
 					data: 'recycle',
 					render: function(data, type, row) {
-						return (data === 1) ? '<%[ Yes ]%>' : '<%[ No ]%>';
+						return (data === 1) ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>;
 					},
 					visible: false
 				},
@@ -555,7 +555,7 @@ var oVolumeList = {
 				{
 					data: 'actiononpurge',
 					render: function(data, type, row) {
-						return (data === 1) ? '<%[ Yes ]%>' : '<%[ No ]%>';
+						return (data === 1) ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>;
 					},
 					visible: false
 				},
@@ -664,7 +664,7 @@ var oVolumeList = {
 						let ret = data;
 						if (row.expiresin != null) {
 							if (row.expiresin < 0 && type == 'display' || type == 'filter') {
-								ret = '<%[ Expired ]%>';
+								ret = <%=BTranslate::js('Expired')%>;
 							} else {
 								ret = render_time_duration(data, type, row);
 							}
@@ -903,7 +903,7 @@ var oJobList = {
 				{
 					data: 'enabled',
 					render: function(data, type, row) {
-						return (data == 1 ? '<%[ Yes ]%>' : '<%[ No ]%>');
+						return (data == 1 ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>);
 					},
 					responsivePriority: 4
 				},
@@ -920,7 +920,7 @@ var oJobList = {
 						btn.type = 'button';
 						var i = document.createElement('I');
 						i.className = 'fa fa-crosshairs';
-						var label = document.createTextNode(' <%[ Pick job name ]%>');
+						var label = document.createTextNode(' ' + <%=BTranslate::js('Pick job name')%>);
 						btn.appendChild(i);
 						btn.innerHTML += '&nbsp';
 						btn.appendChild(label);
@@ -1058,7 +1058,7 @@ var oClientList = {
 				{
 					data: 'autoprune',
 					render: function(data, type, row) {
-						return (data == 1 ? '<%[ Yes ]%>' : '<%[ No ]%>');
+						return (data == 1 ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>);
 					}
 				},
 				{
@@ -1077,7 +1077,7 @@ var oClientList = {
 						btn.type = 'button';
 						var i = document.createElement('I');
 						i.className = 'fa fa-crosshairs';
-						var label = document.createTextNode(' <%[ Pick client name ]%>');
+						var label = document.createTextNode(' ' + <%=BTranslate::js('Pick client name')%>);
 						btn.appendChild(i);
 						btn.innerHTML += '&nbsp';
 						btn.appendChild(label);
@@ -1350,7 +1350,7 @@ var oVolumeList = {
 				{
 					data: 'inchanger',
 					render: function(data, type, row) {
-						return (data === 1) ? '<%[ Yes ]%>' : '<%[ No ]%>';
+						return (data === 1) ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>;
 					}
 				},
 				{
@@ -1370,14 +1370,14 @@ var oVolumeList = {
 				{
 					data: 'enabled',
 					render: function(data, type, row) {
-						return (data === 1) ? '<%[ Yes ]%>' : '<%[ No ]%>';
+						return (data === 1) ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>;
 					},
 					visible: false
 				},
 				{
 					data: 'recycle',
 					render: function(data, type, row) {
-						return (data === 1) ? '<%[ Yes ]%>' : '<%[ No ]%>';
+						return (data === 1) ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>;
 					},
 					visible: false
 				},
@@ -1485,7 +1485,7 @@ var oVolumeList = {
 				{
 					data: 'actiononpurge',
 					render: function(data, type, row) {
-						return (data === 1) ? '<%[ Yes ]%>' : '<%[ No ]%>';
+						return (data === 1) ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>;
 					},
 					visible: false
 				},
@@ -1594,7 +1594,7 @@ var oVolumeList = {
 						let ret = data;
 						if (row.expiresin != null) {
 							if (row.expiresin < 0 && type == 'display' || type == 'filter') {
-								ret = '<%[ Expired ]%>';
+								ret = <%=BTranslate::js('Expired')%>;
 							} else {
 								ret = render_time_duration(data, type, row);
 							}
@@ -1613,7 +1613,7 @@ var oVolumeList = {
 						btn.type = 'button';
 						var i = document.createElement('I');
 						i.className = 'fa fa-crosshairs';
-						var label = document.createTextNode(' <%[ Pick volume name ]%>');
+						var label = document.createTextNode(' ' + <%=BTranslate::js('Pick volume name')%>);
 						btn.appendChild(i);
 						btn.innerHTML += '&nbsp';
 						btn.appendChild(label);
@@ -1767,9 +1767,9 @@ var oSelectionType = {
 	set_modify_source_pool_txt: function(type) {
 		var txt;
 		if (type === 'PoolOccupancy') {
-			txt = "<%[ Because you selected migrate using Pool occupancy, to chosen source pool %pool will be added two directives: Migration Low Bytes and Migration High Bytes. ]%>".replace('%pool', <%=$this->getPoolDirectiveValueJSON()%>);
+			txt = <%=BTranslate::js('Because you selected migrate using Pool occupancy, to chosen source pool %pool will be added two directives: Migration Low Bytes and Migration High Bytes.')%>.replace('%pool', <%=$this->getPoolDirectiveValueJSON()%>);
 		} else if (type == 'PoolTime') {
-			txt = "<%[ Because you selected migrate using Pool time, to chosen source pool %pool will be added the Migration Time directive. ]%>".replace('%pool', <%=$this->getPoolDirectiveValueJSON()%>);
+			txt = <%=BTranslate::js('Because you selected migrate using Pool time, to chosen source pool %pool will be added the Migration Time directive.')%>.replace('%pool', <%=$this->getPoolDirectiveValueJSON()%>);
 		}
 		if (txt) {
 			var el = document.getElementById(this.ids.txts.modify_source_pool);
@@ -1923,7 +1923,7 @@ function show_storage_warning(storage, pool, jobs) {
 	if (jobs.length == 0) {
 		previous_storage = storage;
 	}
-	var msg = '<%[ To chosen destination pool %pool will be assigned new Storage %storage. This action can affect all jobs (listed below) that use this pool. Are you sure you want to assign the storage %storage to pool %pool? ]%>';
+	var msg = <%=BTranslate::js('To chosen destination pool %pool will be assigned new Storage %storage. This action can affect all jobs (listed below) that use this pool. Are you sure you want to assign the storage %storage to pool %pool?')%>;
 	msg = msg.replace(/%pool/g, pool);
 	msg = msg.replace(/%storage/g, storage);
 	var warn_box = document.getElementById('warning_message_box');

@@ -48,7 +48,7 @@ var oOrganizationList = {
 	actions: [
 		{
 			action: 'remove',
-			label: '<%[ Remove ]%>',
+			label: <%=BTranslate::js('Remove')%>,
 			value: ['name', 'user_no'],
 			callback: <%=$this->RemoveOrganizationsAction->ActiveControl->Javascript%>
 		}
@@ -128,9 +128,9 @@ var oOrganizationList = {
 					render: function(data, type, row) {
 						let ret = '-';
 						if (data == '<%=OrganizationConfig::AUTH_TYPE_AUTH_METHOD%>') {
-							ret = '<%[ Auth method ]%>';
+							ret = <%=BTranslate::js('Auth method')%>;
 						} else if (data == '<%=OrganizationConfig::AUTH_TYPE_IDP%>') {
-							ret = '<%[ Identity provider ]%>';
+							ret = <%=BTranslate::js('Identity provider')%>;
 						}
 						return ret;
 					}
@@ -190,7 +190,7 @@ var oOrganizationList = {
 						btn_edit.type = 'button';
 						const i_edit = document.createElement('I');
 						i_edit.className = 'fa fa-edit';
-						const label_edit = document.createTextNode(' <%[ Edit ]%>');
+						const label_edit = document.createTextNode(' ' + <%=BTranslate::js('Edit')%>);
 						btn_edit.appendChild(i_edit);
 						btn_edit.innerHTML += '&nbsp';
 						btn_edit.style.marginRight = '8px';
@@ -251,9 +251,9 @@ var oOrganizationList = {
 					column.data().sort().unique().each(function (d, j) {
 						let ds = '';
 						if (d === '1') {
-							ds = '<%[ Enabled ]%>';
+							ds = <%=BTranslate::js('Enabled')%>;
 						} else if (d === '0') {
-							ds = '<%[ Disabled ]%>';
+							ds = <%=BTranslate::js('Disabled')%>;
 						}
 						if (column.search() == '^' + dtEscapeRegex(d) + '$' || ds) {
 							const option = document.createElement('OPTION');
@@ -279,8 +279,8 @@ var oOrganizationList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	}
 };

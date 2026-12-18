@@ -61,7 +61,7 @@ var oPoolList = {
 				<prop:TrueTemplate>
 					{
 						action: 'apply_configs',
-						label: '<%[ Apply configs ]%>',
+						label: <%=BTranslate::js('Apply configs')%>,
 						value: 'name',
 						before: function() {
 							const cb = () => {
@@ -81,7 +81,7 @@ var oPoolList = {
 			{
 			action: 'delete',
 			enabled: <%=$this->User->isInRole(WebUserRoles::ADMIN) && $this->getApplication()->getSession()->itemAt('dir') ? 'true' : 'false'%>,
-			label: '<%[ Delete ]%>',
+			label: <%=BTranslate::js('Delete')%>,
 			value: ['poolid', 'name'],
 			before: function() {
 				const cb = () => {
@@ -177,13 +177,13 @@ var oPoolList = {
 				{
 					data: 'autoprune',
 					render: function(data, type, row) {
-						return (data == 1 ? '<%[ Yes ]%>' : '<%[ No ]%>');
+						return (data == 1 ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>);
 					}
 				},
 				{
 					data: 'recycle',
 					render: function(data, type, row) {
-						return (data == 1 ? '<%[ Yes ]%>' : '<%[ No ]%>');
+						return (data == 1 ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>);
 					}
 				},
 				{
@@ -205,7 +205,7 @@ var oPoolList = {
 							const quick_edit = document.createElement('BUTTON');
 							quick_edit.className = 'w3-button w3-green';
 							quick_edit.type = 'button';
-							quick_edit.title = '<%[ Quick edit ]%>';
+							quick_edit.title = <%=BTranslate::js('Quick edit')%>;
 							quick_edit.style.marginRight = '4px';
 							i = document.createElement('I');
 							i.className = 'fa fa-edit';
@@ -218,7 +218,7 @@ var oPoolList = {
 						const details = document.createElement('BUTTON');
 						details.className = 'w3-button w3-green';
 						details.type = 'button';
-						details.title = '<%[ Details ]%>';
+						details.title = <%=BTranslate::js('Details')%>;
 						i = document.createElement('I');
 						i.className = 'fa fa-list-ul';
 						details.appendChild(i);
@@ -298,8 +298,8 @@ var oPoolList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	},
 	is_element_selected: function() {

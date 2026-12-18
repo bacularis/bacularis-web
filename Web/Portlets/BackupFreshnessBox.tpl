@@ -180,29 +180,29 @@ const oBackupFreshnessBox_<%=$this->ClientID%> = {
 		details_notice: '<%=$this->ClientID%>_details_notice'
 	},
 	labels: {
-		fresh: '<%[ Fresh ]%>',
-		notice: '<%[ Notice ]%>',
-		warning: '<%[ Warning ]%>',
-		overdue: '<%[ Overdue ]%>',
-		no_successful_job: '<%[ No successful job ]%>',
-		not_assessed: '<%[ Not assessed ]%>',
-		unknown: '<%[ Unknown ]%>',
-		second: ['<%[ second ]%>', '<%[ seconds ]%>'],
-		minute: ['<%[ minute ]%>', '<%[ minutes ]%>'],
-		hour: ['<%[ hour ]%>', '<%[ hours ]%>'],
-		day: ['<%[ day ]%>', '<%[ days ]%>'],
-		time_ago: '<%[ %time ago ]%>',
-		within_assessed: '<%[ %d of %d assessed jobs ]%>',
-		assessed_of: '<%[ %d of %d ]%>',
-		unconfirmed: '<%[ Eligibility could not be confirmed for %d backup jobs because client data is unavailable. ]%>',
-		history_error: '<%[ Latest successful job history is unavailable; affected assessments are Unknown. ]%>',
-		settings_error: '<%[ Job Settings could not be read; affected assessments are Unknown. ]%>',
-		context_changed: '<%[ API host or Director changed. Reload this page. ]%>',
-		details_limited: '<%[ Showing %d of %d backup jobs. ]%>',
-		no_success: '<%[ No successful execution found in the available job history. ]%>',
-		unknown_reason: '<%[ A reliable freshness assessment is unavailable. ]%>',
-		usage_help: '<%[ RPO usage is the share of maximum age consumed since the scheduled time of the last successful execution. It does not measure a recoverable data point. ]%>',
-		job_settings: '<%[ Job settings ]%>'
+		fresh: <%=BTranslate::js('Fresh')%>,
+		notice: <%=BTranslate::js('Notice')%>,
+		warning: <%=BTranslate::js('Warning')%>,
+		overdue: <%=BTranslate::js('Overdue')%>,
+		no_successful_job: <%=BTranslate::js('No successful job')%>,
+		not_assessed: <%=BTranslate::js('Not assessed')%>,
+		unknown: <%=BTranslate::js('Unknown')%>,
+		second: [<%=BTranslate::js('second')%>, <%=BTranslate::js('seconds')%>],
+		minute: [<%=BTranslate::js('minute')%>, <%=BTranslate::js('minutes')%>],
+		hour: [<%=BTranslate::js('hour')%>, <%=BTranslate::js('hours')%>],
+		day: [<%=BTranslate::js('day')%>, <%=BTranslate::js('days')%>],
+		time_ago: <%=BTranslate::js('%time ago')%>,
+		within_assessed: <%=BTranslate::js('%d of %d assessed jobs')%>,
+		assessed_of: <%=BTranslate::js('%d of %d')%>,
+		unconfirmed: <%=BTranslate::js('Eligibility could not be confirmed for %d backup jobs because client data is unavailable.')%>,
+		history_error: <%=BTranslate::js('Latest successful job history is unavailable; affected assessments are Unknown.')%>,
+		settings_error: <%=BTranslate::js('Job Settings could not be read; affected assessments are Unknown.')%>,
+		context_changed: <%=BTranslate::js('API host or Director changed. Reload this page.')%>,
+		details_limited: <%=BTranslate::js('Showing %d of %d backup jobs.')%>,
+		no_success: <%=BTranslate::js('No successful execution found in the available job history.')%>,
+		unknown_reason: <%=BTranslate::js('A reliable freshness assessment is unavailable.')%>,
+		usage_help: <%=BTranslate::js('RPO usage is the share of maximum age consumed since the scheduled time of the last successful execution. It does not measure a recoverable data point.')%>,
+		job_settings: <%=BTranslate::js('Job settings')%>
 	},
 	colors: {
 		fresh: 'w3-success',
@@ -483,7 +483,7 @@ const oBackupFreshnessBox_<%=$this->ClientID%> = {
 			columns: [
 				{
 					data: null,
-					defaultContent: '<button type="button" class="w3-button w3-blue" aria-label="<%[ Details ]%>"><i class="fa fa-angle-down"></i></button>',
+					defaultContent: $('<button type="button" class="w3-button w3-blue"><i class="fa fa-angle-down"></i></button>').attr('aria-label', <%=BTranslate::js('Details')%>)[0].outerHTML,
 					className: 'dtr-control',
 					orderable: false,
 					searchable: false
@@ -572,7 +572,7 @@ const oBackupFreshnessBox_<%=$this->ClientID%> = {
 			label.title = this.labels.unknown_reason;
 		}
 		if (row.joberrors > 0) {
-			label.title += (label.title ? '\n' : '') + '<%[ Last successful job completed with warnings. ]%> ' + row.joberrors;
+			label.title += (label.title ? '\n' : '') + <%=BTranslate::js('Last successful job completed with warnings.')%> + ' ' + row.joberrors;
 		}
 		return label;
 	},

@@ -61,19 +61,19 @@ const oRestoreTestList = {
 	actions: [
 		{
 			action: 'remove',
-			label: '<%[ Remove ]%>',
+			label: <%=BTranslate::js('Remove')%>,
 			value: ['name', 'orgs'],
 			callback: <%=$this->RemoveRestoreTestsAction->ActiveControl->Javascript%>
 		}
 	],
 	txts: {
 		time: {
-			second: ['<%[ second ]%>', '<%[ seconds ]%>'],
-			minute: ['<%[ minute ]%>', '<%[ minutes ]%>'],
-			hour: ['<%[ hour ]%>', '<%[ hours ]%>'],
-			day: ['<%[ day ]%>', '<%[ days ]%>']
+			second: [<%=BTranslate::js('second')%>, <%=BTranslate::js('seconds')%>],
+			minute: [<%=BTranslate::js('minute')%>, <%=BTranslate::js('minutes')%>],
+			hour: [<%=BTranslate::js('hour')%>, <%=BTranslate::js('hours')%>],
+			day: [<%=BTranslate::js('day')%>, <%=BTranslate::js('days')%>]
 		},
-		time_ago: '<%[ %time ago ]%>'
+		time_ago: <%=BTranslate::js('%time ago')%>
 	},
 	data: [],
 	table: null,
@@ -283,7 +283,7 @@ const oRestoreTestList = {
 						btn_edit.type = 'button';
 						const i_edit = document.createElement('I');
 						i_edit.className = 'fa fa-edit';
-						const label_edit = document.createTextNode(' <%[ Edit ]%>');
+						const label_edit = document.createTextNode(' ' + <%=BTranslate::js('Edit')%>);
 						btn_edit.appendChild(i_edit);
 						btn_edit.innerHTML += '&nbsp';
 						btn_edit.style.marginRight = '8px';
@@ -345,9 +345,9 @@ const oRestoreTestList = {
 					var ds = d;
 					if (column[0][0] == 10) { // Enabled column
 						if (d === '1') {
-							ds = '<%[ Enabled ]%>';
+							ds = <%=BTranslate::js('Enabled')%>;
 						} else if (d === '0') {
-							ds = '<%[ Disabled ]%>';
+							ds = <%=BTranslate::js('Disabled')%>;
 						}
 					}
 					if (column.search() == '^' + dtEscapeRegex(d) + '$' || ds) {
@@ -390,8 +390,8 @@ const oRestoreTestList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	},
 	update_job_stats: function() {

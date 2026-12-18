@@ -531,7 +531,7 @@ var oNewTapeStorageStep3 = {
 		restart_result_err: 'storage_restart_result_err'
 	},
 	txt: {
-		running_jobs: "<%[ Please note that on the storage on host '%address' currently are running %job_no job(s). Restarting the storage daemon will stop them. ]%>"
+		running_jobs: <%=BTranslate::js('Please note that on the storage on host \'%address\' currently are running %job_no job(s). Restarting the storage daemon will stop them.')%>
 	},
 	copy: function(el, id) {
 		// copy

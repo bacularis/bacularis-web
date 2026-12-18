@@ -141,75 +141,75 @@ const oRecoveryPointsBox_<%=$this->ClientID%> = {
 		details_notice: '<%=$this->ClientID%>_details_notice'
 	},
 	labels: {
-		multiple: '<%[ Multiple backup points ]%>',
-		single: '<%[ Single backup point ]%>',
-		none: '<%[ No backup points found ]%>',
-		unknown: '<%[ Unknown ]%>',
-		catalog_chain_found: '<%[ Catalog chain found ]%>',
-		catalog_chain_issue: '<%[ Catalog chain issue: no Full backup was returned for this point. ]%>',
-		catalog_chain_unknown: '<%[ Catalog chain inspection is incomplete. ]%>',
-		inspect: '<%[ Inspect chain ]%>',
-		loading: '<%[ Loading backup chain... ]%>',
-		chain_error: '<%[ Unable to inspect this backup chain. ]%>',
-		chain_warnings: '<%[ %d of %d jobs in the backup chain completed with warnings. Some data may not have been backed up. ]%>',
-		chain_warnings_partial: '<%[ Jobs with warnings in the inspected portion of the chain: %d. Some data may not have been backed up. ]%>',
-		chain_purged: '<%[ File records have been purged for %d of %d jobs in the backup chain. Catalog-based file selection may be limited. ]%>',
-		chain_purged_partial: '<%[ Jobs with purged file records in the inspected portion of the chain: %d. Catalog-based file selection may be limited. ]%>',
-		chain_purged_help: '<%[ Backup data may still exist on volumes. A full restore may remain possible, but recovery can take longer. ]%>',
-		chain_no_warnings: '<%[ No warnings were detected in the inspected jobs. ]%>',
-		chain_no_purged: '<%[ No purged file records were reported in the inspected jobs. ]%>',
-		chain_unknown_warnings: '<%[ Warning information is incomplete. ]%>',
-		chain_unknown_purged: '<%[ Purged file information is incomplete. ]%>',
-		job_warning: '<%[ This job completed with warnings. ]%>',
-		job_purged: '<%[ File records have been purged for this job. ]%>',
-		latest_unavailable: '<%[ Latest point details are unavailable for some jobs. Refresh to try again. ]%>',
-		unconfirmed: '<%[ Eligibility could not be confirmed for %d backup jobs because client data is unavailable. ]%>',
-		scope: '<%[ %d of %d jobs have a reliable point count. ]%>',
-		details_limited: '<%[ Showing %d of %d backup jobs. ]%>',
-		context_changed: '<%[ API host or Director changed. Reload this page. ]%>',
-		jobid: '<%[ JobId ]%>',
-		level: '<%[ Level ]%>',
-		start_time: '<%[ Start time ]%>',
-		job_status: '<%[ Job status ]%>',
-		job_errors: <%=\Bacularis\Common\Modules\Miscellaneous::json_value(Prado::localize('Job errors'))%>,
-		purged_files: '<%[ Purged files ]%>',
-		job_details: '<%[ Job details ]%>',
-		verification: '<%[ Restore verification ]%>',
-		verification_column: '<%[ Verification ]%>',
-		latest_point: '<%[ Latest point ]%>',
-		latest_verified_point: '<%[ Latest successfully verified point in this chain ]%>',
-		backup_start_time: '<%[ Backup start time ]%>',
-		no_passed_verification: '<%[ No passed verification results found. ]%>',
-		no_passed_verification_partial: '<%[ No passed verification results found in the inspected portion of this chain. ]%>',
-		verification_partial: '<%[ Verification coverage or backup point chronology is incomplete for this chain. ]%>',
-		verification_not_assessed: '<%[ Verification was not assessed for this chain job. ]%>',
-		verification_passed: '<%[ Passed ]%>',
-		verification_warnings: '<%[ Completed with warnings ]%>',
-		verification_failed: '<%[ Failed ]%>',
-		verification_restore_failed: '<%[ Failed during restore ]%>',
-		verification_verify_failed: '<%[ Failed during verification ]%>',
-		verification_no_tests: '<%[ No tests found ]%>',
-		verification_unknown: '<%[ Unknown ]%>',
-		verification_no_tests_help: '<%[ No restore verification results were found for this recovery point. Only results visible in the catalog to the current user are considered. ]%>',
-		verification_unknown_help: '<%[ The final result of restore verification could not be determined. ]%>',
-		verification_load_error: '<%[ Unable to load restore verification results. ]%>',
-		verification_restore_help: '<%[ The restore stage failed before native verification could be performed. ]%>',
-		verification_scope_help: '<%[ The scope describes the historical restore operation, not a guarantee that every file was checked or can be recovered. ]%>',
-		restore_test: '<%[ Restore test ]%>',
-		verification_method: '<%[ Verification method ]%>',
-		restore_scope: '<%[ Restore scope ]%>',
-		end_time: '<%[ End time ]%>',
-		result_jobid: '<%[ Result JobId ]%>',
-		method_rules: '<%[ Rule-based verification ]%>',
-		method_verify: '<%[ Native Bacula Verify job ]%>',
-		scope_entire: '<%[ Entire backup restore point ]%>',
-		scope_paths: '<%[ All paths from verification rules ]%>',
-		scope_random: '<%[ Random paths from verification rules ]%>',
-		scope_single: '<%[ Single backup ]%>',
-		second: ['<%[ second ]%>', '<%[ seconds ]%>'],
-		minute: ['<%[ minute ]%>', '<%[ minutes ]%>'],
-		hour: ['<%[ hour ]%>', '<%[ hours ]%>'],
-		day: ['<%[ day ]%>', '<%[ days ]%>']
+		multiple: <%=BTranslate::js('Multiple backup points')%>,
+		single: <%=BTranslate::js('Single backup point')%>,
+		none: <%=BTranslate::js('No backup points found')%>,
+		unknown: <%=BTranslate::js('Unknown')%>,
+		catalog_chain_found: <%=BTranslate::js('Catalog chain found')%>,
+		catalog_chain_issue: <%=BTranslate::js('Catalog chain issue: no Full backup was returned for this point.')%>,
+		catalog_chain_unknown: <%=BTranslate::js('Catalog chain inspection is incomplete.')%>,
+		inspect: <%=BTranslate::js('Inspect chain')%>,
+		loading: <%=BTranslate::js('Loading backup chain...')%>,
+		chain_error: <%=BTranslate::js('Unable to inspect this backup chain.')%>,
+		chain_warnings: <%=BTranslate::js('%d of %d jobs in the backup chain completed with warnings. Some data may not have been backed up.')%>,
+		chain_warnings_partial: <%=BTranslate::js('Jobs with warnings in the inspected portion of the chain: %d. Some data may not have been backed up.')%>,
+		chain_purged: <%=BTranslate::js('File records have been purged for %d of %d jobs in the backup chain. Catalog-based file selection may be limited.')%>,
+		chain_purged_partial: <%=BTranslate::js('Jobs with purged file records in the inspected portion of the chain: %d. Catalog-based file selection may be limited.')%>,
+		chain_purged_help: <%=BTranslate::js('Backup data may still exist on volumes. A full restore may remain possible, but recovery can take longer.')%>,
+		chain_no_warnings: <%=BTranslate::js('No warnings were detected in the inspected jobs.')%>,
+		chain_no_purged: <%=BTranslate::js('No purged file records were reported in the inspected jobs.')%>,
+		chain_unknown_warnings: <%=BTranslate::js('Warning information is incomplete.')%>,
+		chain_unknown_purged: <%=BTranslate::js('Purged file information is incomplete.')%>,
+		job_warning: <%=BTranslate::js('This job completed with warnings.')%>,
+		job_purged: <%=BTranslate::js('File records have been purged for this job.')%>,
+		latest_unavailable: <%=BTranslate::js('Latest point details are unavailable for some jobs. Refresh to try again.')%>,
+		unconfirmed: <%=BTranslate::js('Eligibility could not be confirmed for %d backup jobs because client data is unavailable.')%>,
+		scope: <%=BTranslate::js('%d of %d jobs have a reliable point count.')%>,
+		details_limited: <%=BTranslate::js('Showing %d of %d backup jobs.')%>,
+		context_changed: <%=BTranslate::js('API host or Director changed. Reload this page.')%>,
+		jobid: <%=BTranslate::js('JobId')%>,
+		level: <%=BTranslate::js('Level')%>,
+		start_time: <%=BTranslate::js('Start time')%>,
+		job_status: <%=BTranslate::js('Job status')%>,
+		job_errors: <%=BTranslate::js('Job errors')%>,
+		purged_files: <%=BTranslate::js('Purged files')%>,
+		job_details: <%=BTranslate::js('Job details')%>,
+		verification: <%=BTranslate::js('Restore verification')%>,
+		verification_column: <%=BTranslate::js('Verification')%>,
+		latest_point: <%=BTranslate::js('Latest point')%>,
+		latest_verified_point: <%=BTranslate::js('Latest successfully verified point in this chain')%>,
+		backup_start_time: <%=BTranslate::js('Backup start time')%>,
+		no_passed_verification: <%=BTranslate::js('No passed verification results found.')%>,
+		no_passed_verification_partial: <%=BTranslate::js('No passed verification results found in the inspected portion of this chain.')%>,
+		verification_partial: <%=BTranslate::js('Verification coverage or backup point chronology is incomplete for this chain.')%>,
+		verification_not_assessed: <%=BTranslate::js('Verification was not assessed for this chain job.')%>,
+		verification_passed: <%=BTranslate::js('Passed')%>,
+		verification_warnings: <%=BTranslate::js('Completed with warnings')%>,
+		verification_failed: <%=BTranslate::js('Failed')%>,
+		verification_restore_failed: <%=BTranslate::js('Failed during restore')%>,
+		verification_verify_failed: <%=BTranslate::js('Failed during verification')%>,
+		verification_no_tests: <%=BTranslate::js('No tests found')%>,
+		verification_unknown: <%=BTranslate::js('Unknown')%>,
+		verification_no_tests_help: <%=BTranslate::js('No restore verification results were found for this recovery point. Only results visible in the catalog to the current user are considered.')%>,
+		verification_unknown_help: <%=BTranslate::js('The final result of restore verification could not be determined.')%>,
+		verification_load_error: <%=BTranslate::js('Unable to load restore verification results.')%>,
+		verification_restore_help: <%=BTranslate::js('The restore stage failed before native verification could be performed.')%>,
+		verification_scope_help: <%=BTranslate::js('The scope describes the historical restore operation, not a guarantee that every file was checked or can be recovered.')%>,
+		restore_test: <%=BTranslate::js('Restore test')%>,
+		verification_method: <%=BTranslate::js('Verification method')%>,
+		restore_scope: <%=BTranslate::js('Restore scope')%>,
+		end_time: <%=BTranslate::js('End time')%>,
+		result_jobid: <%=BTranslate::js('Result JobId')%>,
+		method_rules: <%=BTranslate::js('Rule-based verification')%>,
+		method_verify: <%=BTranslate::js('Native Bacula Verify job')%>,
+		scope_entire: <%=BTranslate::js('Entire backup restore point')%>,
+		scope_paths: <%=BTranslate::js('All paths from verification rules')%>,
+		scope_random: <%=BTranslate::js('Random paths from verification rules')%>,
+		scope_single: <%=BTranslate::js('Single backup')%>,
+		second: [<%=BTranslate::js('second')%>, <%=BTranslate::js('seconds')%>],
+		minute: [<%=BTranslate::js('minute')%>, <%=BTranslate::js('minutes')%>],
+		hour: [<%=BTranslate::js('hour')%>, <%=BTranslate::js('hours')%>],
+		day: [<%=BTranslate::js('day')%>, <%=BTranslate::js('days')%>]
 	},
 	colors: {multiple: 'w3-indigo', single: 'w3-light-blue', none: 'w3-red', unknown: 'w3-dark-grey'},
 	statuses: ['multiple', 'single', 'none', 'unknown'],
@@ -280,7 +280,7 @@ const oRecoveryPointsBox_<%=$this->ClientID%> = {
 			}
 		}
 		if (!summary_ready) {
-			this.error('<%[ Unable to load backup history summary. ]%>');
+			this.error(<%=BTranslate::js('Unable to load backup history summary.')%>);
 			return;
 		}
 		const latest = oJobCatalog.index_history(this.data.latest);
@@ -540,7 +540,7 @@ const oRecoveryPointsBox_<%=$this->ClientID%> = {
 			columns: [
 				{
 					data: null,
-					defaultContent: '<button type="button" class="w3-button w3-blue" aria-label="<%[ Details ]%>"><i class="fa fa-angle-down"></i></button>',
+					defaultContent: $('<button type="button" class="w3-button w3-blue"><i class="fa fa-angle-down"></i></button>').attr('aria-label', <%=BTranslate::js('Details')%>)[0].outerHTML,
 					className: 'dtr-control',
 					orderable: false,
 					searchable: false
@@ -817,7 +817,7 @@ const oRecoveryPointsBox_<%=$this->ClientID%> = {
 		const retry = document.createElement('BUTTON');
 		retry.type = 'button';
 		retry.className = 'w3-button w3-small w3-blue';
-		retry.textContent = '<%[ Retry ]%>';
+		retry.textContent = <%=BTranslate::js('Retry')%>;
 		retry.addEventListener('click', () => {
 			const active = this.inspection;
 			if (!active || active.loading) {
@@ -1155,7 +1155,7 @@ const oRecoveryPointsBox_<%=$this->ClientID%> = {
 			const retry = document.createElement('BUTTON');
 			retry.type = 'button';
 			retry.className = 'w3-button w3-small w3-blue';
-			retry.textContent = '<%[ Retry ]%>';
+			retry.textContent = <%=BTranslate::js('Retry')%>;
 			retry.addEventListener('click', () => {
 				if (this.inspection && !this.inspection.loading) {
 					this.chain_cache.delete(data.jobid);

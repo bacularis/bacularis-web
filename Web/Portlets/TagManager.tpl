@@ -305,7 +305,7 @@ oTagManagerList = {
 						edit_btn.className = 'w3-button w3-green';
 						edit_btn.style.marginRight = '6px';
 						edit_btn.type = 'button';
-						edit_btn.title = '<%[ Edit ]%>';
+						edit_btn.title = <%=BTranslate::js('Edit')%>;
 						edit_btn.setAttribute('data-tag', data);
 						edit_btn.addEventListener('click', function() {
 							oTagManagerAction.edit(data);
@@ -319,7 +319,7 @@ oTagManagerList = {
 						const del_btn = document.createElement('BUTTON');
 						del_btn.className = 'w3-button w3-red';
 						del_btn.type = 'button';
-						del_btn.title = '<%[ Delete ]%>';
+						del_btn.title = <%=BTranslate::js('Delete')%>;
 						del_btn.setAttribute('data-tag', data);
 						del_btn.addEventListener('click', function() {
 							oTagManagerAction.delete(data);

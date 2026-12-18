@@ -109,7 +109,7 @@ var oClientList = {
 				<prop:TrueTemplate>
 					{
 						action: 'apply_configs',
-						label: '<%[ Apply configs ]%>',
+						label: <%=BTranslate::js('Apply configs')%>,
 						value: 'name',
 						before: function() {
 							const cb = () => {
@@ -129,7 +129,7 @@ var oClientList = {
 			{
 			action: 'cancel_client_jobs',
 			enabled: true,
-			label: '<%[ Cancel client jobs ]%>',
+			label: <%=BTranslate::js('Cancel client jobs')%>,
 			value: 'clientid',
 			before: () => {
 				const component_type = '<%=$this->getModule('misc')->getComponentFullName('fd')%>';
@@ -150,7 +150,7 @@ var oClientList = {
 		},
 		{
 			action: 'enable',
-			label: '<%[ Enable ]%>',
+			label: <%=BTranslate::js('Enable')%>,
 			enabled: <%=$this->User->isInRole(WebUserRoles::ADMIN) && $this->getApplication()->getSession()->itemAt('dir') ? 'true' : 'false'%>,
 			value: ['clientid', 'name'],
 			before: function() {
@@ -166,7 +166,7 @@ var oClientList = {
 		},
 		{
 			action: 'disable',
-			label: '<%[ Disable ]%>',
+			label: <%=BTranslate::js('Disable')%>,
 			enabled: <%=$this->User->isInRole(WebUserRoles::ADMIN) && $this->getApplication()->getSession()->itemAt('dir') ? 'true' : 'false'%>,
 			value: ['clientid', 'name'],
 			before: function() {
@@ -183,7 +183,7 @@ var oClientList = {
 		{
 			action: 'delete',
 			enabled: <%=$this->User->isInRole(WebUserRoles::ADMIN) && $this->getApplication()->getSession()->itemAt('dir') ? 'true' : 'false'%>,
-			label: '<%[ Delete ]%>',
+			label: <%=BTranslate::js('Delete')%>,
 			value: ['clientid', 'name'],
 			before: function() {
 				const cb = () => {
@@ -311,19 +311,19 @@ var oClientList = {
 								img.addEventListener('mouseover', () => {
 									const warning = document.createElement('DIV');
 									const message = document.createElement('SPAN');
-									message.textContent = '<%[ Client version should be the same or lower than the Director and Storage Daemon version. ]%>';
+									message.textContent = <%=BTranslate::js('Client version should be the same or lower than the Director and Storage Daemon version.')%>;
 									const desc = document.createElement('P');
-									desc.textContent = '<%[ Current components ]%>:';
+									desc.textContent = <%=BTranslate::js('Current components')%> + ':';
 									const details = document.createElement('UL');
 									details.style.margin = '12px 0 4px 0';
 									const serv_ver = document.createElement('LI');
-									serv_ver.textContent = '<%[ Director version ]%>: ' + [
+									serv_ver.textContent = <%=BTranslate::js('Director version')%> + ': ' + [
 										this.dir_version.major,
 										this.dir_version.minor,
 										this.dir_version.release
 									].join('.');
 									const cli_ver = document.createElement('LI');
-									cli_ver.textContent = '<%[ Client version ]%>: ' + uname.version;
+									cli_ver.textContent = <%=BTranslate::js('Client version')%> + ': ' + uname.version;
 
 									details.appendChild(serv_ver);
 									details.appendChild(cli_ver);
@@ -331,7 +331,7 @@ var oClientList = {
 									warning.appendChild(desc);
 									warning.appendChild(details);
 
-									showTip(img, '<%[ Possible compatibility issue ]%>', warning.outerHTML, {
+									showTip(img, <%=BTranslate::js('Possible compatibility issue')%>, warning.outerHTML, {
 										offset: [-55, 0],
 										tipJoint: 'right middle'
 									});
@@ -351,7 +351,7 @@ var oClientList = {
 				{
 					data: 'autoprune',
 					render: function(data, type, row) {
-						return (data == 1 ? '<%[ Yes ]%>' : '<%[ No ]%>');
+						return (data == 1 ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>);
 					}
 				},
 				{
@@ -391,11 +391,11 @@ var oClientList = {
 										const jobid = document.createElement('LI');
 										jobid.textContent = 'JobId: ' + el.jobid;
 										const jobstatus = document.createElement('LI');
-										jobstatus.appendChild(document.createTextNode('<%[ Job status ]%>: '));
+										jobstatus.appendChild(document.createTextNode(<%=BTranslate::js('Job status')%> + ': '));
 										jobstatus.appendChild(JobStatus.get_icon(el.jobstatus));
 										jobstatus.appendChild(document.createTextNode(' (' + el.jobstatus + ')'));
 										const starttime = document.createElement('LI');
-										starttime.textContent = '<%[ Start time ]%>: ' + Units.format_date(el.starttime_epoch);
+										starttime.textContent = <%=BTranslate::js('Start time')%> + ': ' + Units.format_date(el.starttime_epoch);
 
 										details.appendChild(jobid);
 										details.appendChild(jobstatus);
@@ -409,7 +409,7 @@ var oClientList = {
 										container.appendChild(details);
 										return container.outerHTML;
 									});
-									showTip(span, "<%[ Client jobs ]%> (<%[ running ]%>):", jobs_running.join(''), {
+									showTip(span, <%=BTranslate::js('Client jobs')%> + ' (' + <%=BTranslate::js('running')%> + '):', jobs_running.join(''), {
 										offset: [-55, 0],
 										tipJoint: 'right middle'
 									});
@@ -473,7 +473,7 @@ var oClientList = {
 							const quick_edit = document.createElement('BUTTON');
 							quick_edit.className = 'w3-button w3-green';
 							quick_edit.type = 'button';
-							quick_edit.title = '<%[ Quick edit ]%>';
+							quick_edit.title = <%=BTranslate::js('Quick edit')%>;
 							quick_edit.style.marginRight = '4px';
 							i = document.createElement('I');
 							i.className = 'fa fa-edit';
@@ -490,7 +490,7 @@ var oClientList = {
 							const details = document.createElement('BUTTON');
 							details.className = 'w3-button w3-green';
 							details.type = 'button';
-							details.title = '<%[ Details ]%>';
+							details.title = <%=BTranslate::js('Details')%>;
 							i = document.createElement('I');
 							i.className = 'fa fa-list-ul';
 							details.appendChild(i);
@@ -580,9 +580,9 @@ var oClientList = {
 						});
 						for (const item of items) {
 							if (item === '1') {
-								ds = '<%[ Enabled ]%>';
+								ds = <%=BTranslate::js('Enabled')%>;
 							} else if (item === '0') {
-								ds = '<%[ Disabled ]%>';
+								ds = <%=BTranslate::js('Disabled')%>;
 							}
 							const option = document.createElement('OPTION');
 							option.value = item;
@@ -608,8 +608,8 @@ var oClientList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	},
 	set_client_running_jobs: function() {
@@ -1204,22 +1204,22 @@ const oClientGraph = {
 	},
 	txt: {
 		client_versions: {
-			graph_title: '<%[ Client versions ]%>'
+			graph_title: <%=BTranslate::js('Client versions')%>
 		},
 		client_plugins: {
-			graph_title: '<%[ Client plugins ]%>'
+			graph_title: <%=BTranslate::js('Client plugins')%>
 		},
 		client_plugin_versions: {
-			graph_title: '<%[ Client plugin versions ]%>'
+			graph_title: <%=BTranslate::js('Client plugin versions')%>
 		},
 		client_system_names: {
-			graph_title: '<%[ Client systems ]%>'
+			graph_title: <%=BTranslate::js('Client systems')%>
 		},
 		client_system_distros: {
-			graph_title: '<%[ Client system distros ]%>'
+			graph_title: <%=BTranslate::js('Client system distros')%>
 		},
 		client_system_versions: {
-			graph_title: '<%[ Client distro versions ]%>'
+			graph_title: <%=BTranslate::js('Client distro versions')%>
 		}
 	},
 	props: {

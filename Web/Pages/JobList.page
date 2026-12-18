@@ -270,7 +270,7 @@ var oJobHistoryList = {
 	actions: [
 		{
 			action: 'rerun',
-			label: '<%[ Rerun ]%>',
+			label: <%=BTranslate::js('Rerun')%>,
 			value: 'jobid',
 			callback: <%=$this->ReRunJobsAction->ActiveControl->Javascript%>,
 			before: function() {
@@ -279,7 +279,7 @@ var oJobHistoryList = {
 		},
 		{
 			action: 'cancel',
-			label: '<%[ Cancel ]%>',
+			label: <%=BTranslate::js('Cancel')%>,
 			value: 'jobid',
 			callback: <%=$this->CancelJobsAction->ActiveControl->Javascript%>,
 			before: function() {
@@ -288,7 +288,7 @@ var oJobHistoryList = {
 		},
 		{
 			action: 'verify',
-			label: '<%[ Verify ]%>',
+			label: <%=BTranslate::js('Verify')%>,
 			value: ['jobid', 'name'],
 			before: function() {
 				const cb = () => {
@@ -303,7 +303,7 @@ var oJobHistoryList = {
 		},
 		{
 			action: 'delete',
-			label: '<%[ Delete ]%>',
+			label: <%=BTranslate::js('Delete')%>,
 			value: 'jobid',
 			callback: <%=$this->DeleteJobsAction->ActiveControl->Javascript%>,
 			before: function() {
@@ -317,7 +317,7 @@ var oJobHistoryList = {
 					}
 				});
 				if (running_jobs.length > 0) {
-					var emsg = "<%[ Following jobs are running and cannot be deleted: %running_jobs To delete them, please stop these jobs and try again. ]%>";
+					var emsg = <%=BTranslate::js('Following jobs are running and cannot be deleted: %running_jobs To delete them, please stop these jobs and try again.')%>;
 					emsg = emsg.replace('%running_jobs', "\n\n" + running_jobs.join("\n") + "\n\n");
 					oBulkActionsModal.set_error(emsg);
 					return false;
@@ -633,7 +633,7 @@ var oJobHistoryList = {
 							run_job.className = 'w3-button w3-tiny w3-green';
 							run_job.type = 'button';
 							i = document.createElement('I');
-							run_job.title = '<%[ Run job again ]%>';
+							run_job.title = <%=BTranslate::js('Run job again')%>;
 							i.className = 'fa fa-play';
 							run_job.appendChild(i);
 							run_job.setAttribute('data-btn-id', data);
@@ -649,7 +649,7 @@ var oJobHistoryList = {
 							cancel_job.className = 'w3-button w3-tiny w3-green';
 							cancel_job.type = 'button';
 							i = document.createElement('I');
-							cancel_job.title = '<%[ Cancel job ]%>';
+							cancel_job.title = <%=BTranslate::js('Cancel job')%>;
 							i.className = 'fa fa-stop';
 							cancel_job.appendChild(i);
 							cancel_job.setAttribute('data-btn-id', data);
@@ -668,7 +668,7 @@ var oJobHistoryList = {
 							const quick_edit = document.createElement('BUTTON');
 							quick_edit.className = 'w3-button w3-green';
 							quick_edit.type = 'button';
-							quick_edit.title = '<%[ Quick edit ]%>';
+							quick_edit.title = <%=BTranslate::js('Quick edit')%>;
 							i = document.createElement('I');
 							i.className = 'fa fa-edit';
 							quick_edit.appendChild(i);
@@ -687,7 +687,7 @@ var oJobHistoryList = {
 							details.type = 'button';
 							i = document.createElement('I');
 							i.className = 'fa fa-list-ul';
-							details.title = '<%[ Details ]%>';
+							details.title = <%=BTranslate::js('Details')%>;
 							details.appendChild(i);
 							details.addEventListener('click', () => {
 								document.location.href = '/web/job/history/%jobid/'.replace('%jobid', data);
@@ -775,8 +775,8 @@ var oJobHistoryList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	},
 	reset_filters: function() {
@@ -895,7 +895,7 @@ var oJobHistoryList = {
 			let from_stamp = iso_date_to_timestamp(from.value);
 			let to_stamp = iso_date_to_timestamp(to.value);
 			if (to.value && from_stamp > to_stamp) {
-				alert('<%[ Wrong time range. ]%>');
+				alert(<%=BTranslate::js('Wrong time range.')%>);
 			}
 		};
 		$.fn.dataTable.ext.search.push(search_func);
@@ -1228,12 +1228,12 @@ var oJobList = {
 	},
 	txts: {
 		time: {
-			second: ['<%[ second ]%>', '<%[ seconds ]%>'],
-			minute: ['<%[ minute ]%>', '<%[ minutes ]%>'],
-			hour: ['<%[ hour ]%>', '<%[ hours ]%>'],
-			day: ['<%[ day ]%>', '<%[ days ]%>']
+			second: [<%=BTranslate::js('second')%>, <%=BTranslate::js('seconds')%>],
+			minute: [<%=BTranslate::js('minute')%>, <%=BTranslate::js('minutes')%>],
+			hour: [<%=BTranslate::js('hour')%>, <%=BTranslate::js('hours')%>],
+			day: [<%=BTranslate::js('day')%>, <%=BTranslate::js('days')%>]
 		},
-		time_ago: '<%[ %time ago ]%>'
+		time_ago: <%=BTranslate::js('%time ago')%>
 	},
 	data: [],
 	data_all: [],
@@ -1261,7 +1261,7 @@ var oJobList = {
 				<prop:TrueTemplate>
 					{
 						action: 'apply_configs',
-						label: '<%[ Apply configs ]%>',
+						label: <%=BTranslate::js('Apply configs')%>,
 						value: 'job',
 						before: function() {
 							const cb = () => {
@@ -1280,7 +1280,7 @@ var oJobList = {
 			</com:TConditional>
 			{
 			action: 'run',
-			label: '<%[ Run ]%>',
+			label: <%=BTranslate::js('Run')%>,
 			value: 'job',
 			callback: <%=$this->RunJobsAction->ActiveControl->Javascript%>,
 			before: function() {
@@ -1290,7 +1290,7 @@ var oJobList = {
 		{
 			action: 'delete',
 			enabled: <%=$this->User->isInRole(WebUserRoles::ADMIN) && $this->getApplication()->getSession()->itemAt('dir') ? 'true' : 'false'%>,
-			label: '<%[ Delete ]%>',
+			label: <%=BTranslate::js('Delete')%>,
 			value: 'job',
 			before: function() {
 				const cb = () => {
@@ -1563,9 +1563,9 @@ var oJobList = {
 								img.className = this.css.weather_icon;
 								var title;
 								if (this.job_weather[data].error > 0) {
-									title = '<%[ Last %errors/%count jobs finished with error. ]%>';
+									title = <%=BTranslate::js('Last %errors/%count jobs finished with error.')%>;
 								} else {
-									title = '<%[ All last %count jobs finished successfully. ]%>';
+									title = <%=BTranslate::js('All last %count jobs finished successfully.')%>;
 								}
 								title = title.replace('%errors', this.job_weather[data].error);
 								title = title.replace('%count', this.job_weather[data].count);
@@ -1620,7 +1620,7 @@ var oJobList = {
 									ret = render_date_ts_local(sched, type);
 								}
 							} else if (row.schedule && row.enabled == 1) {
-								ret = '<%[ > 90 days ]%>'
+								ret = <%=BTranslate::js('> 90 days')%>
 							}
 						}
 						return ret;
@@ -1647,7 +1647,7 @@ var oJobList = {
 									ret = sched;
 								}
 							} else if (row.schedule && row.enabled == 1) {
-								ret = '<%[ > 90 days ]%>'
+								ret = <%=BTranslate::js('> 90 days')%>
 							}
 						}
 						return ret;
@@ -1666,7 +1666,7 @@ var oJobList = {
 							}
 							return '';
 						}
-						return (data == 1 ? '<%[ Enabled ]%>' : '<%[ Disabled ]%>');
+						return (data == 1 ? <%=BTranslate::js('Enabled')%> : <%=BTranslate::js('Disabled')%>);
 					},
 				},
 				{
@@ -1705,8 +1705,8 @@ var oJobList = {
 						button.style.border = '0';
 						button.style.background = 'transparent';
 						button.style.color = 'inherit';
-						button.title = '<%[ Job settings ]%>';
-						button.setAttribute('aria-label', '<%[ Job settings ]%>');
+						button.title = <%=BTranslate::js('Job settings')%>;
+						button.setAttribute('aria-label', <%=BTranslate::js('Job settings')%>);
 						const icon = document.createElement('I');
 						icon.className = 'fa fa-cog';
 						button.appendChild(icon);
@@ -1734,7 +1734,7 @@ var oJobList = {
 						run_job.className = 'w3-button w3-tiny w3-green';
 						run_job.type = 'button';
 						img = document.createElement('I');
-						run_job.title = '<%[ Run job ]%>';
+						run_job.title = <%=BTranslate::js('Run job')%>;
 						img.className = 'fa fa-play';
 						run_job.appendChild(img);
 						run_job.setAttribute('data-btn-id', data);
@@ -1751,7 +1751,7 @@ var oJobList = {
 							const quick_edit = document.createElement('BUTTON');
 							quick_edit.className = 'w3-button w3-green';
 							quick_edit.type = 'button';
-							quick_edit.title = '<%[ Quick edit ]%>';
+							quick_edit.title = <%=BTranslate::js('Quick edit')%>;
 							img = document.createElement('I');
 							img.className = 'fa fa-edit';
 							quick_edit.appendChild(img);
@@ -1769,7 +1769,7 @@ var oJobList = {
 							const details = document.createElement('BUTTON');
 							details.className = 'w3-button w3-green';
 							details.type = 'button';
-							details.title = '<%[ Details ]%>';
+							details.title = <%=BTranslate::js('Details')%>;
 							img = document.createElement('I');
 							img.className = 'fa fa-list-ul';
 							details.appendChild(img);
@@ -1903,32 +1903,32 @@ var oJobList = {
 	},
 	get_freshness_tooltip: function(assessment, settings, job, now) {
 		if (assessment.status === oJobFreshness.statuses.unknown) {
-			return '<%[ Freshness: Unknown. Reliable assessment is unavailable. ]%>';
+			return <%=BTranslate::js('Freshness: Unknown. Reliable assessment is unavailable.')%>;
 		}
 		if (assessment.status === oJobFreshness.statuses.no_successful_job) {
-			return '<%[ No successful execution found in the available job history. ]%>';
+			return <%=BTranslate::js('No successful execution found in the available job history.')%>;
 		}
 		const labels = {
-			fresh: '<%[ Fresh ]%>',
-			notice: '<%[ Notice ]%>',
-			warning: '<%[ Warning ]%>',
-			overdue: '<%[ Overdue ]%>'
+			fresh: <%=BTranslate::js('Fresh')%>,
+			notice: <%=BTranslate::js('Notice')%>,
+			warning: <%=BTranslate::js('Warning')%>,
+			overdue: <%=BTranslate::js('Overdue')%>
 		};
 		const lines = [
-			'<%[ Freshness ]%>: ' + labels[assessment.status],
-			'<%[ Age ]%>: ' + this.render_last_job(job.schedtime_epoch, 'display', now),
-			'<%[ Maximum age ]%>: ' + this.format_freshness_period(settings.freshness_max_age),
-			'<%[ Usage ]%>: ' + assessment.usage.toFixed(1) + '%'
+			<%=BTranslate::js('Freshness')%> + ': ' + labels[assessment.status],
+			<%=BTranslate::js('Age')%> + ': ' + this.render_last_job(job.schedtime_epoch, 'display', now),
+			<%=BTranslate::js('Maximum age')%> + ': ' + this.format_freshness_period(settings.freshness_max_age),
+			<%=BTranslate::js('Usage')%> + ': ' + assessment.usage.toFixed(1) + '%'
 		];
 		if (Number(settings.freshness_warning) > 0) {
-			lines.push('<%[ Warning threshold ]%>: ' + this.format_freshness_period(settings.freshness_warning));
+			lines.push(<%=BTranslate::js('Warning threshold')%> + ': ' + this.format_freshness_period(settings.freshness_warning));
 		}
 		if (Number(settings.freshness_notice) > 0) {
-			lines.push('<%[ Notice threshold ]%>: ' + this.format_freshness_period(settings.freshness_notice));
+			lines.push(<%=BTranslate::js('Notice threshold')%> + ': ' + this.format_freshness_period(settings.freshness_notice));
 		}
 		const errors = Number(job.joberrors);
 		if (Number.isSafeInteger(errors) && errors > 0) {
-			lines.push('<%[ Last successful job completed with warnings. ]%> ' + errors + ' <%[ job errors ]%>');
+			lines.push(<%=BTranslate::js('Last successful job completed with warnings.')%> + ' ' + errors + ' ' + <%=BTranslate::js('job errors')%>);
 		}
 		return lines.join('\n');
 	},
@@ -1987,8 +1987,8 @@ var oJobList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	}
 };
@@ -2219,18 +2219,18 @@ var oJobListDeleteJobResourceWindow = {
 <script>
 const oReportGeneral = {
 	months: [
-		'<%[ January ]%>',
-		'<%[ February ]%>',
-		'<%[ March ]%>',
-		'<%[ April ]%>',
-		'<%[ May ]%>',
-		'<%[ June ]%>',
-		'<%[ July ]%>',
-		'<%[ August ]%>',
-		'<%[ September ]%>',
-		'<%[ October ]%>',
-		'<%[ November ]%>',
-		'<%[ December ]%>'
+		<%=BTranslate::js('January')%>,
+		<%=BTranslate::js('February')%>,
+		<%=BTranslate::js('March')%>,
+		<%=BTranslate::js('April')%>,
+		<%=BTranslate::js('May')%>,
+		<%=BTranslate::js('June')%>,
+		<%=BTranslate::js('July')%>,
+		<%=BTranslate::js('August')%>,
+		<%=BTranslate::js('September')%>,
+		<%=BTranslate::js('October')%>,
+		<%=BTranslate::js('November')%>,
+		<%=BTranslate::js('December')%>
 	],
 	create_report_list(date_el, start_time, end_time, opts) {
 		const start_month = start_time.getMonth();
@@ -2350,7 +2350,7 @@ class JobHistoryReportDetails {
 	}
 	set_title(jobname) {
 		const title = document.getElementById(this.ids.title);
-		title.textContent = '<%[ Job %jobname details ]%>'.replace('%jobname', jobname);
+		title.textContent = <%=BTranslate::js('Job %jobname details')%>.replace('%jobname', jobname);
 	}
 	set_date(day) {
 		const d = oJobHistoryReport.get_date_day(day);
@@ -2543,7 +2543,7 @@ class JobHistoryReport {
 
 		// job column
 		th = document.createElement('TH');
-		th.textContent = '<%[ Job ]%>';
+		th.textContent = <%=BTranslate::js('Job')%>;
 		th.style.paddingLeft = '16px';
 		tr.appendChild(th);
 
@@ -2596,12 +2596,12 @@ class JobHistoryReport {
 						let title;
 						if (weather.error > 0 || weather.cancel > 0) {
 							if ((weather.error + weather.cancel) == weather.count) {
-								title = '<%[ All %count jobs finished with error or cancelled. ]%>';
+								title = <%=BTranslate::js('All %count jobs finished with error or cancelled.')%>;
 							} else {
-								title = '<%[ %errors/%count jobs finished with error or cancelled. ]%>';
+								title = <%=BTranslate::js('%errors/%count jobs finished with error or cancelled.')%>;
 							}
 						} else {
-							title = '<%[ %count job(s) finished successfully. ]%>';
+							title = <%=BTranslate::js('%count job(s) finished successfully.')%>;
 						}
 						icon.title = title.replace('%errors', (weather.error + weather.cancel)).replace('%count', weather.count);
 						span.appendChild(icon);
@@ -2621,7 +2621,7 @@ class JobHistoryReport {
 					} else {
 						icon = document.createElement('SPAN');
 						icon.textContent = '-';
-						icon.title = '<%[ No job ]%>'
+						icon.title = <%=BTranslate::js('No job')%>
 						span.appendChild(icon);
 					}
 					let ret = '';

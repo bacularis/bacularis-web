@@ -46,7 +46,7 @@ var oAmazonEC2InstanceList = {
 	actions: [
 		{
 			action: 'create-backup',
-			label: '<%[ Create backup ]%>',
+			label: <%=BTranslate::js('Create backup')%>,
 			value: ['instance_id', 'tags'],
 			before: function () {
 				const fields = ['instance_id', 'tags'];
@@ -183,7 +183,7 @@ var oAmazonEC2InstanceList = {
 						btn_edit.type = 'button';
 						const i_edit = document.createElement('I');
 						i_edit.className = 'fa-solid fa-plus';
-						const label_edit = document.createTextNode(' <%[ Create backup ]%>');
+						const label_edit = document.createTextNode(' ' + <%=BTranslate::js('Create backup')%>);
 						btn_edit.appendChild(i_edit);
 						btn_edit.innerHTML += '&nbsp';
 						btn_edit.style.marginRight = '8px';
@@ -251,9 +251,9 @@ var oAmazonEC2InstanceList = {
 					var ds = d;
 					if (column[0][0] == 4) { // Enabled column
 						if (d === '1') {
-							ds = '<%[ Enabled ]%>';
+							ds = <%=BTranslate::js('Enabled')%>;
 						} else if (d === '0') {
-							ds = '<%[ Disabled ]%>';
+							ds = <%=BTranslate::js('Disabled')%>;
 						}
 					}
 					if (column.search() == '^' + dtEscapeRegex(d) + '$' || ds) {
@@ -280,8 +280,8 @@ var oAmazonEC2InstanceList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	}
 };

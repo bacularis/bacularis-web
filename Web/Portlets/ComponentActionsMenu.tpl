@@ -84,9 +84,9 @@ oComponentAction<%=$this->ClientID%> = {
 		output: '<%=$this->ClientID%>_component_action_output'
 	},
 	msgs: {
-		start_ok: '<%[ Component start finished successfully. ]%>',
-		stop_ok: '<%[ Component stop finished successfully. ]%>',
-		restart_ok: '<%[ Component restart finished successfully. ]%>',
+		start_ok: <%=BTranslate::js('Component start finished successfully.')%>,
+		stop_ok: <%=BTranslate::js('Component stop finished successfully.')%>,
+		restart_ok: <%=BTranslate::js('Component restart finished successfully.')%>,
 	},
 	actions: {
 		start: 'start',

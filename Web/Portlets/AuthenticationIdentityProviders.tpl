@@ -44,7 +44,7 @@ var oIdPList = {
 	actions: [
 		{
 			action: 'remove',
-			label: '<%[ Remove ]%>',
+			label: <%=BTranslate::js('Remove')%>,
 			value: ['name', 'orgs'],
 			callback: <%=$this->RemoveIdPsAction->ActiveControl->Javascript%>
 		}
@@ -163,7 +163,7 @@ var oIdPList = {
 						btn_edit.type = 'button';
 						const i_edit = document.createElement('I');
 						i_edit.className = 'fa fa-edit';
-						const label_edit = document.createTextNode(' <%[ Edit ]%>');
+						const label_edit = document.createTextNode(' ' + <%=BTranslate::js('Edit')%>);
 						btn_edit.appendChild(i_edit);
 						btn_edit.innerHTML += '&nbsp';
 						btn_edit.style.marginRight = '8px';
@@ -226,9 +226,9 @@ var oIdPList = {
 					var ds = d;
 					if (column[0][0] == 4) { // Enabled column
 						if (d === '1') {
-							ds = '<%[ Enabled ]%>';
+							ds = <%=BTranslate::js('Enabled')%>;
 						} else if (d === '0') {
-							ds = '<%[ Disabled ]%>';
+							ds = <%=BTranslate::js('Disabled')%>;
 						}
 					} else if (column[0][0] == 5) { // In use by column
 						if (Array.isArray(d) && d.length == 0) {
@@ -259,8 +259,8 @@ var oIdPList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	}
 };

@@ -229,25 +229,29 @@
 				var dt = document.getElementById('<%=$this->DateTimeFormat->ClientID%>');
 				dt.addEventListener('mouseover', function() {
 					var tip_fields = [
-						'Y - <%[ full 4 digits year, ex. 2021 ]%>',
-						'y - <%[ 2 digits year, ex, 21 ]%>',
-						'M - <%[ 2 digits month 01..12 ]%>',
-						'm - <%[ 1-2 digits month 1..12 ]%>',
-						'D - <%[ 2 digits day 01..31 ]%>',
-						'd - <%[ 1-2 digits day 1..31 ]%>',
-						'H - <%[ 2 digits 24-hour format hour 00..23 ]%>',
-						'h - <%[ 1-2 digits 24-hour format hour 0..23 ]%>',
-						'G - <%[ 2 digits 12-hour format hour 01..12 ]%>',
-						'g - <%[ 1-2 digits 12-hour format hour 1..12 ]%>',
-						'I - <%[ 2 digits minutes 00..59 ]%>',
-						'i - <%[ 1-2 digits minutes 0..59 ]%>',
-						'S - <%[ 2 digits seconds 00..59 ]%>',
-						's - <%[ 1-2 digits seconds 0..59 ]%>',
-						'p - <%[ AM/PM value ]%>',
-						'R - <%[ 24-hours format time 17:22:41 ]%>',
-						'r - <%[ 12-hours format time 5:22:41 PM ]%>'
+						'Y - ' + <%=BTranslate::js('full 4 digits year, ex. 2021')%>,
+						'y - ' + <%=BTranslate::js('2 digits year, ex, 21')%>,
+						'M - ' + <%=BTranslate::js('2 digits month 01..12')%>,
+						'm - ' + <%=BTranslate::js('1-2 digits month 1..12')%>,
+						'D - ' + <%=BTranslate::js('2 digits day 01..31')%>,
+						'd - ' + <%=BTranslate::js('1-2 digits day 1..31')%>,
+						'H - ' + <%=BTranslate::js('2 digits 24-hour format hour 00..23')%>,
+						'h - ' + <%=BTranslate::js('1-2 digits 24-hour format hour 0..23')%>,
+						'G - ' + <%=BTranslate::js('2 digits 12-hour format hour 01..12')%>,
+						'g - ' + <%=BTranslate::js('1-2 digits 12-hour format hour 1..12')%>,
+						'I - ' + <%=BTranslate::js('2 digits minutes 00..59')%>,
+						'i - ' + <%=BTranslate::js('1-2 digits minutes 0..59')%>,
+						'S - ' + <%=BTranslate::js('2 digits seconds 00..59')%>,
+						's - ' + <%=BTranslate::js('1-2 digits seconds 0..59')%>,
+						'p - ' + <%=BTranslate::js('AM/PM value')%>,
+						'R - ' + <%=BTranslate::js('24-hours format time 17:22:41')%>,
+						'r - ' + <%=BTranslate::js('12-hours format time 5:22:41 PM')%>
 					];
-					showTip(dt, '<%[ Available formats: ]%>', tip_fields.join('<br />'), {
+					showTip(dt, <%=BTranslate::js('Available formats:')%>, tip_fields.map(function(field) {
+						const span = document.createElement('span');
+						span.textContent = field;
+						return span.innerHTML;
+					}).join('<br />'), {
 						offset: [0, 0]
 					});
 				});
@@ -1045,16 +1049,16 @@ var oAppSettingsSelfTest = {
 							img.classList.add('fa-solid', 'w3-large');
 							if (data == this.test_states.info) {
 								img.classList.add('fa-check-square', 'w3-text-success');
-								img.title = '<%[ OK ]%>';
+								img.title = <%=BTranslate::js('OK')%>;
 							} else if (data == this.test_states.warning) {
 								img.classList.add('fa-exclamation-triangle', 'w3-text-orange');
-								img.title = '<%[ Warning ]%>';
+								img.title = <%=BTranslate::js('Warning')%>;
 							} else if (data == this.test_states.error) {
 								img.classList.add('fa-exclamation-circle', 'w3-text-red');
-								img.title = '<%[ Error ]%>';
+								img.title = <%=BTranslate::js('Error')%>;
 							} else if (data == this.test_states.disabled) {
 								img.classList.add('fa-square-minus', 'w3-text-gray');
-								img.title = '<%[ Disabled ]%>';
+								img.title = <%=BTranslate::js('Disabled')%>;
 							}
 							ret = img.outerHTML;
 						}

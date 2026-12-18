@@ -179,9 +179,9 @@ const oTagInput_<%=$this->ClientID%> = {
 	set_placeholder: function(show) {
 		const input = document.getElementById(this.ids.input);
 		if (show) {
-			input.setAttribute('placeholder', '<%[ Click here to set tags ]%>');
+			input.setAttribute('placeholder', <%=BTranslate::js('Click here to set tags')%>);
 		} else {
-			input.setAttribute('placeholder', '<%[ Type a tag name. ]%>');
+			input.setAttribute('placeholder', <%=BTranslate::js('Type a tag name.')%>);
 		}
 	},
 	search: function(txt) {
@@ -409,10 +409,10 @@ const oTagTools_<%=$this->ClientID%> = {
 		};
 		this.clear_error();
 		if (this.tag_exists(tag)) {
-			this.error('<%[ Tag already exists. ]%>');
+			this.error(<%=BTranslate::js('Tag already exists.')%>);
 			return false;
 		} else if (!tag) {
-			this.error('<%[ Please type new tag name. ]%>');
+			this.error(<%=BTranslate::js('Please type new tag name.')%>);
 			return false;
 		}
 		if (tag) {
@@ -440,7 +440,7 @@ const oTagTools_<%=$this->ClientID%> = {
 	assign: function() {
 		/*
 		if (this.selected.length == 0) {
-			this.error('<%[ Please select tag to assign. ]%>');
+			this.error('Please select tag to assign.');
 			return false;
 		}
 		*/

@@ -43,7 +43,7 @@ var oVerificationRuleList = {
 	actions: [
 		{
 			action: 'remove',
-			label: '<%[ Remove ]%>',
+			label: <%=BTranslate::js('Remove')%>,
 			value: ['name', 'orgs'],
 			callback: <%=$this->RemoveVerificationRulesAction->ActiveControl->Javascript%>,
 			validate: function(selected) {
@@ -78,7 +78,7 @@ var oVerificationRuleList = {
 					}
 					lines.push(line);
 				}
-				const msg = '<%[ The following verification rules are used by restore tests and cannot be removed: %used_rules Please unassign these verification rules from the restore tests and try removing them again. ]%>';
+				const msg = <%=BTranslate::js('The following verification rules are used by restore tests and cannot be removed: %used_rules Please unassign these verification rules from the restore tests and try removing them again.')%>;
 				const emsg = msg.replace('%used_rules', "\n\n" + lines.join("\n\n") + "\n\n");
 				oBulkActionsModal.set_error(emsg);
 				return false;
@@ -199,7 +199,7 @@ var oVerificationRuleList = {
 						btn_edit.type = 'button';
 						const i_edit = document.createElement('I');
 						i_edit.className = 'fa fa-edit';
-						const label_edit = document.createTextNode(' <%[ Edit ]%>');
+						const label_edit = document.createTextNode(' ' + <%=BTranslate::js('Edit')%>);
 						btn_edit.appendChild(i_edit);
 						btn_edit.innerHTML += '&nbsp';
 						btn_edit.style.marginRight = '8px';
@@ -261,9 +261,9 @@ var oVerificationRuleList = {
 					var ds = d;
 					if (column[0][0] == 4) { // Enabled column
 						if (d === '1') {
-							ds = '<%[ Enabled ]%>';
+							ds = <%=BTranslate::js('Enabled')%>;
 						} else if (d === '0') {
-							ds = '<%[ Disabled ]%>';
+							ds = <%=BTranslate::js('Disabled')%>;
 						}
 					}
 					if (column.search() == '^' + dtEscapeRegex(d) + '$' || ds) {
@@ -290,8 +290,8 @@ var oVerificationRuleList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	}
 };
@@ -782,7 +782,7 @@ const oVerificationRulePathList = {
 			if (Array.isArray(this.checkers[checker].configs)) {
 				option = document.createElement('OPTION');
 				option.value = checker;
-				label = document.createTextNode(this.checkers[checker].attr + ' —  <%[ Default ]%>');
+				label = document.createTextNode(this.checkers[checker].attr + ' —  ' + <%=BTranslate::js('Default')%>);
 				option.appendChild(label);
 				select.appendChild(option);
 				for (let i = 0; i < this.checkers[checker].configs.length; i++) {
@@ -949,7 +949,7 @@ const oVerificationRulePathList = {
 		const add_button = document.createElement('BUTTON');
 		add_button.type = 'button';
 		add_button.classList.add('w3-button', 'w3-green');
-		add_button.title = '<%[ Add another rule for this path ]%>';
+		add_button.title = <%=BTranslate::js('Add another rule for this path')%>;
 		add_button.style.marginRight = '8px';
 		add_button.addEventListener('click', (e) => {
 			this.add_rule_after(tr);
@@ -1047,7 +1047,7 @@ const oVerificationRulePathList = {
 		const paths = this.get_selected_paths();
 		if (paths.length == 0) {
 			this.set_apply_msg('');
-			this.set_apply_error('<%[ No paths selected. Select one or more paths before applying verification rules. ]%>');
+			this.set_apply_error(<%=BTranslate::js('No paths selected. Select one or more paths before applying verification rules.')%>);
 			return false;
 		}
 		return paths;
@@ -1079,16 +1079,16 @@ const oVerificationRulePathList = {
 		], 'checksum');
 		const presets = {
 			basic: {
-				label: '<%[ Basic ]%>',
-				message: '<%[ Basic rules were applied to %count selected paths. ]%>',
+				label: <%=BTranslate::js('Basic')%>,
+				message: <%=BTranslate::js('Basic rules were applied to %count selected paths.')%>,
 				rules: [
 					{checker: exists_checker, operator: '==', value: 'true'},
 					{checker: size_checker, operator: '>', value: '0'}
 				]
 			},
 			metadata: {
-				label: '<%[ Metadata ]%>',
-				message: '<%[ Metadata rules were applied to %count selected paths. ]%>',
+				label: <%=BTranslate::js('Metadata')%>,
+				message: <%=BTranslate::js('Metadata rules were applied to %count selected paths.')%>,
 				rules: [
 					{checker: exists_checker, operator: '==', value: 'true'},
 					{checker: type_checker, operator: this.operators.equal_catalog_value, value: ''},
@@ -1097,16 +1097,16 @@ const oVerificationRulePathList = {
 				]
 			},
 			checksum: {
-				label: '<%[ Checksum ]%>',
-				message: '<%[ Checksum rules were applied to %count selected paths. ]%>',
+				label: <%=BTranslate::js('Checksum')%>,
+				message: <%=BTranslate::js('Checksum rules were applied to %count selected paths.')%>,
 				rules: [
 					{checker: exists_checker, operator: '==', value: 'true'},
 					{checker: checksum_checker, operator: this.operators.equal_catalog_value, value: ''}
 				]
 			},
 			strict: {
-				label: '<%[ Strict ]%>',
-				message: '<%[ Strict rules were applied to %count selected paths. ]%>',
+				label: <%=BTranslate::js('Strict')%>,
+				message: <%=BTranslate::js('Strict rules were applied to %count selected paths.')%>,
 				rules: [
 					{checker: exists_checker, operator: '==', value: 'true'},
 					{checker: type_checker, operator: this.operators.equal_catalog_value, value: ''},
@@ -1223,7 +1223,7 @@ const oVerificationRulePathList = {
 		const btn = document.createElement('BUTTON');
 		btn.type = 'button';
 		btn.classList.add('w3-button', 'w3-green');
-		btn.textContent = '<%[ Apply ]%>';
+		btn.textContent = <%=BTranslate::js('Apply')%>;
 		btn.addEventListener('click', (e) => {
 			this.apply_custom_rule(tr);
 		});
@@ -1248,7 +1248,7 @@ const oVerificationRulePathList = {
 		}
 		this.apply_rules_to_paths(paths, [rule]);
 		this.set_apply_error('');
-		const msg = '<%[ Custom rules were applied to %count selected paths. ]%>';
+		const msg = <%=BTranslate::js('Custom rules were applied to %count selected paths.')%>;
 		this.set_apply_msg(msg.replace('%count', paths.length));
 	},
 	set_apply_msg: function(msg) {

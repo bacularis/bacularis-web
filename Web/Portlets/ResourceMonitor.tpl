@@ -37,21 +37,21 @@ $(function() {
 						job_states: JobStatus.get_states(),
 						job_age: DATA_AGE,
 						txts: {
-							jobfiles: '<%[ Job files ]%>',
-							jobbytes: '<%[ Job size ]%>'
+							jobfiles: <%=BTranslate::js('Job files')%>,
+							jobbytes: <%=BTranslate::js('Job size')%>
 						}
 					});
 					let age_label = '';
 					if (DATA_AGE > 0) {
 						const job_age = Units.format_time_period(DATA_AGE);
 						const job_age_unit = job_age.format + (job_age.value > 1 ? 's' : '');
-						const label_format = ' - <%[ last %time %unit ]%>';
+						const label_format = ' - ' + <%=BTranslate::js('last %time %unit')%>;
 						age_label = label_format.replace('%time', job_age.value);
 						age_label = age_label.replace('%unit', job_age_unit);
 					}
 					Dashboard.set_text({
-						js_sum_title: '<%[ Job status summary ]%>' + age_label,
-						bytes_files_title: '<%[ Job size and files per day ]%>' + age_label
+						js_sum_title: <%=BTranslate::js('Job status summary')%> + age_label,
+						bytes_files_title: <%=BTranslate::js('Job size and files per day')%> + age_label
 					});
 					Dashboard.update_all(Statistics);
 				}

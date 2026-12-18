@@ -371,7 +371,7 @@ const oBackupCoverageBox_<%=$this->ClientID%> = {
 		const columns = [
 			{
 				data: null,
-				defaultContent: '<button type="button" class="w3-button w3-blue" aria-label="<%[ Details ]%>"><i class="fa fa-angle-down"></i></button>',
+				defaultContent: $('<button type="button" class="w3-button w3-blue"><i class="fa fa-angle-down"></i></button>').attr('aria-label', <%=BTranslate::js('Details')%>)[0].outerHTML,
 				className: 'dtr-control',
 				orderable: false,
 				searchable: false
@@ -456,7 +456,7 @@ const oBackupCoverageBox_<%=$this->ClientID%> = {
 		const details = document.createElement('BUTTON');
 		details.className = 'w3-button w3-green';
 		details.type = 'button';
-		details.title = '<%[ Details ]%>';
+		details.title = <%=BTranslate::js('Details')%>;
 		const icon = document.createElement('I');
 		icon.className = 'fa fa-list-ul';
 		details.appendChild(icon);

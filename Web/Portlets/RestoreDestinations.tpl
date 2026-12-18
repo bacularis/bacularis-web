@@ -48,7 +48,7 @@ var oRestoreDestinationList = {
 	actions: [
 		{
 			action: 'remove',
-			label: '<%[ Remove ]%>',
+			label: <%=BTranslate::js('Remove')%>,
 			value: ['name', 'orgs'],
 			callback: <%=$this->RemoveRestoreDestinationsAction->ActiveControl->Javascript%>,
 			validate: function(selected) {
@@ -83,7 +83,7 @@ var oRestoreDestinationList = {
 					}
 					lines.push(line);
 				}
-				const msg = '<%[ The following restore destinations are used by restore tests and cannot be removed: %used_restore_destinations Please unassign these restore destinations from the restore tests and try removing them again. ]%>';
+				const msg = <%=BTranslate::js('The following restore destinations are used by restore tests and cannot be removed: %used_restore_destinations Please unassign these restore destinations from the restore tests and try removing them again.')%>;
 				const emsg = msg.replace('%used_restore_destinations', "\n\n" + lines.join("\n\n") + "\n\n");
 				oBulkActionsModal.set_error(emsg);
 				return false;
@@ -162,14 +162,14 @@ var oRestoreDestinationList = {
 				{
 					data: 'restore_mode',
 					render: (data, type, row) => {
-						let ret = '<%[ Prefixed path ]%>';
+						let ret = <%=BTranslate::js('Prefixed path')%>;
 						switch (data) {
 							case '<%=RestoreDestinationConfig::RESTORE_MODE_ORIGINAL_PATH%>': {
-								ret = '<%[ Original path ]%>';
+								ret = <%=BTranslate::js('Original path')%>;
 								break;
 							}
 							case '<%=RestoreDestinationConfig::RESTORE_MODE_PREFIXED_PATH%>': {
-								ret = '<%[ Prefixed path ]%>';
+								ret = <%=BTranslate::js('Prefixed path')%>;
 								break;
 							}
 						}
@@ -221,7 +221,7 @@ var oRestoreDestinationList = {
 						btn_edit.type = 'button';
 						const i_edit = document.createElement('I');
 						i_edit.className = 'fa fa-edit';
-						const label_edit = document.createTextNode(' <%[ Edit ]%>');
+						const label_edit = document.createTextNode(' ' + <%=BTranslate::js('Edit')%>);
 						btn_edit.appendChild(i_edit);
 						btn_edit.innerHTML += '&nbsp';
 						btn_edit.style.marginRight = '8px';
@@ -283,9 +283,9 @@ var oRestoreDestinationList = {
 					var ds = d;
 					if (column[0][0] == 7) { // Enabled column
 						if (d === '1') {
-							ds = '<%[ Enabled ]%>';
+							ds = <%=BTranslate::js('Enabled')%>;
 						} else if (d === '0') {
-							ds = '<%[ Disabled ]%>';
+							ds = <%=BTranslate::js('Disabled')%>;
 						}
 					}
 					if (column.search() == '^' + dtEscapeRegex(d) + '$' || ds) {
@@ -312,8 +312,8 @@ var oRestoreDestinationList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	}
 };

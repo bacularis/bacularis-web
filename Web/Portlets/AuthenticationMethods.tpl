@@ -115,7 +115,7 @@
 				</div>
 				<script>
 					function basic_auth_change_hash_alg(alg) {
-						var msg = '<%[ Requried support from web server side - e.g. %supported_web_server_list ]%>'
+						var msg = <%=BTranslate::js('Requried support from web server side - e.g. %supported_web_server_list')%>
 						var hash_alg_supp = {
 							'apr1-md5': [
 								'Apache',
@@ -128,17 +128,17 @@
 								'Nginx 1.3.13+'
 							],
 							'sha256': [
-								'<%[ Apache, Lighttpd and Nginx on most UNIX platforms ]%>',
+								<%=BTranslate::js('Apache, Lighttpd and Nginx on most UNIX platforms')%>,
 							],
 							'sha512': [
-								'<%[ Apache, Lighttpd and Nginx on most UNIX platforms ]%>',
+								<%=BTranslate::js('Apache, Lighttpd and Nginx on most UNIX platforms')%>,
 							],
 							'ssha1': [
 								'Nginx 1.0.3+'
 							],
 							'bcrypt': [
-								'<%[ Apache 2.4 with apr-util 1.5+ ]%>',
-								'<%[ Nginx on most UNIX platforms ]%>'
+								<%=BTranslate::js('Apache 2.4 with apr-util 1.5+')%>,
+								<%=BTranslate::js('Nginx on most UNIX platforms')%>
 							]
 						};
 						msg = msg.replace('%supported_web_server_list',  hash_alg_supp[alg].join(', '));
@@ -1043,7 +1043,7 @@ var oLocalUserSecurity = {
 var oBasicUserSecurity = {
 	ids: {},
 	name: 'basic',
-	table_title: '<%[ Basic user list ]%>',
+	table_title: <%=BTranslate::js('Basic user list')%>,
 	supported_fields: ['username'],
 	enabled: <%=$this->BasicAuth->Checked ? 'true' : 'false'%>,
 	init: function() {
@@ -1065,7 +1065,7 @@ var oLdapUserSecurity = {
 		auth_simple: 'authentication_method_ldap_auth_simple',
 	},
 	name: 'ldap',
-	table_title: '<%[ LDAP user list ]%>',
+	table_title: <%=BTranslate::js('LDAP user list')%>,
 	supported_fields: ['username', 'long_name', 'description', 'email'],
 	enabled: <%=$this->LdapAuth->Checked ? 'true' : 'false'%>,
 	init: function() {

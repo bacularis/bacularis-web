@@ -273,7 +273,7 @@ var oJobsOnVolumeList = {
 						var btn = document.createElement('BUTTON');
 						btn.className = 'w3-button w3-green';
 						btn.type = 'button';
-						btn.title = '<%[ Details ]%>';
+						btn.title = <%=BTranslate::js('Details')%>;
 						var i = document.createElement('I');
 						i.className = 'fa fa-list-ul';
 						btn.appendChild(i);

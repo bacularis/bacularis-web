@@ -131,8 +131,8 @@ var oJobTopFiles<%=$this->ClientID%> = {
 					data: 'fileindex',
 					render: (data, type, row) => {
 						let ret;
-						const saved = '<%[ saved ]%>';
-						const deleted = '<%[ deleted ]%>';
+						const saved = <%=BTranslate::js('saved')%>;
+						const deleted = <%=BTranslate::js('deleted')%>;
 						if (type === 'display') {
 							const span = document.createElement('SPAN');
 							span.classList.add('bold');
@@ -201,7 +201,7 @@ var oJobTopFiles<%=$this->ClientID%> = {
 		// set title
 		const header = document.getElementById(this.ids.file_list_modal_title);
 		const tops_mode = document.getElementById('<%=$this->FileListTops->ClientID%>');
-		const title = '<%[ Job top 10 files ]%>';
+		const title = <%=BTranslate::js('Job top 10 files')%>;
 		const subtitle = tops_mode.options[tops_mode.selectedIndex].textContent;
 		header.textContent = title + ' - ' + subtitle;
 

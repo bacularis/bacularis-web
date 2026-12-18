@@ -59,7 +59,7 @@ var oConfigList = {
 	actions: [
 		{
 			action: 'remove',
-			label: '<%[ Remove ]%>',
+			label: <%=BTranslate::js('Remove')%>,
 			value: 'name',
 			callback: <%=$this->RemoveConfigs->ActiveControl->Javascript%>,
 			validate: function(selected) {
@@ -70,7 +70,7 @@ var oConfigList = {
 					}
 				});
 				if (configs_in_use.length > 0) {
-					var emsg = '<%[ The following configs are used in patterns and cannot be deleted: %used_configs To delete them, please unassign these configs from patterns and try again. ]%>';
+					var emsg = <%=BTranslate::js('The following configs are used in patterns and cannot be deleted: %used_configs To delete them, please unassign these configs from patterns and try again.')%>;
 					emsg = emsg.replace('%used_configs', "\n\n" + configs_in_use.join("\n") + "\n\n");
 					oBulkActionsModal.set_error(emsg);
 					return false;
@@ -173,7 +173,7 @@ var oConfigList = {
 				{
 					data: 'in_pattern',
 					render: function(data, type, row) {
-						return (data.length > 0 ? '<%[ Yes ]%>' : '<%[ No ]%>');
+						return (data.length > 0 ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>);
 					}
 				},
 				{
@@ -194,7 +194,7 @@ var oConfigList = {
 						btn_edit.type = 'button';
 						const i_edit = document.createElement('I');
 						i_edit.className = 'fa fa-edit';
-						const label_edit = document.createTextNode(' <%[ Edit ]%>');
+						const label_edit = document.createTextNode(' ' + <%=BTranslate::js('Edit')%>);
 						btn_edit.appendChild(i_edit);
 						btn_edit.innerHTML += '&nbsp';
 						btn_edit.style.marginRight = '8px';
@@ -281,8 +281,8 @@ var oConfigList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	}
 };
@@ -586,7 +586,7 @@ var oPatternList = {
 	actions: [
 		{
 			action: 'remove',
-			label: '<%[ Remove ]%>',
+			label: <%=BTranslate::js('Remove')%>,
 			value: 'name',
 			callback: <%=$this->RemovePatterns->ActiveControl->Javascript%>
 		}
@@ -703,7 +703,7 @@ var oPatternList = {
 						btn_edit.type = 'button';
 						const i_edit = document.createElement('I');
 						i_edit.className = 'fa fa-edit';
-						const label_edit = document.createTextNode(' <%[ Edit ]%>');
+						const label_edit = document.createTextNode(' ' + <%=BTranslate::js('Edit')%>);
 						btn_edit.appendChild(i_edit);
 						btn_edit.innerHTML += '&nbsp';
 						btn_edit.style.marginRight = '8px';
@@ -780,8 +780,8 @@ var oPatternList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	}
 };
@@ -1027,7 +1027,7 @@ var oConstantList = {
 	actions: [
 		{
 			action: 'remove',
-			label: '<%[ Remove ]%>',
+			label: <%=BTranslate::js('Remove')%>,
 			value: 'name',
 			callback: <%=$this->RemoveConstants->ActiveControl->Javascript%>
 		}
@@ -1131,7 +1131,7 @@ var oConstantList = {
 						btn_edit.type = 'button';
 						const i_edit = document.createElement('I');
 						i_edit.className = 'fa fa-edit';
-						const label_edit = document.createTextNode(' <%[ Edit ]%>');
+						const label_edit = document.createTextNode(' ' + <%=BTranslate::js('Edit')%>);
 						btn_edit.appendChild(i_edit);
 						btn_edit.innerHTML += '&nbsp';
 						btn_edit.style.marginRight = '8px';
@@ -1196,8 +1196,8 @@ var oConstantList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	}
 };
@@ -1412,7 +1412,7 @@ var oVariableList = {
 	actions: [
 		{
 			action: 'remove',
-			label: '<%[ Remove ]%>',
+			label: <%=BTranslate::js('Remove')%>,
 			value: 'name',
 			callback: <%=$this->RemoveVariables->ActiveControl->Javascript%>
 		}
@@ -1516,7 +1516,7 @@ var oVariableList = {
 						btn_edit.type = 'button';
 						const i_edit = document.createElement('I');
 						i_edit.className = 'fa fa-edit';
-						const label_edit = document.createTextNode(' <%[ Edit ]%>');
+						const label_edit = document.createTextNode(' ' + <%=BTranslate::js('Edit')%>);
 						btn_edit.appendChild(i_edit);
 						btn_edit.innerHTML += '&nbsp';
 						btn_edit.style.marginRight = '8px';
@@ -1581,8 +1581,8 @@ var oVariableList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	}
 };

@@ -94,7 +94,7 @@ var oBaculaConfigResourceList<%=$this->ClientID%> = {
 				<prop:TrueTemplate>
 					{
 						action: 'apply_configs',
-						label: '<%[ Apply configs ]%>',
+						label: <%=BTranslate::js('Apply configs')%>,
 						value: 'Name',
 						before: function() {
 							const cb = () => {
@@ -228,7 +228,7 @@ var oBaculaConfigResourceList<%=$this->ClientID%> = {
 								edit_btn.type = 'button';
 								var i = document.createElement('I');
 								i.className = 'fa fa-edit';
-								var label = document.createTextNode(' <%[ Edit ]%>');
+								var label = document.createTextNode(' ' + <%=BTranslate::js('Edit')%>);
 								edit_btn.appendChild(i);
 								edit_btn.innerHTML += '&nbsp';
 								edit_btn.appendChild(label);
@@ -241,7 +241,7 @@ var oBaculaConfigResourceList<%=$this->ClientID%> = {
 								del_btn.type = 'button';
 								var i = document.createElement('I');
 								i.className = 'fa fa-trash-alt';
-								var label = document.createTextNode(' <%[ Delete ]%>');
+								var label = document.createTextNode(' ' + <%=BTranslate::js('Delete')%>);
 								del_btn.appendChild(i);
 								del_btn.innerHTML += '&nbsp';
 								del_btn.appendChild(label);
@@ -282,8 +282,8 @@ var oBaculaConfigResourceList<%=$this->ClientID%> = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	}
 };

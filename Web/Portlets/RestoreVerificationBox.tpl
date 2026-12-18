@@ -138,35 +138,35 @@ const oRestoreVerificationBox_<%=$this->ClientID%> = {
 		details_notice: '<%=$this->ClientID%>_details_notice'
 	},
 	labels: {
-		latest_passed: '<%[ Latest point passed ]%>',
-		latest_warning: '<%[ Latest point passed with warnings ]%>',
-		latest_failed: '<%[ Latest point failed ]%>',
-		older_tested: '<%[ Older point tested ]%>',
-		no_tests: '<%[ No tests found ]%>',
-		no_points: '<%[ No backup points ]%>',
-		unknown: '<%[ Unknown ]%>',
-		passed: '<%[ Passed ]%>',
-		completed_with_warnings: '<%[ Completed with warnings ]%>',
-		failed: '<%[ Failed ]%>',
-		failed_restore: '<%[ Failed during restore ]%>',
-		failed_verify: '<%[ Failed during verification ]%>',
-		method_rules: '<%[ Rule-based verification ]%>',
-		method_verify: '<%[ Native Bacula Verify job ]%>',
-		scope_entire: '<%[ Entire backup restore point ]%>',
-		scope_paths: '<%[ All paths from verification rules ]%>',
-		scope_random: '<%[ Random paths from verification rules ]%>',
-		scope_single: '<%[ Single backup ]%>',
-		fraction: '<%[ %d of %d jobs with backup points ]%>',
-		scope: '<%[ Backup point status is known for %d of %d eligible jobs. ]%>',
-		unconfirmed: '<%[ Eligibility could not be confirmed for %d backup jobs because client data is unavailable. ]%>',
-		details_limited: '<%[ Showing %d of %d backup jobs. ]%>',
-		context_changed: '<%[ API host or Director changed. Reload this page. ]%>',
-		unknown_history: '<%[ Historical verification result could not be determined. ]%>',
-		unknown_source: '<%[ Source backup metadata is unavailable. ]%>',
-		unknown_chronology: '<%[ Backup point chronology could not be determined. ]%>',
-		unknown_load: '<%[ Restore verification history could not be loaded. ]%>',
-		unknown_procedure: '<%[ The verification procedure has not produced a conclusive result. ]%>',
-		latest_known: '<%[ Latest known result among confirmed older backup points. More recent results may be unavailable. ]%>'
+		latest_passed: <%=BTranslate::js('Latest point passed')%>,
+		latest_warning: <%=BTranslate::js('Latest point passed with warnings')%>,
+		latest_failed: <%=BTranslate::js('Latest point failed')%>,
+		older_tested: <%=BTranslate::js('Older point tested')%>,
+		no_tests: <%=BTranslate::js('No tests found')%>,
+		no_points: <%=BTranslate::js('No backup points')%>,
+		unknown: <%=BTranslate::js('Unknown')%>,
+		passed: <%=BTranslate::js('Passed')%>,
+		completed_with_warnings: <%=BTranslate::js('Completed with warnings')%>,
+		failed: <%=BTranslate::js('Failed')%>,
+		failed_restore: <%=BTranslate::js('Failed during restore')%>,
+		failed_verify: <%=BTranslate::js('Failed during verification')%>,
+		method_rules: <%=BTranslate::js('Rule-based verification')%>,
+		method_verify: <%=BTranslate::js('Native Bacula Verify job')%>,
+		scope_entire: <%=BTranslate::js('Entire backup restore point')%>,
+		scope_paths: <%=BTranslate::js('All paths from verification rules')%>,
+		scope_random: <%=BTranslate::js('Random paths from verification rules')%>,
+		scope_single: <%=BTranslate::js('Single backup')%>,
+		fraction: <%=BTranslate::js('%d of %d jobs with backup points')%>,
+		scope: <%=BTranslate::js('Backup point status is known for %d of %d eligible jobs.')%>,
+		unconfirmed: <%=BTranslate::js('Eligibility could not be confirmed for %d backup jobs because client data is unavailable.')%>,
+		details_limited: <%=BTranslate::js('Showing %d of %d backup jobs.')%>,
+		context_changed: <%=BTranslate::js('API host or Director changed. Reload this page.')%>,
+		unknown_history: <%=BTranslate::js('Historical verification result could not be determined.')%>,
+		unknown_source: <%=BTranslate::js('Source backup metadata is unavailable.')%>,
+		unknown_chronology: <%=BTranslate::js('Backup point chronology could not be determined.')%>,
+		unknown_load: <%=BTranslate::js('Restore verification history could not be loaded.')%>,
+		unknown_procedure: <%=BTranslate::js('The verification procedure has not produced a conclusive result.')%>,
+		latest_known: <%=BTranslate::js('Latest known result among confirmed older backup points. More recent results may be unavailable.')%>
 	},
 	colors: {
 		latest_passed: 'w3-success', latest_warning: 'w3-orange', latest_failed: 'w3-red',
@@ -212,7 +212,7 @@ const oRestoreVerificationBox_<%=$this->ClientID%> = {
 	analyze: function() {
 		const index = oJobCatalog.index_history(this.data.latest);
 		if (!index.ready || !Array.isArray(this.data.jobs) || !Array.isArray(this.data.older)) {
-			this.error('<%[ Unable to load latest backup points. ]%>');
+			this.error(<%=BTranslate::js('Unable to load latest backup points.')%>);
 			return false;
 		}
 		const older = new Map();
@@ -516,7 +516,7 @@ const oRestoreVerificationBox_<%=$this->ClientID%> = {
 			columns: [
 				{
 					data: null,
-					defaultContent: '<button type="button" class="w3-button w3-blue" aria-label="<%[ Details ]%>"><i class="fa fa-angle-down"></i></button>',
+					defaultContent: $('<button type="button" class="w3-button w3-blue"><i class="fa fa-angle-down"></i></button>').attr('aria-label', <%=BTranslate::js('Details')%>)[0].outerHTML,
 					className: 'dtr-control', orderable: false, searchable: false
 				},
 				{

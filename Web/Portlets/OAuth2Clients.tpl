@@ -40,7 +40,7 @@ var oOAuth2ClientList = {
 	actions: [
 		{
 			action: 'remove',
-			label: '<%[ Remove ]%>',
+			label: <%=BTranslate::js('Remove')%>,
 			value: 'client_id',
 			callback: <%=$this->RemoveOAuth2ClientsAction->ActiveControl->Javascript%>
 		}
@@ -146,7 +146,7 @@ var oOAuth2ClientList = {
 						btn_edit.type = 'button';
 						var i_edit = document.createElement('I');
 						i_edit.className = 'fa fa-edit';
-						var label_edit = document.createTextNode(' <%[ Edit ]%>');
+						var label_edit = document.createTextNode(' ' + <%=BTranslate::js('Edit')%>);
 						btn_edit.appendChild(i_edit);
 						btn_edit.innerHTML += '&nbsp';
 						btn_edit.style.marginRight = '8px';
@@ -189,8 +189,8 @@ var oOAuth2ClientList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	}
 };

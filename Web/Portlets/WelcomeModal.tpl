@@ -118,28 +118,28 @@ const oGuidedTour = {
 	steps: [
 		{
 			id: 'dashboard_btn',
-			title: '<%[ Dashboard ]%>',
-			desc: '<%[ This is the main overview of your Bacula environment. ]%><br /><%[ Check system status, recent jobs, and potential issues at a glance. ]%>'
+			title: <%=BTranslate::js('Dashboard')%>,
+			desc: [<%=BTranslate::js('This is the main overview of your Bacula environment.')%>, <%=BTranslate::js('Check system status, recent jobs, and potential issues at a glance.')%>], separator: '<br />'
 		},
 		{
 			id: 'jobs_btn',
-			title: '<%[ Jobs ]%>',
-			desc: '<%[ Here you can browse all backup jobs, review their status, and inspect detailed logs. ]%>'
+			title: <%=BTranslate::js('Jobs')%>,
+			desc: [<%=BTranslate::js('Here you can browse all backup jobs, review their status, and inspect detailed logs.')%>]
 		},
 		{
 			id: 'msg_envelope',
-			title: '<%[ Messages ]%>',
-			desc: '<%[ View Bacula messages, warnings, and errors. ]%> <%[ This is usually the first place to check when something goes wrong. ]%>'
+			title: <%=BTranslate::js('Messages')%>,
+			desc: [<%=BTranslate::js('View Bacula messages, warnings, and errors.')%>, <%=BTranslate::js('This is usually the first place to check when something goes wrong.')%>], separator: ' '
 		},
 		{
 			id: 'restore_btn',
-			title: '<%[ Restore ]%>',
-			desc: '<%[ Explore the restore workflow and browse available backups. ]%> <%[ No data will be restored until you explicitly confirm the operation. ]%>'
+			title: <%=BTranslate::js('Restore')%>,
+			desc: [<%=BTranslate::js('Explore the restore workflow and browse available backups.')%>, <%=BTranslate::js('No data will be restored until you explicitly confirm the operation.')%>], separator: ' '
 		},
 		{
 			id: 'security_btn',
-			title: '<%[ Settings ]%>',
-			desc: '<%[ Manage users, access permissions, and advanced security options. ]%>'
+			title: <%=BTranslate::js('Settings')%>,
+			desc: [<%=BTranslate::js('Manage users, access permissions, and advanced security options.')%>]
 		}
 	],
 	start_tour: function() {
@@ -158,7 +158,7 @@ const oGuidedTour = {
 		if (step) {
 			const is_visible = $('#' + step.id).is(':visible');
 			if (is_visible) {
-				this.show_tip(step.id, step.title, step.desc);
+				this.show_tip(step);
 			} else {
 				if (is_next) {
 					this.step(step_number + 1);
@@ -170,9 +170,14 @@ const oGuidedTour = {
 			this.end_tour();
 		}
 	},
-	show_tip: function(id, title, desc) {
+	show_tip: function(step) {
+		const desc = step.desc.map(function(text) {
+			const span = document.createElement('span');
+			span.textContent = text;
+			return span.innerHTML;
+		}).join(step.separator || ' ');
 		const desc_wb = desc + this.get_btns(this.current_step).outerHTML;
-		this.current_tip = showTip('#' + id, title, desc_wb, this.tip_opts);
+		this.current_tip = showTip('#' + step.id, step.title, desc_wb, this.tip_opts);
 	},
 	hide_tip: function() {
 		if (this.current_tip) {
@@ -187,19 +192,19 @@ const oGuidedTour = {
 		const container = document.createElement('DIV');
 		container.classList.add('w3-right', 'w3-padding');
 		if (step_number < this.steps.length) {
-			const end_btn = this.get_btn(0, '<%[ End ]%>');
+			const end_btn = this.get_btn(0, <%=BTranslate::js('End')%>);
 			container.appendChild(end_btn);
 		}
 		if (step_number > 1) {
-			const prev_btn = this.get_btn(step_number - 1, '<%[ Prev ]%>');
+			const prev_btn = this.get_btn(step_number - 1, <%=BTranslate::js('Prev')%>);
 			container.appendChild(prev_btn);
 		}
 		if (step_number < this.steps.length) {
-			const next_btn = this.get_btn(step_number + 1, '<%[ Next ]%>');
+			const next_btn = this.get_btn(step_number + 1, <%=BTranslate::js('Next')%>);
 			container.appendChild(next_btn);
 		}
 		if (step_number >= this.steps.length) {
-			const finish_btn = this.get_btn(step_number + 1, '<%[ Finish ]%>');
+			const finish_btn = this.get_btn(step_number + 1, <%=BTranslate::js('Finish')%>);
 			container.appendChild(finish_btn);
 		}
 		return container;

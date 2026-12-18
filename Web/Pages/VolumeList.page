@@ -168,7 +168,7 @@ var oVolumeList = {
 	actions: [
 		{
 			action: 'set_vol_status',
-			label: '<%[ Set vol. status ]%>',
+			label: <%=BTranslate::js('Set vol. status')%>,
 			value: 'mediaid',
 			before: function() {
 				const cb = () => {
@@ -183,7 +183,7 @@ var oVolumeList = {
 		},
 		{
 			action: 'set_vol_pool',
-			label: '<%[ Set vol. pool ]%>',
+			label: <%=BTranslate::js('Set vol. pool')%>,
 			value: 'mediaid',
 			before: function() {
 				const cb = () => {
@@ -198,7 +198,7 @@ var oVolumeList = {
 		},
 		{
 			action: 'set_vol_retention',
-			label: '<%[ Set vol. retention ]%>',
+			label: <%=BTranslate::js('Set vol. retention')%>,
 			value: 'mediaid',
 			before: function() {
 				const cb = () => {
@@ -213,7 +213,7 @@ var oVolumeList = {
 		},
 		{
 			action: 'set_vol_use_duration',
-			label: '<%[ Set vol. use duration ]%>',
+			label: <%=BTranslate::js('Set vol. use duration')%>,
 			value: 'mediaid',
 			before: function() {
 				const cb = () => {
@@ -228,43 +228,43 @@ var oVolumeList = {
 		},
 		{
 			action: 'enable_recycle',
-			label: '<%[ Enable recycle flag ]%>',
+			label: <%=BTranslate::js('Enable recycle flag')%>,
 			value: 'mediaid',
 			callback: <%=$this->EnableVolumeRecycleAction->ActiveControl->Javascript%>
 		},
 		{
 			action: 'disable_recycle',
-			label: '<%[ Disable recycle flag ]%>',
+			label: <%=BTranslate::js('Disable recycle flag')%>,
 			value: 'mediaid',
 			callback: <%=$this->DisableVolumeRecycleAction->ActiveControl->Javascript%>
 		},
 		{
 			action: 'enable_inchanger',
-			label: '<%[ Enable inchanger flag ]%>',
+			label: <%=BTranslate::js('Enable inchanger flag')%>,
 			value: 'mediaid',
 			callback: <%=$this->EnableVolumeInChangerAction->ActiveControl->Javascript%>
 		},
 		{
 			action: 'disable_inchanger',
-			label: '<%[ Disable inchanger flag ]%>',
+			label: <%=BTranslate::js('Disable inchanger flag')%>,
 			value: 'mediaid',
 			callback: <%=$this->DisableVolumeInChangerAction->ActiveControl->Javascript%>
 		},
 		{
 			action: 'enable_enabled',
-			label: '<%[ Enable volume ]%>',
+			label: <%=BTranslate::js('Enable volume')%>,
 			value: 'mediaid',
 			callback: <%=$this->EnableVolumeEnabledAction->ActiveControl->Javascript%>
 		},
 		{
 			action: 'disable_enabled',
-			label: '<%[ Disable volume ]%>',
+			label: <%=BTranslate::js('Disable volume')%>,
 			value: 'mediaid',
 			callback: <%=$this->DisableVolumeEnabledAction->ActiveControl->Javascript%>
 		},
 		{
 			action: 'prune',
-			label: '<%[ Prune ]%>',
+			label: <%=BTranslate::js('Prune')%>,
 			value: 'mediaid',
 			callback: <%=$this->PruneVolumesAction->ActiveControl->Javascript%>,
 			before: function() {
@@ -273,7 +273,7 @@ var oVolumeList = {
 		},
 		{
 			action: 'purge',
-			label: '<%[ Purge ]%>',
+			label: <%=BTranslate::js('Purge')%>,
 			value: 'mediaid',
 			callback: <%=$this->PurgeVolumesAction->ActiveControl->Javascript%>,
 			before: function() {
@@ -282,7 +282,7 @@ var oVolumeList = {
 		},
 		{
 			action: 'delete',
-			label: '<%[ Delete ]%>',
+			label: <%=BTranslate::js('Delete')%>,
 			value: 'mediaid',
 			callback: <%=$this->DeleteVolumesAction->ActiveControl->Javascript%>,
 			before: function() {
@@ -405,7 +405,7 @@ var oVolumeList = {
 				{
 					data: 'inchanger',
 					render: function(data, type, row) {
-						return (data === 1) ? '<%[ Yes ]%>' : '<%[ No ]%>';
+						return (data === 1) ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>;
 					}
 				},
 				{
@@ -425,14 +425,14 @@ var oVolumeList = {
 				{
 					data: 'enabled',
 					render: function(data, type, row) {
-						return (data === 1) ? '<%[ Yes ]%>' : '<%[ No ]%>';
+						return (data === 1) ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>;
 					},
 					visible: false
 				},
 				{
 					data: 'recycle',
 					render: function(data, type, row) {
-						return (data === 1) ? '<%[ Yes ]%>' : '<%[ No ]%>';
+						return (data === 1) ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>;
 					},
 					visible: false
 				},
@@ -540,7 +540,7 @@ var oVolumeList = {
 				{
 					data: 'actiononpurge',
 					render: function(data, type, row) {
-						return (data === 1) ? '<%[ Yes ]%>' : '<%[ No ]%>';
+						return (data === 1) ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>;
 					},
 					visible: false
 				},
@@ -649,7 +649,7 @@ var oVolumeList = {
 						let ret = data;
 						if (row.expiresin != null) {
 							if (row.expiresin < 0 && type == 'display' || type == 'filter') {
-								ret = '<%[ Expired ]%>';
+								ret = <%=BTranslate::js('Expired')%>;
 							} else {
 								ret = render_time_duration(data, type, row);
 							}
@@ -690,7 +690,7 @@ var oVolumeList = {
 							const quick_edit = document.createElement('BUTTON');
 							quick_edit.className = 'w3-button w3-green';
 							quick_edit.type = 'button';
-							quick_edit.title = '<%[ Quick edit ]%>';
+							quick_edit.title = <%=BTranslate::js('Quick edit')%>;
 							quick_edit.style.marginRight = '4px';
 							i = document.createElement('I');
 							i.className = 'fa fa-edit';
@@ -704,7 +704,7 @@ var oVolumeList = {
 							const jobs_on_volume = document.createElement('BUTTON');
 							jobs_on_volume.className = 'w3-button w3-green';
 							jobs_on_volume.type = 'button';
-							jobs_on_volume.title = '<%[ Volume job list ]%>';
+							jobs_on_volume.title = <%=BTranslate::js('Volume job list')%>;
 							i = document.createElement('I');
 							i.className = 'fa fa-check';
 							jobs_on_volume.style.marginRight = '4px';
@@ -717,7 +717,7 @@ var oVolumeList = {
 						const details = document.createElement('BUTTON');
 						details.className = 'w3-button w3-green';
 						details.type = 'button';
-						details.title = '<%[ Details ]%>';
+						details.title = <%=BTranslate::js('Details')%>;
 						i = document.createElement('I');
 						i.className = 'fa fa-list-ul';
 						details.appendChild(i);
@@ -800,8 +800,8 @@ var oVolumeList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	},
 	set_filters: function(params) {

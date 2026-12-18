@@ -72,82 +72,82 @@
 	MonitorParams = {jobs: null};
 	var graph_lang = {
 		job_size: {
-			graph_title: '<%[ Graph: ]%> <%[ Job size / Time ]%>',
-			xaxis_title: '<%[ Time ]%>',
-			yaxis_title: '<%[ Job size ]%>'
+			graph_title: <%=BTranslate::js('Graph:')%> + ' ' + <%=BTranslate::js('Job size / Time')%>,
+			xaxis_title: <%=BTranslate::js('Time')%>,
+			yaxis_title: <%=BTranslate::js('Job size')%>
 		},
 		job_size_per_hour: {
-			graph_title: '<%[ Graph: ]%> <%[ Job size / Hour ]%>',
-			xaxis_title: '<%[ Hours ]%>',
-			yaxis_title: '<%[ Job size ]%>'
+			graph_title: <%=BTranslate::js('Graph:')%> + ' ' + <%=BTranslate::js('Job size / Hour')%>,
+			xaxis_title: <%=BTranslate::js('Hours')%>,
+			yaxis_title: <%=BTranslate::js('Job size')%>
 		},
 		job_size_per_day: {
-			graph_title: '<%[ Graph: ]%> <%[ Job size / Day ]%>',
-			xaxis_title: '<%[ Days ]%>',
-			yaxis_title: '<%[ Job size ]%>'
+			graph_title: <%=BTranslate::js('Graph:')%> + ' ' + <%=BTranslate::js('Job size / Day')%>,
+			xaxis_title: <%=BTranslate::js('Days')%>,
+			yaxis_title: <%=BTranslate::js('Job size')%>
 		},
 		avg_job_size_per_hour: {
-			graph_title: '<%[ Graph: ]%> <%[ Average job size / Hour ]%>',
-			xaxis_title: '<%[ Hours ]%>',
-			yaxis_title: '<%[ Job size ]%>'
+			graph_title: <%=BTranslate::js('Graph:')%> + ' ' + <%=BTranslate::js('Average job size / Hour')%>,
+			xaxis_title: <%=BTranslate::js('Hours')%>,
+			yaxis_title: <%=BTranslate::js('Job size')%>
 		},
 		avg_job_size_per_day: {
-			graph_title: '<%[ Graph: ]%> <%[ Average job size / Day ]%>',
-			xaxis_title: '<%[ Days ]%>',
-			yaxis_title: '<%[ Job size ]%>'
+			graph_title: <%=BTranslate::js('Graph:')%> + ' ' + <%=BTranslate::js('Average job size / Day')%>,
+			xaxis_title: <%=BTranslate::js('Days')%>,
+			yaxis_title: <%=BTranslate::js('Job size')%>
 		},
 		job_files: {
-			graph_title: '<%[ Graph: ]%> <%[ Job files / Time ]%>',
-			xaxis_title: '<%[ Time ]%>',
-			yaxis_title: '<%[ Files count ]%>'
+			graph_title: <%=BTranslate::js('Graph:')%> + ' ' + <%=BTranslate::js('Job files / Time')%>,
+			xaxis_title: <%=BTranslate::js('Time')%>,
+			yaxis_title: <%=BTranslate::js('Files count')%>
 		},
 		job_files_per_hour: {
-			graph_title: '<%[ Graph: ]%> <%[ Job files / Hour ]%>',
-			xaxis_title: '<%[ Hours ]%>',
-			yaxis_title: '<%[ Files count ]%>'
+			graph_title: <%=BTranslate::js('Graph:')%> + ' ' + <%=BTranslate::js('Job files / Hour')%>,
+			xaxis_title: <%=BTranslate::js('Hours')%>,
+			yaxis_title: <%=BTranslate::js('Files count')%>
 		},
 		job_files_per_day: {
-			graph_title: '<%[ Graph: ]%> <%[ Job files / Day ]%>',
-			xaxis_title: '<%[ Days ]%>',
-			yaxis_title: '<%[ Files count ]%>'
+			graph_title: <%=BTranslate::js('Graph:')%> + ' ' + <%=BTranslate::js('Job files / Day')%>,
+			xaxis_title: <%=BTranslate::js('Days')%>,
+			yaxis_title: <%=BTranslate::js('Files count')%>
 		},
 		avg_job_files_per_hour: {
-			graph_title: '<%[ Graph: ]%> <%[ Average job files / Hour ]%>',
-			xaxis_title: '<%[ Hours ]%>',
-			yaxis_title: '<%[ Files count ]%>'
+			graph_title: <%=BTranslate::js('Graph:')%> + ' ' + <%=BTranslate::js('Average job files / Hour')%>,
+			xaxis_title: <%=BTranslate::js('Hours')%>,
+			yaxis_title: <%=BTranslate::js('Files count')%>
 		},
 		avg_job_files_per_day: {
-			graph_title: '<%[ Graph: ]%> <%[ Average job files / Day ]%>',
-			xaxis_title: '<%[ Days ]%>',
-			yaxis_title: '<%[ Files count ]%>'
+			graph_title: <%=BTranslate::js('Graph:')%> + ' ' + <%=BTranslate::js('Average job files / Day')%>,
+			xaxis_title: <%=BTranslate::js('Days')%>,
+			yaxis_title: <%=BTranslate::js('Files count')%>
 		},
 		job_count_per_hour: {
-			graph_title: '<%[ Graph: ]%> <%[ Job count / Hour ]%>',
-			xaxis_title: '<%[ Hours ]%>',
-			yaxis_title: '<%[ Job count ]%>'
+			graph_title: <%=BTranslate::js('Graph:')%> + ' ' + <%=BTranslate::js('Job count / Hour')%>,
+			xaxis_title: <%=BTranslate::js('Hours')%>,
+			yaxis_title: <%=BTranslate::js('Job count')%>
 		},
 		job_count_per_day: {
-			graph_title: '<%[ Graph: ]%> <%[ Job count / Day ]%>',
-			xaxis_title: '<%[ Days ]%>',
-			yaxis_title: '<%[ Job count ]%>'
+			graph_title: <%=BTranslate::js('Graph:')%> + ' ' + <%=BTranslate::js('Job count / Day')%>,
+			xaxis_title: <%=BTranslate::js('Days')%>,
+			yaxis_title: <%=BTranslate::js('Job count')%>
 		},
 		job_duration: {
-			graph_title: '<%[ Graph: ]%> <%[ Jobs duration / Time ]%>',
-			xaxis_title: '<%[ Time ]%>',
-			yaxis_title: '<%[ Duration ]%>'
+			graph_title: <%=BTranslate::js('Graph:')%> + ' ' + <%=BTranslate::js('Jobs duration / Time')%>,
+			xaxis_title: <%=BTranslate::js('Time')%>,
+			yaxis_title: <%=BTranslate::js('Duration')%>
 		},
 		avg_job_speed: {
-			graph_title: '<%[ Graph: ]%> <%[ Average job speed / Time ]%>',
-			xaxis_title: '<%[ Time ]%>',
-			yaxis_title: '<%[ Job speed ]%>'
+			graph_title: <%=BTranslate::js('Graph:')%> + ' ' + <%=BTranslate::js('Average job speed / Time')%>,
+			xaxis_title: <%=BTranslate::js('Time')%>,
+			yaxis_title: <%=BTranslate::js('Job speed')%>
 		},
 		job_status_per_day: {
-			graph_title: '<%[ Graph: ]%> <%[ Jobs status / Day ]%>',
-			xaxis_title: '<%[ Time ]%>',
-			yaxis_title: '<%[ Jobs count ]%>'
+			graph_title: <%=BTranslate::js('Graph:')%> + ' ' + <%=BTranslate::js('Jobs status / Day')%>,
+			xaxis_title: <%=BTranslate::js('Time')%>,
+			yaxis_title: <%=BTranslate::js('Jobs count')%>
 		},
 		filters: {
-			custom_time_range: '<%[ Custom time range ]%>'
+			custom_time_range: <%=BTranslate::js('Custom time range')%>
 		}
 	};
 	var oGraph;

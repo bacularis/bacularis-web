@@ -390,27 +390,27 @@ var oGraphicalStorageStatus = {
 	},
 	filters: {
 		name: {
-			label: '<%[ Device: ]%>',
-			init_item: '<%[ All devices ]%>',
+			label: <%=BTranslate::js('Device:')%>,
+			init_item: <%=BTranslate::js('All devices')%>,
 			val: null
 		},
 		type: {
-			label: '<%[ Device type: ]%>',
-			init_item: "<%[ All device types ]%>",
+			label: <%=BTranslate::js('Device type:')%>,
+			init_item: <%=BTranslate::js('All device types')%>,
 			val: null
 		},
 		media_type: {
-			label: '<%[ Media type: ]%>',
-			init_item: '<%[ All media types ]%>',
+			label: <%=BTranslate::js('Media type:')%>,
+			init_item: <%=BTranslate::js('All media types')%>,
 			val: null
 		},
 		status: {
-			label: '<%[ Status: ]%>',
-			init_item: '<%[ All statuses ]%>',
+			label: <%=BTranslate::js('Status:')%>,
+			init_item: <%=BTranslate::js('All statuses')%>,
 			val: null,
 			items: {
-				running: "<%[ running ]%>",
-				idle: '<%[ idle ]%>'
+				running: <%=BTranslate::js('running')%>,
+				idle: <%=BTranslate::js('idle')%>
 			},
 			change: function(value) {
 				// clear all devices
@@ -469,19 +469,19 @@ var oGraphicalStorageStatus = {
 				img.addEventListener('mouseover', () => {
 					const warning = document.createElement('DIV');
 					const message = document.createElement('SPAN');
-					message.textContent = '<%[ Storage Daemon version should be the same as the Director version. ]%>';
+					message.textContent = <%=BTranslate::js('Storage Daemon version should be the same as the Director version.')%>;
 					const desc = document.createElement('P');
-					desc.textContent = '<%[ Current components ]%>:';
+					desc.textContent = <%=BTranslate::js('Current components')%> + ':';
 					const details = document.createElement('UL');
 					details.style.margin = '12px 0 4px 0';
 					const serv_ver = document.createElement('LI');
-					serv_ver.textContent = '<%[ Director version ]%>: ' + [
+					serv_ver.textContent = <%=BTranslate::js('Director version')%> + ': ' + [
 						self.dir_version.major,
 						self.dir_version.minor,
 						self.dir_version.release
 					].join('.');
 					const sd_ver = document.createElement('LI');
-					sd_ver.textContent = '<%[ Storage Daemon version ]%>: ' + [
+					sd_ver.textContent = <%=BTranslate::js('Storage Daemon version')%> + ': ' + [
 						sdv.major,
 						sdv.minor,
 						sdv.release
@@ -493,7 +493,7 @@ var oGraphicalStorageStatus = {
 					warning.appendChild(desc);
 					warning.appendChild(details);
 
-					showTip(img, '<%[ Possible compatibility issue ]%>', warning.outerHTML, {
+					showTip(img, <%=BTranslate::js('Possible compatibility issue')%>, warning.outerHTML, {
 						offset: [-55, 0],
 						tipJoint: 'right middle'
 					});
@@ -555,10 +555,10 @@ var oGraphicalStorageStatus = {
 			img.className = 'fa';
 			if (value == 1) {
 				img.className += ' fa-check';
-				img.title = '<%[ Yes ]%>';
+				img.title = <%=BTranslate::js('Yes')%>;
 			} else {
 				img.className += ' fa-minus';
-				img.title = '<%[ No ]%>';
+				img.title = <%=BTranslate::js('No')%>;
 			}
 			return img;
 		},
@@ -802,13 +802,13 @@ var oGraphicalStorageStatus = {
 		header.className = this.css.device_columns;
 		var device = document.createElement('DIV');
 		device.className = 'w3-container w3-cell w3-mobile';
-		device.textContent = '<%[ Device ]%>';
+		device.textContent = <%=BTranslate::js('Device')%>;
 		var status = document.createElement('DIV');
-		status.textContent = '<%[ Status ]%>';
+		status.textContent = <%=BTranslate::js('Status')%>;
 		var dev_type = document.createElement('DIV');
-		dev_type.textContent = '<%[ Device type ]%>';
+		dev_type.textContent = <%=BTranslate::js('Device type')%>;
 		var media_type = document.createElement('DIV');
-		media_type.textContent = '<%[ Media type ]%>';
+		media_type.textContent = <%=BTranslate::js('Media type')%>;
 		header.appendChild(device);
 		header.appendChild(status);
 		header.appendChild(dev_type);
@@ -825,7 +825,7 @@ var oGraphicalStorageStatus = {
 		var ach_container = document.createElement('DIV');
 		ach_container.setAttribute('rel', 'ach_' + device.autochanger);
 		var ach_label = document.createElement('H4');
-		ach_label.textContent = '<%[ Autochanger: ]%> ' + device.autochanger;
+		ach_label.textContent = <%=BTranslate::js('Autochanger:')%> + ' ' + device.autochanger;
 		ach_container.appendChild(ach_label);
 		var ach_info = document.createElement('DIV');
 		ach_info.setAttribute('rel', 'ach_info_' + device.autochanger);
@@ -836,8 +836,8 @@ var oGraphicalStorageStatus = {
 			var ach_num_jobs = document.createElement('SPAN');
 			var ach_max_jobs = document.createElement('SPAN');
 			var ach_sep = document.createTextNode(' / ');
-			var maxjobs = info.maxjobs == 0 ? '<%[ unlimited ]%>' : info.maxjobs;
-			ach_jobs_label.textContent = "<%[ Running jobs: ]%> ";
+			var maxjobs = info.maxjobs == 0 ? <%=BTranslate::js('unlimited')%> : info.maxjobs;
+			ach_jobs_label.textContent = <%=BTranslate::js('Running jobs:')%> + " ";
 			ach_num_jobs.textContent = ' ' + info.numjobs;
 			ach_max_jobs.textContent = maxjobs;
 			ach_info.appendChild(ach_jobs_label);
@@ -866,7 +866,7 @@ var oGraphicalStorageStatus = {
 		var sd_container = document.createElement('DIV');
 		sd_container.setAttribute('rel', 'single_devices');
 		var sd_label = document.createElement('H4');
-		sd_label.textContent = '<%[ Single devices ]%>';
+		sd_label.textContent = <%=BTranslate::js('Single devices')%>;
 		sd_container.appendChild(sd_label);
 		devices_el.appendChild(sd_container);
 		var device_headers = this.get_device_headers();
@@ -912,7 +912,7 @@ var oGraphicalStorageStatus = {
 		dev_label.appendChild(dev_arrow_img);
 		var dev_label_colinfo = document.createElement('SPAN');
 		dev_label_colinfo.className = this.css.device_colinfo;
-		dev_label_colinfo.innerHTML = '<%[ Device ]%>: &nbsp;';
+		dev_label_colinfo.textContent = <%=BTranslate::js('Device')%> + ': \u00A0';
 		dev_label.appendChild(dev_label_colinfo);
 		var dev_label_txt = document.createTextNode(' ' + device.name);
 		dev_label.appendChild(dev_label_txt);
@@ -924,15 +924,15 @@ var oGraphicalStorageStatus = {
 		var dev_running_img = document.createElement('I');
 		var dev_running_colinfo = document.createElement('SPAN');
 		dev_running_colinfo.className = this.css.device_colinfo;
-		dev_running_colinfo.innerHTML = '<%[ Status ]%>: &nbsp;';
+		dev_running_colinfo.textContent = <%=BTranslate::js('Status')%> + ': \u00A0';
 		var dev_running_desc = document.createElement('SPAN');
 		var dev_running_jobs_len = dev_running_jobs.length;
 		if (dev_running_jobs_len > 0) {
 			dev_running_img.className = 'fas fa-cog fa-spin';
-			dev_running_desc.innerHTML = "&nbsp; <%[ running ]%> (" + dev_running_jobs_len + ')';
+			dev_running_desc.textContent = "\u00A0 " + <%=BTranslate::js('running')%> + " (" + dev_running_jobs_len + ')';
 		} else {
 			dev_running_img.className = 'fas fa-minus';
-			dev_running_desc.innerHTML = '&nbsp; <%[ idle ]%>';
+			dev_running_desc.textContent = '\u00A0 ' + <%=BTranslate::js('idle')%>;
 		}
 		dev_running.appendChild(dev_running_colinfo);
 		dev_running.appendChild(dev_running_img);
@@ -953,7 +953,7 @@ var oGraphicalStorageStatus = {
 		dev_type.className = 'w3-container w3-cell w3-mobile w3-center';
 		var dev_type_colinfo = document.createElement('SPAN');
 		dev_type_colinfo.className = this.css.device_colinfo;
-		dev_type_colinfo.innerHTML = '<%[ Device type ]%>: &nbsp;';
+		dev_type_colinfo.textContent = <%=BTranslate::js('Device type')%> + ': \u00A0';
 		dev_type_icon = document.createElement('I');
 		switch (device.type) {
 			case 'Tape': {
@@ -984,7 +984,7 @@ var oGraphicalStorageStatus = {
 		var dev_media_type_img = document.createElement('I');
 		var dev_media_type_colinfo = document.createElement('SPAN');
 		dev_media_type_colinfo.className = this.css.device_colinfo;
-		dev_media_type_colinfo.innerHTML = '<%[ Media type ]%>: &nbsp;';
+		dev_media_type_colinfo.textContent = <%=BTranslate::js('Media type')%> + ': \u00A0';
 		dev_media_type_img.className = 'fas fa-hashtag';
 		var dev_media_type_txt = document.createElement('SPAN');
 		dev_media_type_txt.textContent = ' ' + device.media_type;
@@ -1016,20 +1016,20 @@ var oGraphicalStorageStatus = {
 		table.className = 'w3-table w3-stripped status_table device_table';
 
 		// Archive device
-		this.add_row(table, "<%[ Archive device: ]%>", device.archive_device);
+		this.add_row(table, <%=BTranslate::js('Archive device:')%>, device.archive_device);
 
 		// Maximum concurrent jobs
-		var mcj = device.maximum_concurrent_jobs == 0 ? '<%[ unlimited ]%>' : device.maximum_concurrent_jobs;
+		var mcj = device.maximum_concurrent_jobs == 0 ? <%=BTranslate::js('unlimited')%> : device.maximum_concurrent_jobs;
 		var running_max_jobs = dev_running_jobs.length + ' / ' + mcj;
-		this.add_row(table, "<%[ Running jobs ]%> / <%[ Maximum concurrent jobs: ]%>", running_max_jobs);
+		this.add_row(table, <%=BTranslate::js('Running jobs')%> + " / " + <%=BTranslate::js('Maximum concurrent jobs:')%>, running_max_jobs);
 
 		// Maximum volume size
 		var mvs = Units.get_formatted_size(device.maximum_volume_size);
-		this.add_row(table, '<%[ Maximum volume size: ]%>', mvs);
+		this.add_row(table, <%=BTranslate::js('Maximum volume size:')%>, mvs);
 
 		// Is enabled
 		var enabled = this.formatters.check(device.enabled);
-		this.add_row(table, '<%[ Enabled: ]%>', enabled);
+		this.add_row(table, <%=BTranslate::js('Enabled:')%>, enabled);
 
 		// Is autoselect
 		var autoselect = this.formatters.check(device.autoselect);
@@ -1037,36 +1037,36 @@ var oGraphicalStorageStatus = {
 
 		// Is mounted
 		var mounted = this.formatters.check(device.mounted);
-		this.add_row(table, '<%[ Mounted: ]%>', mounted);
+		this.add_row(table, <%=BTranslate::js('Mounted:')%>, mounted);
 
 		// Is opened
 		var open = this.formatters.check(device.open);
-		this.add_row(table, '<%[ Opened: ]%>', open);
+		this.add_row(table, <%=BTranslate::js('Opened:')%>, open);
 
 		// Is waiting
 		var waiting = this.formatters.check(device.waiting);
-		this.add_row(table, '<%[ Waiting: ]%>', waiting);
+		this.add_row(table, <%=BTranslate::js('Waiting:')%>, waiting);
 
 		// Is blocked
 		var blocked = this.formatters.check(device.blocked);
-		this.add_row(table, '<%[ Blocked: ]%>', blocked);
+		this.add_row(table, <%=BTranslate::js('Blocked:')%>, blocked);
 
 		// Blocked description
 		if (device.blocked_desc) {
-			this.add_row(table, '<%[ Blocked description: ]%>', device.blocked_desc);
+			this.add_row(table, <%=BTranslate::js('Blocked description:')%>, device.blocked_desc);
 		}
 
 		// Is read-only
 		var read_only = this.formatters.check(device.read_only);
-		this.add_row(table, '<%[ Read-only: ]%>', read_only);
+		this.add_row(table, <%=BTranslate::js('Read-only:')%>, read_only);
 
 		// Pool
 		var pool = this.formatters.value(device.pool);
-		this.add_row(table, '<%[ Pool: ]%>', pool);
+		this.add_row(table, <%=BTranslate::js('Pool:')%>, pool);
 
 		// Volume
 		var volume = this.formatters.value(device.volume);
-		this.add_row(table, '<%[ Volume: ]%>', volume);
+		this.add_row(table, <%=BTranslate::js('Volume:')%>, volume);
 
 		// Free/used device space - part 1
 		var total_space = parseInt(device.total_space, 10);
@@ -1083,9 +1083,9 @@ var oGraphicalStorageStatus = {
 			space_gauge.className = this.css.gauge;
 			space_container.appendChild(space_gauge);
 			space_container.appendChild(space_label);
-			this.add_row(table, '<%[ Used space: ]%>', space_container);
+			this.add_row(table, <%=BTranslate::js('Used space:')%>, space_container);
 		} else {
-			this.add_row(table, '<%[ Used space: ]%>', this.formatters.value(false));
+			this.add_row(table, <%=BTranslate::js('Used space:')%>, this.formatters.value(false));
 		}
 
 		// set default container visibility
@@ -1237,7 +1237,7 @@ var oGraphicalStorageStatus = {
 		job_label.className = 'w3-container w3-cell w3-mobile';
 		job_label.style.flexBasis = '770px';
 		job_label.appendChild(job_arrow_img);
-		var job_label_txt = document.createTextNode('<%[ Job: ]%> #' + (job_nb+1) + ' ' + job.job);
+		var job_label_txt = document.createTextNode(<%=BTranslate::js('Job:')%> + ' #' + (job_nb+1) + ' ' + job.job);
 		job_label.appendChild(job_label_txt);
 		header.appendChild(job_label);
 
@@ -1246,10 +1246,10 @@ var oGraphicalStorageStatus = {
 		job_running.className = 'w3-container w3-cell w3-mobile';
 		var job_running_img = document.createElement('I');
 		var job_running_label = document.createElement('SPAN');
-		job_running_label.innerHTML = '<%[ Status: ]%> &nbsp;';
+		job_running_label.textContent = <%=BTranslate::js('Status:')%> + ' \u00A0';
 		var job_running_desc = document.createElement('SPAN');
 		job_running_img.className = 'fas fa-cog fa-spin';
-		job_running_desc.innerHTML = "&nbsp; <%[ running ]%>";
+		job_running_desc.textContent = "\u00A0 " + <%=BTranslate::js('running')%>;
 		job_running.appendChild(job_running_label);
 		job_running.appendChild(job_running_img);
 		job_running.appendChild(job_running_desc);
@@ -1261,7 +1261,7 @@ var oGraphicalStorageStatus = {
 		var jobid_a = document.createElement('A');
 		jobid_a.href = '/web/job/history/' + job.jobid + '/';
 		jobid_a.appendChild(jobid_img);
-		jobid_a.title = "<%[ Go to job with jobid %jobid ]%>".replace('%jobid', job.jobid);
+		jobid_a.title = <%=BTranslate::js('Go to job with jobid %jobid')%>.replace('%jobid', job.jobid);
 		var jobid = document.createElement('SPAN');
 		jobid.textContent = job.jobid + ' ';
 		jobid.appendChild(jobid_a);
@@ -1269,16 +1269,16 @@ var oGraphicalStorageStatus = {
 
 		// Type
 		var type = JobType.get_type(job.type);
-		this.add_row(table, '<%[ Type: ]%>', type);
+		this.add_row(table, <%=BTranslate::js('Type:')%>, type);
 
 		// Level
 		var level = job.type === 'R' ? '-' : JobLevel.get_level(job.level);
-		this.add_row(table, '<%[ Level: ]%>', level);
+		this.add_row(table, <%=BTranslate::js('Level:')%>, level);
 
 		// Last job speed
 		var last_speed = Units.format_speed(job.lastbytes_sec, null, true, true);
 		var last_job_speed = last_speed.value.toFixed(2) + ' ' + last_speed.format;
-		//this.add_row(table, '<%[ Last speed: ]%>', last_job_speed);
+		//this.add_row(table, 'Last speed:', last_job_speed);
 
 		// Last speed - part 1
 		var last_speed_container = document.createElement('DIV');
@@ -1291,12 +1291,12 @@ var oGraphicalStorageStatus = {
 		last_speed_gauge.className = this.css.gauge;
 		last_speed_container.appendChild(last_speed_gauge);
 		last_speed_container.appendChild(last_speed_label);
-		this.add_row(table, '<%[ Last speed: ]%>', last_speed_container);
+		this.add_row(table, <%=BTranslate::js('Last speed:')%>, last_speed_container);
 
 		// Average job speed
 		var ave_speed = Units.format_speed(job.avebytes_sec, null, true, true);
 		var ave_job_speed = ave_speed.value.toFixed(2) + ' ' + ave_speed.format;
-		//this.add_row(table, '<%[ Average speed: ]%>', ave_job_speed);
+		//this.add_row(table, 'Average speed:', ave_job_speed);
 
 		// Average job speed - part 1
 		var ave_speed_container = document.createElement('DIV');
@@ -1309,7 +1309,7 @@ var oGraphicalStorageStatus = {
 		ave_speed_gauge.className = this.css.gauge;
 		ave_speed_container.appendChild(ave_speed_gauge);
 		ave_speed_container.appendChild(ave_speed_label);
-		this.add_row(table, '<%[ Average speed: ]%>', ave_speed_container);
+		this.add_row(table, <%=BTranslate::js('Average speed:')%>, ave_speed_container);
 
 
 		// Processing file
@@ -1321,7 +1321,7 @@ var oGraphicalStorageStatus = {
 			} else {
 				processing_file.textContent = job.processing_file;
 			}
-			this.add_row(table, '<%[ Processing file: ]%>', processing_file);
+			this.add_row(table, <%=BTranslate::js('Processing file:')%>, processing_file);
 		}
 
 		var job_name = job.job.replace(/\.\d{4}-\d{2}-\d{2}_\d{2}.\d{2}.\d{2}_\d{2}$/, '');
@@ -1335,14 +1335,14 @@ var oGraphicalStorageStatus = {
 		if (job.type === 'B' && est.est_bytes > 0) {
 			bytes_progress = document.createElement('DIV');
 			bytes_progress.className = 'progressbar w3-center';
-			bytes_progress.title = '<%[ Progress bar displays estimated values ]%>';
+			bytes_progress.title = <%=BTranslate::js('Progress bar displays estimated values')%>;
 			var bytes_label = document.createElement('DIV');
 			bytes_label.className = 'progressbar-label';
 			var bytes_perc = ((100 * bytes) / est.est_bytes);
 			if (bytes_perc > 100) {
 				bytes_perc = 100;
 			}
-			bytes_label.textContent =  Units.get_formatted_size(bytes) + ' / <%[ est. ]%> ' +  Units.get_formatted_size(est.est_bytes) + ' (' + bytes_perc.toFixed(1) + '%' + ')';
+			bytes_label.textContent =  Units.get_formatted_size(bytes) + ' / ' + <%=BTranslate::js('est.')%> + ' ' +  Units.get_formatted_size(est.est_bytes) + ' (' + bytes_perc.toFixed(1) + '%' + ')';
 			bytes_progress.style.width = '70%';
 			bytes_progress.appendChild(bytes_label);
 			var bytes_bar = $(bytes_progress);
@@ -1351,9 +1351,9 @@ var oGraphicalStorageStatus = {
 				value: bytes
 			});
 		} else {
-			bytes_progress = '<%[ Not available ]%>';
+			bytes_progress = <%=BTranslate::js('Not available')%>;
 		}
-		this.add_row(table, "<%[ Byte progress bar: ]%>", bytes_progress);
+		this.add_row(table, <%=BTranslate::js('Byte progress bar:')%>, bytes_progress);
 
 
 		// Progress bar files
@@ -1361,14 +1361,14 @@ var oGraphicalStorageStatus = {
 		if (job.type === 'B' && est.est_files > 0) {
 			files_progress = document.createElement('DIV');
 			files_progress.className = 'progressbar w3-center';
-			files_progress.title = '<%[ Progress bar displays estimated values ]%>';
+			files_progress.title = <%=BTranslate::js('Progress bar displays estimated values')%>;
 			var files_label = document.createElement('DIV');
 			files_label.className = 'progressbar-label';
 			var files_perc = ((100 * files) / est.est_files);
 			if (files_perc > 100) {
 				files_perc = 100;
 			}
-			files_label.textContent =  files + ' / <%[ est. ]%> ' +  parseInt(est.est_files, 10) + ' (' + files_perc.toFixed(1) + '%' + ')';
+			files_label.textContent =  files + ' / ' + <%=BTranslate::js('est.')%> + ' ' +  parseInt(est.est_files, 10) + ' (' + files_perc.toFixed(1) + '%' + ')';
 			files_progress.style.width = '70%';
 			files_progress.appendChild(files_label);
 			var files_bar = $(files_progress);
@@ -1396,45 +1396,45 @@ var oGraphicalStorageStatus = {
 				value: fexamined
 			});
 		} else {
-			files_progress = '<%[ Not available ]%>';
+			files_progress = <%=BTranslate::js('Not available')%>;
 		}
-		this.add_row(table, '<%[ File progress bar: ]%>', files_progress);
+		this.add_row(table, <%=BTranslate::js('File progress bar:')%>, files_progress);
 
 		// Read pool
 		if (job.read_pool) {
-			this.add_row(table, '<%[ Read pool: ]%>', job.read_pool);
+			this.add_row(table, <%=BTranslate::js('Read pool:')%>, job.read_pool);
 		}
 		// Read device
 		if (job.read_device) {
-			this.add_row(table, '<%[ Read device: ]%>', job.read_device);
+			this.add_row(table, <%=BTranslate::js('Read device:')%>, job.read_device);
 		}
 		// Read pool
 		if (job.read_volume) {
-			this.add_row(table, '<%[ Read volume: ]%>', job.read_volume);
+			this.add_row(table, <%=BTranslate::js('Read volume:')%>, job.read_volume);
 		}
 
 		// Write pool
 		if (job.write_pool) {
-			this.add_row(table, '<%[ Write pool: ]%>', job.write_pool);
+			this.add_row(table, <%=BTranslate::js('Write pool:')%>, job.write_pool);
 		}
 		// Write device
 		if (job.write_device) {
-			this.add_row(table, "<%[ Write device: ]%>", job.write_device);
+			this.add_row(table, <%=BTranslate::js('Write device:')%>, job.write_device);
 		}
 		// Write pool
 		if (job.write_volume) {
-			this.add_row(table, '<%[ Write volume: ]%>', job.write_volume);
+			this.add_row(table, <%=BTranslate::js('Write volume:')%>, job.write_volume);
 		}
 
 		// Job errors
-		this.add_row(table, '<%[ Job errors: ]%>', job.errors);
+		this.add_row(table, <%=BTranslate::js('Job errors:')%>, job.errors);
 
 		// Job bytes
 		var job_bytes = Units.get_formatted_size(job.jobbytes);
-		this.add_row(table, '<%[ Job bytes: ]%>', job_bytes);
+		this.add_row(table, <%=BTranslate::js('Job bytes:')%>, job_bytes);
 
 		// Examined files
-		this.add_row(table, '<%[ Job files: ]%>', job.jobfiles);
+		this.add_row(table, <%=BTranslate::js('Job files:')%>, job.jobfiles);
 
 		main_container.appendChild(header);
 		main_container.appendChild(container);
@@ -1498,7 +1498,7 @@ var oGraphicalStorageStatus = {
 		job_label.className = 'w3-container w3-cell w3-mobile';
 		job_label.style.flexBasis = '770px';
 		job_label.appendChild(job_arrow_img);
-		var job_label_txt = document.createTextNode('<%[ Job: ]%> #' + (job_nb+1) + ' ' + job.job);
+		var job_label_txt = document.createTextNode(<%=BTranslate::js('Job:')%> + ' #' + (job_nb+1) + ' ' + job.job);
 		job_label.appendChild(job_label_txt);
 		header.appendChild(job_label);
 
@@ -1507,7 +1507,7 @@ var oGraphicalStorageStatus = {
 		job_terminated.className = 'w3-container w3-cell w3-mobile';
 		var job_terminated_img = document.createElement('I');
 		var job_terminated_label = document.createElement('SPAN');
-		job_terminated_label.innerHTML = '<%[ Status: ]%> &nbsp;';
+		job_terminated_label.textContent = <%=BTranslate::js('Status:')%> + ' \u00A0';
 		var job_terminated_desc = document.createElement('SPAN');
 		job_terminated_desc.innerHTML = JobStatus.get_icon(job.status).outerHTML;
 		job_terminated.appendChild(job_terminated_label);
@@ -1521,7 +1521,7 @@ var oGraphicalStorageStatus = {
 		var jobid_a = document.createElement('A');
 		jobid_a.href = '/web/job/history/' + job.jobid + '/';
 		jobid_a.appendChild(jobid_img);
-		jobid_a.title = "<%[ Go to job with jobid %jobid ]%>".replace('%jobid', job.jobid);
+		jobid_a.title = <%=BTranslate::js('Go to job with jobid %jobid')%>.replace('%jobid', job.jobid);
 		var jobid = document.createElement('SPAN');
 		jobid.textContent = job.jobid + ' ';
 		jobid.appendChild(jobid_a);
@@ -1529,29 +1529,29 @@ var oGraphicalStorageStatus = {
 
 		// Type
 		var type = JobType.get_type(job.type);
-		this.add_row(table, '<%[ Type: ]%>', type);
+		this.add_row(table, <%=BTranslate::js('Type:')%>, type);
 
 		// Start time
 		var starttime = Units.format_date(job.starttime_epoch, true);
-		this.add_row(table, '<%[ Start time: ]%>', starttime);
+		this.add_row(table, <%=BTranslate::js('Start time:')%>, starttime);
 
 		// End time
 		var endtime = Units.format_date(job.endtime_epoch, true);
-		this.add_row(table, '<%[ End time: ]%>', endtime);
+		this.add_row(table, <%=BTranslate::js('End time:')%>, endtime);
 
 		// Level
 		var level = job.type === 'R' ? '-' : JobLevel.get_level(job.level);
-		this.add_row(table, '<%[ Level: ]%>', level);
+		this.add_row(table, <%=BTranslate::js('Level:')%>, level);
 
 		// Job errors
-		this.add_row(table, '<%[ Job errors: ]%>', job.errors);
+		this.add_row(table, <%=BTranslate::js('Job errors:')%>, job.errors);
 
 		// Job bytes
 		var job_bytes = Units.get_formatted_size(job.jobbytes);
-		this.add_row(table, '<%[ Job bytes: ]%>', job_bytes);
+		this.add_row(table, <%=BTranslate::js('Job bytes:')%>, job_bytes);
 
 		// Examined files
-		this.add_row(table, '<%[ Job files: ]%>', job.jobfiles);
+		this.add_row(table, <%=BTranslate::js('Job files:')%>, job.jobfiles);
 
 		var d = main_container.querySelector('div[rel="job_terminated_' + job.jobid + '"]');
 		if (d) {
@@ -1691,7 +1691,7 @@ function init_graphical_storage_status(data) {
 function status_storage_show_error(error) {
 	var errmsg = error;
 	if (error === 'timeout') {
-		errmsg = "<%[ Status request timed out. The most probably the Bacula storage is not available or it is not running. ]%>";
+		errmsg = <%=BTranslate::js('Status request timed out. The most probably the Bacula storage is not available or it is not running.')%>;
 	}
 	var err_el = document.getElementById('status_storage_error');
 	err_el.textContent = errmsg;
@@ -1923,7 +1923,7 @@ var oDriveList = {
 						btn.type = 'button';
 						var i = document.createElement('I');
 						i.className = 'fa fa-upload';
-						var label = document.createTextNode(' <%[ Unload ]%>');
+						var label = document.createTextNode(' ' + <%=BTranslate::js('Unload')%>);
 						btn.appendChild(i);
 						btn.innerHTML += '&nbsp';
 						btn.appendChild(label);
@@ -2063,7 +2063,7 @@ var oSlotList = {
 	actions: [
 		{
 			action: 'label',
-			label: "<%[ Label using barcodes ]%>",
+			label: <%=BTranslate::js('Label using barcodes')%>,
 			value: 'slot_ach',
 			callback: <%=$this->LabelUsingBarcodesAction->ActiveControl->Javascript%>,
 			before: function() {
@@ -2072,7 +2072,7 @@ var oSlotList = {
 		},
 		{
 			action: 'move_to_ie',
-			label: "<%[ Move to import/export slot ]%>",
+			label: <%=BTranslate::js('Move to import/export slot')%>,
 			value: 'slot_ach',
 			before: function() {
 				oSlots.show_move_to_ie_window(true);
@@ -2083,7 +2083,7 @@ var oSlotList = {
 				var ie_slots_count = ie_slots.length;
 				var vols_count =  oSlots.move_to_ie_slots.length;
 				if (vols_count > ie_slots_count) {
-					var emsg = "<%[ There are to few import/export slots to transfer selected volumes. Free import/export slots count: %slots_count, selected volumes count: %vols_count. ]%>";
+					var emsg = <%=BTranslate::js('There are to few import/export slots to transfer selected volumes. Free import/export slots count: %slots_count, selected volumes count: %vols_count.')%>;
 					emsg = emsg.replace('%slots_count', ie_slots_count);
 					emsg = emsg.replace('%vols_count', vols_count);
 					oBulkActionsModal.set_error(emsg);
@@ -2094,7 +2094,7 @@ var oSlotList = {
 		},
 		{
 			action: 'update_barcodes',
-			label: "<%[ Update slots using barcodes ]%>",
+			label: <%=BTranslate::js('Update slots using barcodes')%>,
 			value: 'slot_ach',
 			callback: <%=$this->UpdateSlotsBarcodesAction->ActiveControl->Javascript%>,
 			before: function() {
@@ -2104,7 +2104,7 @@ var oSlotList = {
 		},
 		{
 			action: 'update',
-			label: '<%[ Update slots ]%>',
+			label: <%=BTranslate::js('Update slots')%>,
 			value: 'slot_ach',
 			callback: <%=$this->UpdateSlotsAction->ActiveControl->Javascript%>,
 			before: function() {
@@ -2195,7 +2195,7 @@ var oSlotList = {
 						if (!row.slot_cat) {
 							for (var i = 0; i < oDriveList.data.length; i++) {
 								if (row.slot_ach === oDriveList.data[i].slot_ach) {
-									v = '<%[ In drive %index (%drive) ]%>';
+									v = <%=BTranslate::js('In drive %index (%drive)')%>;
 									v = v.replace('%index', oDriveList.data[i].index);
 									v = v.replace('%drive', oDriveList.data[i].drive);
 									break;
@@ -2217,9 +2217,9 @@ var oSlotList = {
 						}
 						if (!data && !v) {
 							if (row.state == 'F') {
-								v = '<%[ Full ]%>';
+								v = <%=BTranslate::js('Full')%>;
 							} else if (row.state == 'E') {
-								v = '<%[ Empty ]%>';
+								v = <%=BTranslate::js('Empty')%>;
 							}
 						}
 						return v;
@@ -2251,7 +2251,7 @@ var oSlotList = {
 								clear_io.type = 'button';
 								var i = document.createElement('I');
 								i.className = 'fa fa-sign-out-alt';
-								var label = document.createTextNode(' <%[ Release I/E ]%>');
+								var label = document.createTextNode(' ' + <%=BTranslate::js('Release I/E')%>);
 								clear_io.appendChild(i);
 								clear_io.innerHTML += '&nbsp';
 								clear_io.appendChild(label);
@@ -2260,7 +2260,7 @@ var oSlotList = {
 								});
 								ret = clear_io;
 							} else {
-								ret = '<%[ Import/Export ]%>';
+								ret = <%=BTranslate::js('Import/Export')%>;
 							}
 						} else {
 							var load_btn = document.createElement('BUTTON');
@@ -2268,7 +2268,7 @@ var oSlotList = {
 							load_btn.type = 'button';
 							var i = document.createElement('I');
 							i.className = 'fa fa-download';
-							var label = document.createTextNode(' <%[ Load ]%>');
+							var label = document.createTextNode(' ' + <%=BTranslate::js('Load')%>);
 							load_btn.appendChild(i);
 							load_btn.innerHTML += '&nbsp';
 							load_btn.appendChild(label);
@@ -2314,8 +2314,8 @@ var oSlotList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	},
 	init_release_all_ie_btn: function() {
@@ -2400,11 +2400,11 @@ var oSlots = {
 			opt.value = oDriveList.data[i].drive;
 			if (oDriveList.data[i].state === 'F') {
 				opt.setAttribute('disabled', 'disabled');
-				state = '[<%[ Full ]%>] ';
+				state = '[' + <%=BTranslate::js('Full')%> + '] ';
 			} else if (oDriveList.data[i].state === 'E') {
-				state = '[<%[ Empty ]%>] ';
+				state = '[' + <%=BTranslate::js('Empty')%> + '] ';
 			}
-			text = state + oDriveList.data[i].drive + ' (<%[ index ]%>: ' + oDriveList.data[i].index + ', <%[ device ]%>: ' + oDriveList.data[i].device + ')';
+			text = state + oDriveList.data[i].drive + ' (' + <%=BTranslate::js('index')%> + ': ' + oDriveList.data[i].index + ', ' + <%=BTranslate::js('device')%> + ': ' + oDriveList.data[i].device + ')';
 			label = document.createTextNode(text);
 			opt.appendChild(label);
 			sel.appendChild(opt);
@@ -2593,11 +2593,11 @@ var oSlots = {
 			opt.value = oSlotList.data[i].slot_ach;
 			if (oSlotList.data[i].state === 'F') {
 				opt.setAttribute('disabled', 'disabled');
-				state = '[<%[ Full ]%>] ';
+				state = '[' + <%=BTranslate::js('Full')%> + '] ';
 			} else if (oSlotList.data[i].state === 'E') {
-				state = '[<%[ Empty ]%>] ';
+				state = '[' + <%=BTranslate::js('Empty')%> + '] ';
 			}
-			text = state + '<%[ Slot ]%>: ' + oSlotList.data[i].slot_ach;
+			text = state + <%=BTranslate::js('Slot')%> + ': ' + oSlotList.data[i].slot_ach;
 			label = document.createTextNode(text);
 			opt.appendChild(label);
 			sel.appendChild(opt);
@@ -2639,7 +2639,7 @@ var oSlots = {
 		var fie_len = oSlots.full_ie_slots.length;
 		var es_len = oSlots.empty_slots.length;
 		if  (fie_len > es_len) {
-			var emsg = "<%[ There are to few regular slots to transfer selected volumes from import/export slots. Full import/export slot count: %ie_slot_count, free regular slot count: %slot_count. ]%>";
+			var emsg = <%=BTranslate::js('There are to few regular slots to transfer selected volumes from import/export slots. Full import/export slot count: %ie_slot_count, free regular slot count: %slot_count.')%>;
 			emsg = emsg.replace('%ie_slot_count', fie_len);
 			emsg = emsg.replace('%slot_count', es_len);
 			oBulkActionsModal.set_error(emsg);

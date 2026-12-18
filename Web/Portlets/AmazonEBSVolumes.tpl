@@ -48,7 +48,7 @@ var oAmazonEBSVolumeList = {
 	actions: [
 		{
 			action: 'create-backup',
-			label: '<%[ Create backup ]%>',
+			label: <%=BTranslate::js('Create backup')%>,
 			value: ['volume_id', 'tags'],
 			before: function () {
 				const fields = ['volume_id', 'tags'];
@@ -210,7 +210,7 @@ var oAmazonEBSVolumeList = {
 						btn_edit.type = 'button';
 						const i_edit = document.createElement('I');
 						i_edit.className = 'fa-solid fa-plus';
-						const label_edit = document.createTextNode(' <%[ Create backup ]%>');
+						const label_edit = document.createTextNode(' ' + <%=BTranslate::js('Create backup')%>);
 						btn_edit.appendChild(i_edit);
 						btn_edit.innerHTML += '&nbsp';
 						btn_edit.style.marginRight = '8px';
@@ -282,9 +282,9 @@ var oAmazonEBSVolumeList = {
 					var ds = d;
 					if (column[0][0] == 8) { // Encrypted column
 						if (d === true) {
-							ds = '<%[ Encrypted ]%>';
+							ds = <%=BTranslate::js('Encrypted')%>;
 						} else if (d === false) {
-							ds = '<%[ Unencrypted ]%>';
+							ds = <%=BTranslate::js('Unencrypted')%>;
 						}
 					}
 					if (column.search() == '^' + dtEscapeRegex(d) + '$' || ds) {
@@ -311,8 +311,8 @@ var oAmazonEBSVolumeList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	}
 };

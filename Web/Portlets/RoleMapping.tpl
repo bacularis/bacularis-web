@@ -46,7 +46,7 @@ var oRoleMappingList = {
 	actions: [
 		{
 			action: 'remove',
-			label: '<%[ Remove ]%>',
+			label: <%=BTranslate::js('Remove')%>,
 			value: ['name', 'deps'],
 			callback: <%=$this->RemoveRoleMappingsAction->ActiveControl->Javascript%>
 		}
@@ -185,7 +185,7 @@ var oRoleMappingList = {
 						btn_edit.type = 'button';
 						const i_edit = document.createElement('I');
 						i_edit.className = 'fa fa-edit';
-						const label_edit = document.createTextNode(' <%[ Edit ]%>');
+						const label_edit = document.createTextNode(' ' + <%=BTranslate::js('Edit')%>);
 						btn_edit.appendChild(i_edit);
 						btn_edit.innerHTML += '&nbsp';
 						btn_edit.style.marginRight = '8px';
@@ -246,9 +246,9 @@ var oRoleMappingList = {
 				column.data().unique().sort().each(function (d, j) {
 					let ds = '';
 					if (d === '1') {
-						ds = '<%[ Enabled ]%>';
+						ds = <%=BTranslate::js('Enabled')%>;
 					} else if (d === '0') {
-						ds = '<%[ Disabled ]%>';
+						ds = <%=BTranslate::js('Disabled')%>;
 					}
 					if (column.search() == '^' + dtEscapeRegex(d) + '$' || ds) {
 						const option = document.createElement('OPTION');
@@ -264,8 +264,8 @@ var oRoleMappingList = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	}
 };
@@ -538,7 +538,7 @@ class RoleMappingItem {
 		cfield.classList.add('w3-col', 'w3-twothird');
 		cfield.style.marginTop = '1px';
 		const head = document.createElement('STRONG');
-		head.textContent = '<%[ Roles ]%>: ';
+		head.textContent = <%=BTranslate::js('Roles')%> + ': ';
 		const val = document.createElement('SPAN');
 		val.textContent = this.roles.join(', ');
 		cfield.appendChild(head);

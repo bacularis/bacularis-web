@@ -388,13 +388,13 @@ var oGraphicalDirectorStatus = {
 		);
 
 		// Pool
-		this.add_row(table, '<%[ Pool: ]%>', job.pool);
+		this.add_row(table, <%=BTranslate::js('Pool:')%>, job.pool);
 
 		// Storage
-		this.add_row(table, '<%[ Storage: ]%>', job.storage);
+		this.add_row(table, <%=BTranslate::js('Storage:')%>, job.storage);
 
 		// Priority
-		this.add_row(table, '<%[ Priority: ]%>', job.priority);
+		this.add_row(table, <%=BTranslate::js('Priority:')%>, job.priority);
 
 		container.appendChild(header);
 		container.appendChild(content);
@@ -510,14 +510,14 @@ var oGraphicalDirectorStatus = {
 		var jobid_a = document.createElement('A');
 		jobid_a.href = '/web/job/history/' + job.jobid + '/';
 		jobid_a.appendChild(jobid_img);
-		jobid_a.title = "<%[ Go to job with jobid %jobid ]%>".replace('%jobid', job.jobid);
+		jobid_a.title = <%=BTranslate::js('Go to job with jobid %jobid')%>.replace('%jobid', job.jobid);
 		var jobid = document.createElement('SPAN');
 		jobid.textContent = job.jobid + ' ';
 		jobid.appendChild(jobid_a);
 		this.add_row(table, 'JobId', jobid);
 
 		// Job status description
-		this.add_row(table, "<%[ Job status desc.: ]%>", job.status_desc);
+		this.add_row(table, <%=BTranslate::js('Job status desc.:')%>, job.status_desc);
 
 		var bytes = parseInt(job.jobbytes, 10);
 		var files = parseInt(job.jobfiles, 10);
@@ -529,14 +529,14 @@ var oGraphicalDirectorStatus = {
 		if (job.type === 'B' && est.est_bytes > 0) {
 			bytes_progress = document.createElement('DIV');
 			bytes_progress.className = 'progressbar w3-center';
-			bytes_progress.title = '<%[ Progress bar displays estimated values ]%>';
+			bytes_progress.title = <%=BTranslate::js('Progress bar displays estimated values')%>;
 			var bytes_label = document.createElement('DIV');
 			bytes_label.className = 'progressbar-label';
 			var bytes_perc = ((100 * bytes) / est.est_bytes);
 			if (bytes_perc > 100) {
 				bytes_perc = 100;
 			}
-			bytes_label.textContent =  Units.get_formatted_size(bytes) + ' / <%[ est. ]%> ' +  Units.get_formatted_size(est.est_bytes) + ' (' + bytes_perc.toFixed(1) + '%' + ')';
+			bytes_label.textContent =  Units.get_formatted_size(bytes) + ' / ' + <%=BTranslate::js('est.')%> + ' ' +  Units.get_formatted_size(est.est_bytes) + ' (' + bytes_perc.toFixed(1) + '%' + ')';
 			bytes_progress.style.width = '70%';
 			bytes_progress.appendChild(bytes_label);
 			var bytes_bar = $(bytes_progress);
@@ -545,13 +545,13 @@ var oGraphicalDirectorStatus = {
 				value: bytes
 			});
 		} else {
-			bytes_progress = '<%[ Not available ]%>';
+			bytes_progress = <%=BTranslate::js('Not available')%>;
 
 			// Job bytes
 			var jobbytes = Units.get_formatted_size(job.jobbytes);
-			this.add_row(table, '<%[ Job bytes: ]%>', jobbytes);
+			this.add_row(table, <%=BTranslate::js('Job bytes:')%>, jobbytes);
 		}
-		this.add_row(table, "<%[ Byte progress bar: ]%>", bytes_progress);
+		this.add_row(table, <%=BTranslate::js('Byte progress bar:')%>, bytes_progress);
 
 
 		// Progress bar files
@@ -559,14 +559,14 @@ var oGraphicalDirectorStatus = {
 		if (job.type === 'B' && est.est_files > 0) {
 			files_progress = document.createElement('DIV');
 			files_progress.className = 'progressbar w3-center';
-			files_progress.title = '<%[ Progress bar displays estimated values ]%>';
+			files_progress.title = <%=BTranslate::js('Progress bar displays estimated values')%>;
 			var files_label = document.createElement('DIV');
 			files_label.className = 'progressbar-label';
 			var files_perc = ((100 * files) / est.est_files);
 			if (files_perc > 100) {
 				files_perc = 100;
 			}
-			files_label.textContent =  files + ' / <%[ est. ]%> ' +  parseInt(est.est_files, 10) + ' (' + files_perc.toFixed(1) + '%' + ')';
+			files_label.textContent =  files + ' / ' + <%=BTranslate::js('est.')%> + ' ' +  parseInt(est.est_files, 10) + ' (' + files_perc.toFixed(1) + '%' + ')';
 			files_progress.style.width = '70%';
 			files_progress.appendChild(files_label);
 			var files_bar = $(files_progress);
@@ -594,35 +594,35 @@ var oGraphicalDirectorStatus = {
 				value: fexamined
 			});
 		} else {
-			files_progress = '<%[ Not available ]%>';
+			files_progress = <%=BTranslate::js('Not available')%>;
 
 			// Job files
-			this.add_row(table, '<%[ Job files: ]%>', job.jobfiles);
+			this.add_row(table, <%=BTranslate::js('Job files:')%>, job.jobfiles);
 		}
-		this.add_row(table, '<%[ File progress bar: ]%>', files_progress);
+		this.add_row(table, <%=BTranslate::js('File progress bar:')%>, files_progress);
 
 		// Job errors
-		this.add_row(table, '<%[ Job errors: ]%>', job.errors);
+		this.add_row(table, <%=BTranslate::js('Job errors:')%>, job.errors);
 
 		// Client
-		this.add_row(table, '<%[ Client: ]%>', job.clientname);
+		this.add_row(table, <%=BTranslate::js('Client:')%>, job.clientname);
 
 		// FileSet
-		this.add_row(table, '<%[ FileSet: ]%>', job.fileset);
+		this.add_row(table, <%=BTranslate::js('FileSet:')%>, job.fileset);
 
 		// Storage
-		this.add_row(table, '<%[ Storage: ]%>', job.storage);
+		this.add_row(table, <%=BTranslate::js('Storage:')%>, job.storage);
 
 		// Scheduled time
 		var sched_time = Units.format_date(job.schedtime_epoch, true);
-		this.add_row(table, '<%[ Scheduled time: ]%>', sched_time);
+		this.add_row(table, <%=BTranslate::js('Scheduled time:')%>, sched_time);
 
 		// Start time
 		var start_time = Units.format_date(job.starttime_epoch, true);
-		this.add_row(table, '<%[ Start time: ]%>', start_time);
+		this.add_row(table, <%=BTranslate::js('Start time:')%>, start_time);
 
 		// Priority
-		this.add_row(table, '<%[ Priority: ]%>', job.priority);
+		this.add_row(table, <%=BTranslate::js('Priority:')%>, job.priority);
 
 		container.appendChild(header);
 		container.appendChild(content);
@@ -751,28 +751,28 @@ var oGraphicalDirectorStatus = {
 		var jobid_a = document.createElement('A');
 		jobid_a.href = '/web/job/history/' + job.jobid + '/';
 		jobid_a.appendChild(jobid_img);
-		jobid_a.title = "<%[ Go to job with jobid %jobid ]%>".replace('%jobid', job.jobid);
+		jobid_a.title = <%=BTranslate::js('Go to job with jobid %jobid')%>.replace('%jobid', job.jobid);
 		var jobid = document.createElement('SPAN');
 		jobid.textContent = job.jobid + ' ';
 		jobid.appendChild(jobid_a);
 		this.add_row(table, 'JobId', jobid);
 
 		// Job status description
-		this.add_row(table, "<%[ Job status desc.: ]%>", job.status_desc);
+		this.add_row(table, <%=BTranslate::js('Job status desc.:')%>, job.status_desc);
 
 		// Job bytes
 		var jobbytes = Units.get_formatted_size(job.jobbytes);
-		this.add_row(table, '<%[ Job bytes: ]%>', jobbytes);
+		this.add_row(table, <%=BTranslate::js('Job bytes:')%>, jobbytes);
 
 		// Job files
-		this.add_row(table, '<%[ Job files: ]%>', job.jobfiles);
+		this.add_row(table, <%=BTranslate::js('Job files:')%>, job.jobfiles);
 
 		// Job errors
-		this.add_row(table, '<%[ Job errors: ]%>', job.errors);
+		this.add_row(table, <%=BTranslate::js('Job errors:')%>, job.errors);
 
 		// Start time
 		var start_time = Units.format_date(job.starttime_epoch, true);
-		this.add_row(table, '<%[ Start time: ]%>', start_time);
+		this.add_row(table, <%=BTranslate::js('Start time:')%>, start_time);
 
 		container.appendChild(header);
 		container.appendChild(content);
@@ -910,7 +910,7 @@ function init_graphical_director_status(data) {
 function status_director_show_error(error) {
 	var errmsg = error;
 	if (error === 'timeout') {
-		errmsg = "<%[ Status request timed out. The most probably the Bacula director is not available or it is not running. ]%>";
+		errmsg = <%=BTranslate::js('Status request timed out. The most probably the Bacula director is not available or it is not running.')%>;
 	}
 	var err_el = document.getElementById('status_director_error');
 	err_el.textContent = errmsg;

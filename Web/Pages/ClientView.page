@@ -205,19 +205,19 @@ var oGraphicalClientStatus = {
 				img.addEventListener('mouseover', () => {
 					const warning = document.createElement('DIV');
 					const message = document.createElement('SPAN');
-					message.textContent = '<%[ Client version should be the same or lower than the Director and Storage Daemon version. ]%>';
+					message.textContent = <%=BTranslate::js('Client version should be the same or lower than the Director and Storage Daemon version.')%>;
 					const desc = document.createElement('P');
-					desc.textContent = '<%[ Current components ]%>:';
+					desc.textContent = <%=BTranslate::js('Current components')%> + ':';
 					const details = document.createElement('UL');
 					details.style.margin = '12px 0 4px 0';
 					const serv_ver = document.createElement('LI');
-					serv_ver.textContent = '<%[ Director version ]%>: ' + [
+					serv_ver.textContent = <%=BTranslate::js('Director version')%> + ': ' + [
 						self.dir_version.major,
 						self.dir_version.minor,
 						self.dir_version.release
 					].join('.');
 					const sd_ver = document.createElement('LI');
-					sd_ver.textContent = '<%[ Client version ]%>: ' + [
+					sd_ver.textContent = <%=BTranslate::js('Client version')%> + ': ' + [
 						cli.major,
 						cli.minor,
 						cli.release
@@ -229,7 +229,7 @@ var oGraphicalClientStatus = {
 					warning.appendChild(desc);
 					warning.appendChild(details);
 
-					showTip(img, '<%[ Possible compatibility issue ]%>', warning.outerHTML, {
+					showTip(img, <%=BTranslate::js('Possible compatibility issue')%>, warning.outerHTML, {
 						offset: [-55, 0],
 						tipJoint: 'right middle'
 					});
@@ -292,7 +292,7 @@ var oGraphicalClientStatus = {
 			return (value ? value.replace(/-fd\.so/g, '').replace(/-fd\.dll/g, '').replace(/,/g, ', ') : '-');
 		},
 		bwlimit: function(value) {
-			var limit = '<%[ No limit ]%>';
+			var limit = <%=BTranslate::js('No limit')%>;
 			var l = parseInt(value, 10);
 			if (l > 0) {
 				var fl = Units.format_speed(l, null, true, true);
@@ -301,7 +301,7 @@ var oGraphicalClientStatus = {
 			return limit;
 		},
 		debug: function(value) {
-			var debug = '<%[ No debug ]%>';
+			var debug = <%=BTranslate::js('No debug')%>;
 			if (value !== '0') {
 				debug = value;
 			}
@@ -380,10 +380,10 @@ var oGraphicalClientStatus = {
 	add_running_job: function(job_nb, job, full_refresh) {
 		var header = document.createElement('H4');
 		header.className = 'running_job_header';
-		header.textContent = '<%[ Job: ]%> #' + (job_nb+1) + ' ' + job.job;
+		header.textContent = <%=BTranslate::js('Job:')%> + ' #' + (job_nb+1) + ' ' + job.job;
 		var running_img = document.createElement('I');
 		running_img.className = 'fas fa-cog w3-spin w3-margin-left';
-		running_img.setAttribute('title', "<%[ Job is running ]%>");
+		running_img.setAttribute('title', <%=BTranslate::js('Job is running')%>);
 		header.appendChild(running_img);
 
 		var table = document.createElement('TABLE');
@@ -396,7 +396,7 @@ var oGraphicalClientStatus = {
 		var jobid_a = document.createElement('A');
 		jobid_a.href = '/web/job/history/' + job.jobid + '/';
 		jobid_a.appendChild(jobid_img);
-		jobid_a.title = "<%[ Go to job with jobid %jobid ]%>".replace('%jobid', job.jobid);
+		jobid_a.title = <%=BTranslate::js('Go to job with jobid %jobid')%>.replace('%jobid', job.jobid);
 		var jobid = document.createElement('SPAN');
 		jobid.textContent = job.jobid + ' ';
 		jobid.appendChild(jobid_a);
@@ -404,23 +404,23 @@ var oGraphicalClientStatus = {
 
 		// Type
 		var type = JobType.get_type(job.type);
-		this.add_job_row(table, '<%[ Type: ]%>', type);
+		this.add_job_row(table, <%=BTranslate::js('Type:')%>, type);
 
 		// Level
 		var level = job.type === 'R' ? '-' : JobLevel.get_level(job.level);
-		this.add_job_row(table, '<%[ Level: ]%>', level);
+		this.add_job_row(table, <%=BTranslate::js('Level:')%>, level);
 
 		// Job bytes
 		var jobbytes = Units.get_formatted_size(job.jobbytes);
-		this.add_job_row(table, '<%[ Job bytes: ]%>', jobbytes);
+		this.add_job_row(table, <%=BTranslate::js('Job bytes:')%>, jobbytes);
 
 		// Job files
-		this.add_job_row(table, '<%[ Job files: ]%>', job.jobfiles);
+		this.add_job_row(table, <%=BTranslate::js('Job files:')%>, job.jobfiles);
 
 		// Average job speed
 		var ave_speed = Units.format_speed(job.bytes_sec, null, true, true);
 		var ave_job_speed = ave_speed.value.toFixed(2) + ' ' + ave_speed.format;
-		this.add_job_row(table, '<%[ Average speed: ]%>', ave_job_speed);
+		this.add_job_row(table, <%=BTranslate::js('Average speed:')%>, ave_job_speed);
 
 		// Processing file
 		if (job.hasOwnProperty('processing_file') && job.processing_file) {
@@ -431,7 +431,7 @@ var oGraphicalClientStatus = {
 			} else {
 				processing_file.textContent = job.processing_file;
 			}
-			this.add_job_row(table, '<%[ Processing file: ]%>', processing_file);
+			this.add_job_row(table, <%=BTranslate::js('Processing file:')%>, processing_file);
 		}
 
 		var job_name = job.job.replace(/\.\d{4}-\d{2}-\d{2}_\d{2}.\d{2}.\d{2}_\d{2}$/, '');
@@ -445,14 +445,14 @@ var oGraphicalClientStatus = {
 		if (job.type === 'B' && est.est_bytes > 0) {
 			bytes_progress = document.createElement('DIV');
 			bytes_progress.className = 'progressbar w3-center';
-			bytes_progress.title = '<%[ Progress bar displays estimated values ]%>';
+			bytes_progress.title = <%=BTranslate::js('Progress bar displays estimated values')%>;
 			var bytes_label = document.createElement('DIV');
 			bytes_label.className = 'progressbar-label';
 			var bytes_perc = ((100 * bytes) / est.est_bytes);
 			if (bytes_perc > 100) {
 				bytes_perc = 100;
 			}
-			bytes_label.textContent =  Units.get_formatted_size(bytes) + ' / <%[ est. ]%> ' +  Units.get_formatted_size(est.est_bytes) + ' (' + bytes_perc.toFixed(1) + '%' + ')';
+			bytes_label.textContent =  Units.get_formatted_size(bytes) + ' / ' + <%=BTranslate::js('est.')%> + ' ' +  Units.get_formatted_size(est.est_bytes) + ' (' + bytes_perc.toFixed(1) + '%' + ')';
 			bytes_progress.style.width = '70%';
 			bytes_progress.appendChild(bytes_label);
 			var bytes_bar = $(bytes_progress);
@@ -461,9 +461,9 @@ var oGraphicalClientStatus = {
 				value: bytes
 			});
 		} else {
-			bytes_progress = '<%[ Not available ]%>';
+			bytes_progress = <%=BTranslate::js('Not available')%>;
 		}
-		this.add_job_row(table, "<%[ Byte progress bar: ]%>", bytes_progress);
+		this.add_job_row(table, <%=BTranslate::js('Byte progress bar:')%>, bytes_progress);
 
 
 		// Progress bar files
@@ -471,14 +471,14 @@ var oGraphicalClientStatus = {
 		if (job.type === 'B' && est.est_files > 0) {
 			files_progress = document.createElement('DIV');
 			files_progress.className = 'progressbar w3-center';
-			files_progress.title = '<%[ Progress bar displays estimated values ]%>';
+			files_progress.title = <%=BTranslate::js('Progress bar displays estimated values')%>;
 			var files_label = document.createElement('DIV');
 			files_label.className = 'progressbar-label';
 			var files_perc = ((100 * files) / est.est_files);
 			if (files_perc > 100) {
 				files_perc = 100;
 			}
-			files_label.textContent =  files + ' / <%[ est. ]%> ' +  parseInt(est.est_files, 10) + ' (' + files_perc.toFixed(1) + '%' + ')';
+			files_label.textContent =  files + ' / ' + <%=BTranslate::js('est.')%> + ' ' +  parseInt(est.est_files, 10) + ' (' + files_perc.toFixed(1) + '%' + ')';
 			files_progress.style.width = '70%';
 			files_progress.appendChild(files_label);
 			var files_bar = $(files_progress);
@@ -506,22 +506,22 @@ var oGraphicalClientStatus = {
 				value: fexamined
 			});
 		} else {
-			files_progress = '<%[ Not available ]%>';
+			files_progress = <%=BTranslate::js('Not available')%>;
 		}
-		this.add_job_row(table, '<%[ File progress bar: ]%>', files_progress);
+		this.add_job_row(table, <%=BTranslate::js('File progress bar:')%>, files_progress);
 
 		// Job errors
-		this.add_job_row(table, '<%[ Job errors: ]%>', job.errors);
+		this.add_job_row(table, <%=BTranslate::js('Job errors:')%>, job.errors);
 
 		// Read bytes
 		var read_bytes = Units.get_formatted_size(job.readbytes);
-		this.add_job_row(table, '<%[ Read bytes: ]%>', read_bytes);
+		this.add_job_row(table, <%=BTranslate::js('Read bytes:')%>, read_bytes);
 
 		// Examined files
-		this.add_job_row(table, '<%[ Examined files: ]%>', job.files_examined);
+		this.add_job_row(table, <%=BTranslate::js('Examined files:')%>, job.files_examined);
 
 		// Bandwidth limit
-		var bwlimit = '<%[ No limit ]%>';
+		var bwlimit = <%=BTranslate::js('No limit')%>;
 		var span = document.createElement('SPAN');
 		var l = parseInt(job.bwlimit, 10);
 		if (l > 0) {
@@ -540,13 +540,13 @@ var oGraphicalClientStatus = {
 			cb.setCallbackParameter(param);
 			cb.dispatch();
 		});
-		a.title = '<%[ Set job bandwidth limit ]%>';
+		a.title = <%=BTranslate::js('Set job bandwidth limit')%>;
 		var i = document.createElement('I');
 		i.className = 'fas fa-tachometer-alt w3-large';
 		a.appendChild(i);
 		span.appendChild(a);
 
-		this.add_job_row(table, '<%[ Bandwidth limit: ]%>', span);
+		this.add_job_row(table, <%=BTranslate::js('Bandwidth limit:')%>, span);
 
 		var running_jobs_el = document.getElementById(this.ids.running_jobs);
 		if (full_refresh) {
@@ -637,7 +637,7 @@ function init_graphical_client_status(data) {
 function status_client_show_error(error) {
 	var errmsg = error;
 	if (error === 'timeout') {
-		errmsg = "<%[ Status request timed out. The most probably the Bacula client is not available or it is not running. ]%>";
+		errmsg = <%=BTranslate::js('Status request timed out. The most probably the Bacula client is not available or it is not running.')%>;
 	}
 	var err_el = document.getElementById('status_client_error');
 	err_el.textContent = errmsg;
@@ -926,7 +926,7 @@ var oJobForClientList = {
 						const btn = document.createElement('BUTTON');
 						btn.className = 'w3-button w3-green';
 						btn.type = 'button';
-						btn.title = '<%[ Details ]%>';
+						btn.title = <%=BTranslate::js('Details')%>;
 						const i = document.createElement('I');
 						i.className = 'fa fa-list-ul';
 						btn.appendChild(i);

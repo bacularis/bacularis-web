@@ -134,7 +134,7 @@ const oPoolVolumeStatus = {
 	},
 	txt: {
 		pool_volume_status: {
-			graph_title: "<%[ Pool volume status summary ]%>"
+			graph_title: <%=BTranslate::js('Pool volume status summary')%>
 		}
 	},
 	graphs: {
@@ -456,7 +456,7 @@ var oVolumeList = {
 				{
 					data: 'inchanger',
 					render: function(data, type, row) {
-						return (data === 1) ? '<%[ Yes ]%>' : '<%[ No ]%>';
+						return (data === 1) ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>;
 					}
 				},
 				{
@@ -476,14 +476,14 @@ var oVolumeList = {
 				{
 					data: 'enabled',
 					render: function(data, type, row) {
-						return (data === 1) ? '<%[ Yes ]%>' : '<%[ No ]%>';
+						return (data === 1) ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>;
 					},
 					visible: false
 				},
 				{
 					data: 'recycle',
 					render: function(data, type, row) {
-						return (data === 1) ? '<%[ Yes ]%>' : '<%[ No ]%>';
+						return (data === 1) ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>;
 					},
 					visible: false
 				},
@@ -591,7 +591,7 @@ var oVolumeList = {
 				{
 					data: 'actiononpurge',
 					render: function(data, type, row) {
-						return (data === 1) ? '<%[ Yes ]%>' : '<%[ No ]%>';
+						return (data === 1) ? <%=BTranslate::js('Yes')%> : <%=BTranslate::js('No')%>;
 					},
 					visible: false
 				},
@@ -700,7 +700,7 @@ var oVolumeList = {
 						let ret = data;
 						if (row.expiresin != null) {
 							if (row.expiresin < 0 && type == 'display' || type == 'filter') {
-								ret = '<%[ Expired ]%>';
+								ret = <%=BTranslate::js('Expired')%>;
 							} else {
 								ret = render_time_duration(data, type, row);
 							}
@@ -731,7 +731,7 @@ var oVolumeList = {
 						btn.type = 'button';
 						const i = document.createElement('I');
 						i.className = 'fa fa-list-ul';
-						const label = document.createTextNode(' <%[ Details ]%>');
+						const label = document.createTextNode(' ' + <%=BTranslate::js('Details')%>);
 						btn.appendChild(i);
 						btn.appendChild(document.createTextNode('\u00a0'));
 						btn.appendChild(label);

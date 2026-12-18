@@ -281,7 +281,7 @@ var oAccountSettingsMFA = {
 		mfa: '<%=$this->TwoFactorMethod->ClientID%>'
 	},
 	txt: {
-		unconfigured: ' (<%[ unconfigured ]%>)'
+		unconfigured: ' (' + <%=BTranslate::js('unconfigured')%> + ')'
 	},
 	update_mfa_selection: function(val, text, enabled) {
 		const self = oAccountSettingsMFA;
@@ -374,11 +374,11 @@ var oAccountSettingsTOTP2FA = {
 		if (show) {
 			code.textContent = c;
 			code.setAttribute('data-state', 'shown');
-			link.textContent = '<%[ hide ]%>';
+			link.textContent = <%=BTranslate::js('hide')%>;
 		} else {
 			code.textContent = c.replace(/./g, '*');
 			code.setAttribute('data-state', 'hidden');
-			link.textContent = '<%[ show ]%>';
+			link.textContent = <%=BTranslate::js('show')%>;
 		}
 	}
 };
@@ -560,7 +560,7 @@ var oAccountSettingsFIDOU2F = {
 						edit_btn.className = 'w3-button w3-green';
 						edit_btn.style.marginRight = '6px';
 						edit_btn.type = 'button';
-						edit_btn.title = '<%[ Edit ]%>';
+						edit_btn.title = <%=BTranslate::js('Edit')%>;
 						var i = document.createElement('I');
 						i.className = 'fa fa-edit';
 						edit_btn.addEventListener('click', () => {
@@ -573,7 +573,7 @@ var oAccountSettingsFIDOU2F = {
 						const rm_btn = document.createElement('BUTTON');
 						rm_btn.className = 'w3-button w3-red';
 						rm_btn.type = 'button';
-						rm_btn.title = '<%[ Remove ]%>';
+						rm_btn.title = <%=BTranslate::js('Remove')%>;
 						var i = document.createElement('I');
 						i.className = 'fa fa-trash-alt';
 						rm_btn.addEventListener('click', () => {
@@ -662,7 +662,7 @@ var oAccountSettingsFIDOU2F = {
 		cb.dispatch();
 	},
 	remove_u2f_creds: function(credential_id, key_name) {
-		const msg = "<%[ Are you sure you want to remove key '%key_name'? ]%>".replace('%key_name', key_name);;
+		const msg = <%=BTranslate::js('Are you sure you want to remove key \'%key_name\'?')%>.replace('%key_name', key_name);;
 		if (confirm(msg)) {
 			const cb = <%=$this->RemoveU2FCreds->ActiveControl->Javascript%>;
 			cb.setCallbackParameter(credential_id);

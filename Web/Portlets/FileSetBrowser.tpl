@@ -173,7 +173,7 @@ var oFileSetBrowser<%=$this->ClientID%> = {
 
 		var include_btn = document.createElement('A');
 		include_btn.className = this.css.item_inc_exc_btn;
-		var include_btn_txt = document.createTextNode('<%[ Include ]%>');
+		var include_btn_txt = document.createTextNode(<%=BTranslate::js('Include')%>);
 		include_btn.appendChild(include_btn_txt);
 		include_btn.addEventListener('click', function(e) {
 			e.stopPropagation();
@@ -183,7 +183,7 @@ var oFileSetBrowser<%=$this->ClientID%> = {
 
 		var exclude_btn = document.createElement('A');
 		exclude_btn.className = this.css.item_inc_exc_btn;
-		var exclude_btn_txt = document.createTextNode('<%[ Exclude ]%>');
+		var exclude_btn_txt = document.createTextNode(<%=BTranslate::js('Exclude')%>);
 		exclude_btn.appendChild(exclude_btn_txt);
 		exclude_btn.addEventListener('click', function(e) {
 			e.stopPropagation();

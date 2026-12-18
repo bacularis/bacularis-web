@@ -321,18 +321,18 @@ var oRunningJobStatus = {
 
 		// Type
 		var type = JobType.get_type(job.type);
-		this.add_job_row(table, '<%[ Type: ]%>', type);
+		this.add_job_row(table, <%=BTranslate::js('Type:')%>, type);
 
 		// Level
 		var level = job.type === 'R' ? '-' : JobLevel.get_level(job.level);
-		this.add_job_row(table, '<%[ Level: ]%>', level);
+		this.add_job_row(table, <%=BTranslate::js('Level:')%>, level);
 
 		// Job bytes
 		var jobbytes = Units.get_formatted_size(job.jobbytes);
-		this.add_job_row(table, '<%[ Job bytes: ]%>', jobbytes);
+		this.add_job_row(table, <%=BTranslate::js('Job bytes:')%>, jobbytes);
 
 		// Job files
-		this.add_job_row(table, '<%[ Job files: ]%>', job.jobfiles);
+		this.add_job_row(table, <%=BTranslate::js('Job files:')%>, job.jobfiles);
 
 		// Average job speed - part 1
 		var ave_speed = Units.format_speed(job.bytes_sec, null, true, true);
@@ -340,7 +340,7 @@ var oRunningJobStatus = {
 		let ave_speed_gauge;
 
 		if (job.jobfiles == 0 && job.jobbytes == 0 && job.bytes_sec == 0) {
-			this.add_job_row(table, '<%[ Average speed: ]%>', ave_job_speed);
+			this.add_job_row(table, <%=BTranslate::js('Average speed:')%>, ave_job_speed);
 		} else {
 			// Average job speed - part 2
 			const ave_speed_container = document.createElement('DIV');
@@ -359,7 +359,7 @@ var oRunningJobStatus = {
 			ave_speed_gauge.className = this.css.gauge;
 			ave_speed_container.appendChild(ave_speed_gauge);
 			ave_speed_container.appendChild(ave_speed_label);
-			this.add_job_row(table, '<%[ Average speed: ]%>', ave_speed_container);
+			this.add_job_row(table, <%=BTranslate::js('Average speed:')%>, ave_speed_container);
 		}
 
 		// Processing file
@@ -371,7 +371,7 @@ var oRunningJobStatus = {
 			} else {
 				processing_file.textContent = job.processing_file;
 			}
-			this.add_job_row(table, '<%[ Processing file: ]%>', processing_file);
+			this.add_job_row(table, <%=BTranslate::js('Processing file:')%>, processing_file);
 		}
 
 		var job_name = <%=\Bacularis\Common\Modules\Miscellaneous::json_value($this->getJobName())%>;
@@ -388,14 +388,14 @@ var oRunningJobStatus = {
 		if (job.type === 'B' && est.est_bytes > 0) {
 			bytes_progress = document.createElement('DIV');
 			bytes_progress.className = 'progressbar w3-center';
-			bytes_progress.title = '<%[ Progress bar displays estimated values ]%>';
+			bytes_progress.title = <%=BTranslate::js('Progress bar displays estimated values')%>;
 			var bytes_label = document.createElement('DIV');
 			bytes_label.className = 'progressbar-label';
 			var bytes_perc = ((100 * bytes) / est.est_bytes);
 			if (bytes_perc > 100) {
 				bytes_perc = 100;
 			}
-			bytes_label.textContent =  Units.get_formatted_size(bytes) + ' / <%[ est. ]%> ' +  Units.get_formatted_size(est.est_bytes) + ' (' + bytes_perc.toFixed(1) + '%' + ')';
+			bytes_label.textContent =  Units.get_formatted_size(bytes) + ' / ' + <%=BTranslate::js('est.')%> + ' ' +  Units.get_formatted_size(est.est_bytes) + ' (' + bytes_perc.toFixed(1) + '%' + ')';
 			const est_btn = document.createElement('I');
 			est_btn.classList.add('fa-solid', 'fa-weight', 'pointer');
 			est_btn.style.margin = '0 0 4px 6px';
@@ -403,18 +403,18 @@ var oRunningJobStatus = {
 			if (this.estimated_vals.hasOwnProperty('state')) {
 				if (this.estimated_vals.state == 'loading') {
 					// loading, in progress
-					est_btn.title = '<%[ Estimation loading... This may take some time. ]%>';
+					est_btn.title = <%=BTranslate::js('Estimation loading... This may take some time.')%>;
 					est_btn.classList.remove('fa-weight');
 					est_btn.classList.add('fa-rotate', 'w3-spin');
 				} else if (this.estimated_vals.state == 'finished') {
 					// finished
-					est_btn.title = '<%[ Done. Accurate estimation has been loaded. ]%>';
+					est_btn.title = <%=BTranslate::js('Done. Accurate estimation has been loaded.')%>;
 					est_btn.classList.remove('fa-rotate', 'fa-weight', 'w3-spin', 'pointer');
 					est_btn.classList.add('fa-check');
 				}
 			} else {
 				// inactive, not started
-				est_btn.title = '<%[ Get accurate estimation from client. This may take some time. ]%>';
+				est_btn.title = <%=BTranslate::js('Get accurate estimation from client. This may take some time.')%>;
 				const click_fn = (e) => {
 					if (e.target.nodeName != 'I') {
 						return;
@@ -436,9 +436,9 @@ var oRunningJobStatus = {
 				value: bytes
 			});
 		} else {
-			bytes_progress = '<%[ Not available ]%>';
+			bytes_progress = <%=BTranslate::js('Not available')%>;
 		}
-		this.add_job_row(table, "<%[ Byte progress bar: ]%>", bytes_progress);
+		this.add_job_row(table, <%=BTranslate::js('Byte progress bar:')%>, bytes_progress);
 
 		if (this.estimated_vals.hasOwnProperty('files')) {
 			est.est_files = this.estimated_vals.files;
@@ -449,14 +449,14 @@ var oRunningJobStatus = {
 		if (job.type === 'B' && est.est_files > 0) {
 			files_progress = document.createElement('DIV');
 			files_progress.className = 'progressbar w3-center';
-			files_progress.title = '<%[ Progress bar displays estimated values ]%>';
+			files_progress.title = <%=BTranslate::js('Progress bar displays estimated values')%>;
 			var files_label = document.createElement('DIV');
 			files_label.className = 'progressbar-label';
 			var files_perc = ((100 * files) / est.est_files);
 			if (files_perc > 100) {
 				files_perc = 100;
 			}
-			files_label.textContent =  files + ' / <%[ est. ]%> ' +  parseInt(est.est_files, 10) + ' (' + files_perc.toFixed(1) + '%' + ')';
+			files_label.textContent =  files + ' / ' + <%=BTranslate::js('est.')%> + ' ' +  parseInt(est.est_files, 10) + ' (' + files_perc.toFixed(1) + '%' + ')';
 			files_progress.style.width = '70%';
 			files_progress.appendChild(files_label);
 			var files_bar = $(files_progress);
@@ -484,22 +484,22 @@ var oRunningJobStatus = {
 				value: fexamined
 			});
 		} else {
-			files_progress = '<%[ Not available ]%>';
+			files_progress = <%=BTranslate::js('Not available')%>;
 		}
-		this.add_job_row(table, '<%[ File progress bar: ]%>', files_progress);
+		this.add_job_row(table, <%=BTranslate::js('File progress bar:')%>, files_progress);
 
 		// Job errors
-		this.add_job_row(table, '<%[ Job errors: ]%>', job.errors);
+		this.add_job_row(table, <%=BTranslate::js('Job errors:')%>, job.errors);
 
 		// Read bytes
 		var read_bytes = Units.get_formatted_size(job.readbytes);
-		this.add_job_row(table, '<%[ Read bytes: ]%>', read_bytes);
+		this.add_job_row(table, <%=BTranslate::js('Read bytes:')%>, read_bytes);
 
 		// Examined files
-		this.add_job_row(table, '<%[ Examined files: ]%>', job.files_examined);
+		this.add_job_row(table, <%=BTranslate::js('Examined files:')%>, job.files_examined);
 
 		// Bandwidth limit
-		var bwlimit = '<%[ No limit ]%>';
+		var bwlimit = <%=BTranslate::js('No limit')%>;
 		var span = document.createElement('SPAN');
 		var l = parseInt(job.bwlimit, 10);
 		if (l > 0) {
@@ -515,13 +515,13 @@ var oRunningJobStatus = {
 			oJobBandwidthLimit.set_value(job.bwlimit);
 			oJobBandwidthLimit.open_popup();
 		});
-		a.title = '<%[ Set job bandwidth limit ]%>';
+		a.title = <%=BTranslate::js('Set job bandwidth limit')%>;
 		var i = document.createElement('I');
 		i.className = 'fas fa-tachometer-alt w3-large';
 		a.appendChild(i);
 		span.appendChild(a);
 
-		this.add_job_row(table, '<%[ Bandwidth limit: ]%>', span);
+		this.add_job_row(table, <%=BTranslate::js('Bandwidth limit:')%>, span);
 
 		var running_job_el = document.getElementById(this.ids.running_job);
 		var t = running_job_el.querySelector('table');
@@ -591,14 +591,14 @@ var oRunningJobStatus = {
 				};
 			if (data.volume) {
 				if (data.write) {
-					msg = '<%[ The job needs media. ]%> <%[ Please mount volume %volume or label a new one for storage: %storage, pool: %pool, media type: %mediatype. ]%>';
+					msg = escape_html(<%=BTranslate::js('The job needs media.')%>) + ' ' + escape_html(<%=BTranslate::js('Please mount volume %volume or label a new one for storage: %storage, pool: %pool, media type: %mediatype.')%>);
 					label_btn.style.display = '';
 				} else {
-					msg = '<%[ The job needs media. ]%> <%[ Please mount volume %volume for storage: %storage, pool: %pool, media type: %mediatype. ]%>';
+					msg = escape_html(<%=BTranslate::js('The job needs media.')%>) + ' ' + escape_html(<%=BTranslate::js('Please mount volume %volume for storage: %storage, pool: %pool, media type: %mediatype.')%>);
 				}
 					msg = msg.replace('%volume', '<strong>' + escape_html(data.volume) + '</strong>');
 			} else {
-				msg = '<%[ The job needs media. ]%> <%[ Please create a new volume for storage: %storage, pool: %pool, media type: %mediatype. ]%>';
+				msg = escape_html(<%=BTranslate::js('The job needs media.')%>) + ' ' + escape_html(<%=BTranslate::js('Please create a new volume for storage: %storage, pool: %pool, media type: %mediatype.')%>);
 				label_btn.style.display = '';
 			}
 				msg = msg.replace('%storage', '<strong>' + escape_html(data.storage) + '</strong>');
@@ -1066,17 +1066,17 @@ var oJobGraphs = {
 	},
 	txt: {
 		job_summary: {
-			graph_title: '<%[ Job status summary ]%>'
+			graph_title: <%=BTranslate::js('Job status summary')%>
 		},
 		job_size: {
-			graph_title: '<%[ Job size / Time ]%> - <%[ last %days days ]%>'.replace('%days', 30),
-			xaxis_title: '<%[ Time ]%>',
-			yaxis_title: '<%[ Job size ]%>'
+			graph_title: (<%=BTranslate::js('Job size / Time')%> + ' - ' + <%=BTranslate::js('last %days days')%>).replace('%days', 30),
+			xaxis_title: <%=BTranslate::js('Time')%>,
+			yaxis_title: <%=BTranslate::js('Job size')%>
 		},
 		job_files: {
-			graph_title: '<%[ Job files / Time ]%> - <%[ last %days days ]%>'.replace('%days', 30),
-			xaxis_title: '<%[ Time ]%>',
-			yaxis_title: '<%[ Files count ]%>'
+			graph_title: (<%=BTranslate::js('Job files / Time')%> + ' - ' + <%=BTranslate::js('last %days days')%>).replace('%days', 30),
+			xaxis_title: <%=BTranslate::js('Time')%>,
+			yaxis_title: <%=BTranslate::js('Files count')%>
 		},
 	},
 	initialized: false,
@@ -1700,7 +1700,7 @@ var oJobHistoryList = {
 						const btn = document.createElement('BUTTON');
 						btn.className = 'w3-button w3-green';
 						btn.type = 'button';
-						btn.title = '<%[ Details ]%>';
+						btn.title = <%=BTranslate::js('Details')%>;
 						const i = document.createElement('I');
 						i.className = 'fa fa-list-ul';
 						btn.appendChild(i);
@@ -1869,9 +1869,9 @@ var oJobFileDiff = {
 		b_not_a: 'b_not_a'
 	},
 	file_states: {
-		added: {name: 'added', label: '<%[ Added ]%>'},
-		removed: {name: 'removed', label: '<%[ Removed ]%>'},
-		not_included: {name: 'not_included', label: '<%[ Not included ]%>'}
+		added: {name: 'added', label: <%=BTranslate::js('Added')%>},
+		removed: {name: 'removed', label: <%=BTranslate::js('Removed')%>},
+		not_included: {name: 'not_included', label: <%=BTranslate::js('Not included')%>}
 	},
 	file_label_size: 68,
 	init: function() {
@@ -1941,7 +1941,7 @@ var oJobFileDiff = {
 	check_errors: function(a, b, method) {
 		let error = false;
 		let error_msg;
-		let msg = '<%[ The selected job file difference method requires that JobId %A (currently is %a) needs to be lower than JobId %B (currently is %b). ]%>';
+		let msg = <%=BTranslate::js('The selected job file difference method requires that JobId %A (currently is %a) needs to be lower than JobId %B (currently is %b).')%>;
 		if (a <= b && method == this.methods.b_until_a) {
 			error_msg = msg.replace('%a', b).replace('%b', a);
 			error_msg = error_msg.replace('%A', 'B').replace('%B', 'A');

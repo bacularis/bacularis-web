@@ -44,7 +44,7 @@ ids: {
 actions: [
 	{
 		action: 'remove',
-		label: '<%[ Remove ]%>',
+		label: <%=BTranslate::js('Remove')%>,
 		value: 'name',
 		callback: <%=$this->RemoveAPIHostsAction->ActiveControl->Javascript%>
 	}
@@ -159,7 +159,7 @@ set_table: function() {
 						access_btn.type = 'button';
 						const i = document.createElement('I');
 						i.className = 'fa-solid fa-shield';
-						const label = document.createTextNode(" <%[ Set access ]%>");
+						const label = document.createTextNode(" " + <%=BTranslate::js('Set access')%>);
 						access_btn.appendChild(i);
 						access_btn.appendChild(document.createTextNode(' '));
 						access_btn.appendChild(label);
@@ -178,7 +178,7 @@ set_table: function() {
 					btn_edit.type = 'button';
 					const i_edit = document.createElement('I');
 					i_edit.className = 'fa fa-edit';
-					const label_edit = document.createTextNode(' <%[ Edit ]%>');
+					const label_edit = document.createTextNode(' ' + <%=BTranslate::js('Edit')%>);
 					btn_edit.appendChild(i_edit);
 					btn_edit.appendChild(document.createTextNode(' '));
 					btn_edit.style.marginRight = '8px';
@@ -251,8 +251,8 @@ set_filters: function(api) {
 },
 set_bulk_actions: function() {
 	this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-		actions: '<%[ Select action ]%>',
-		ok: '<%[ OK ]%>'
+		actions: <%=BTranslate::js('Select action')%>,
+		ok: <%=BTranslate::js('OK')%>
 	});
 }
 };
