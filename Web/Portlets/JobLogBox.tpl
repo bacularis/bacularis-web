@@ -34,7 +34,7 @@
 				</a>
 			</div>
 			<div class="w3-bar-item" style="padding: 7px 8px;" title="<%[ Refresh job log ]%>">
-				<a href="javascript:void(0)" class="raw" onclick="oJobLogBox<%=$this->ClientID%>.get_log(); oJobLogBox<%=$this->ClientID%>.show_refresh_loader(true);">
+				<a href="javascript:void(0)" class="raw" onclick="if (oJobLogBox<%=$this->ClientID%>.get_log()) { oJobLogBox<%=$this->ClientID%>.show_refresh_loader(true); }">
 					<i id="job_log_refresh_btn<%=$this->ClientiD%>" class="fa-solid fa-sync"></i>
 					<span class="w3-hide-small">&nbsp;<%[ Refresh ]%></span>
 				</a>
@@ -118,6 +118,10 @@ var oJobLogBox<%=$this->ClientID%> = {
 		limit.addEventListener('keyup', func_get_logs);
 	},
 	get_log: function(opts) {
+		const jobid = Number(this.jobid);
+		if (!Number.isInteger(jobid) || jobid < 1) {
+			return false;
+		}
 		this.show_loader(true);
 
 		// Define base callback parameters
@@ -138,6 +142,7 @@ var oJobLogBox<%=$this->ClientID%> = {
 			cb.setCallbackParameter(params);
 			cb.dispatch();
 		});
+		return true;
 	},
 	go_prev: function() {
 		const pgn = this.get_pagination();

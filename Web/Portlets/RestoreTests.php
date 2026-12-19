@@ -63,9 +63,6 @@ class RestoreTests extends RestoreTestVerification
 			'oRestoreTests.load_restore_test_list_cb',
 			[$vals]
 		);
-
-		// Refresh job list
-		$cb->callClientFunction('oJobList.load_job_list');
 	}
 
 	/**
@@ -329,6 +326,7 @@ class RestoreTests extends RestoreTestVerification
 		$rt_config['verification_method'] = $verification_method;
 		$rt_config['verification_rule_sets'] = $this->getSelectedVerificationRules();
 		$rt_config['verification_verify_job'] = $this->RestoreTestVerificationVerifyJob->getSelectedValue();
+		$jobs_changed = false;
 
 		$cb = $this->getPage()->getCallbackClient();
 		$cb->hide($this->RestoreTestWindowError);
@@ -385,6 +383,7 @@ class RestoreTests extends RestoreTestVerification
 				$this->showError('Error while updating backup job configuration.');
 				return;
 			}
+			$jobs_changed = true;
 		}
 
 		// Update IP restrictions for web access tokens
@@ -420,17 +419,22 @@ class RestoreTests extends RestoreTestVerification
 			}
 
 			if ($ares['state']) {
+				$jobs_changed = true;
 				$cb->hide('restore_test_window');
 			} else {
 				if ($action == 'create') {
 					// Roll-back action
-					$this->removeRestoreTestsInternal([$rt_config]);
+					$rollback_changed = $this->removeRestoreTestsInternal([$rt_config], false);
+					$jobs_changed = $jobs_changed || $rollback_changed;
 				}
 				$emsg = sprintf('Error: %s restore test admin job failed. %s', $action, $ares['output']);
 				$this->showError($emsg);
 			}
 		} else {
 			$this->showError('Error while saving restore test.');
+			if ($jobs_changed) {
+				$cb->callClientFunction('oJobList.load_job_list');
+			}
 			return;
 		}
 
@@ -438,6 +442,9 @@ class RestoreTests extends RestoreTestVerification
 		$this->setRestoreTestList($sender, $param);
 
 		$this->onSaveRestoreTest(null);
+		if ($jobs_changed) {
+			$cb->callClientFunction('oJobList.load_job_list');
+		}
 	}
 
 	/**
@@ -674,12 +681,15 @@ class RestoreTests extends RestoreTestVerification
 	 * This action is linked with table bulk actions.
 	 *
 	 * @param array $restore_tests restore test names to remove
+	 * @param bool $refresh_job_list refresh the job list after removing jobs
+	 * @return bool true if a Bacula job was changed
 	 */
-	private function removeRestoreTestsInternal($restore_tests): void
+	private function removeRestoreTestsInternal($restore_tests, bool $refresh_job_list = true): bool
 	{
 		$rtest_config = $this->getModule('restore_test_config');
 		$names = [];
 		$configs = [];
+		$jobs_changed = false;
 		for ($i = 0; $i < count($restore_tests); $i++) {
 			$rt = $restore_tests[$i]['name'];
 			$names[] = $rt;
@@ -696,10 +706,12 @@ class RestoreTests extends RestoreTestVerification
 					AuditLog::CATEGORY_APPLICATION,
 					"Remove restore test. Name: {$names[$i]}"
 				);
-				$this->removeAdminJob($names[$i]);
+				$admin_job_removed = $this->removeAdminJob($names[$i]);
+				$jobs_changed = $jobs_changed || $admin_job_removed;
 				if ($configs[$names[$i]]['source_type'] == RestoreTestConfig::SOURCE_TYPE_BACKUP_JOB) {
 					// If job was using backup job, here remove this dependency as no longer needed
-					$this->updateBackupJob($configs[$names[$i]], 'remove');
+					$backup_job_updated = $this->updateBackupJob($configs[$names[$i]], 'remove');
+					$jobs_changed = $jobs_changed || $backup_job_updated;
 				}
 			}
 		}
@@ -707,6 +719,11 @@ class RestoreTests extends RestoreTestVerification
 		$this->setRestoreTestList(null, null);
 
 		$this->onRemoveRestoreTest(null);
+		if ($refresh_job_list && $jobs_changed) {
+			$cb = $this->getPage()->getCallbackClient();
+			$cb->callClientFunction('oJobList.load_job_list');
+		}
+		return $jobs_changed;
 	}
 
 	/**

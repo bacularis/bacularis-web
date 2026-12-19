@@ -209,15 +209,19 @@ class RestorePolicies extends RestoreTestVerification
 			);
 			$cb->hide('restore_policy_window');
 
-			$result = $this->updateRestorePolicyAdminJobs($rp_config);
+			$jobs_changed = false;
+			$result = $this->updateRestorePolicyAdminJobs($rp_config, $jobs_changed);
 
 			// Update all backup jobs using restore tests with this policy
 			if ($restore_policy_win_type === self::TYPE_EDIT_WINDOW) {
-				$result = $this->updateRestorePolicyBackupJobs($rp_config);
+				$result = $this->updateRestorePolicyBackupJobs($rp_config, $jobs_changed);
 				if (!$result) {
 					$msg = 'Error while updating jobs related to restore policy.';
 					$cb->update($this->RestorePolicyWindowError, $msg);
 					$cb->show($this->RestorePolicyWindowError);
+				}
+				if ($jobs_changed) {
+					$cb->callClientFunction('oJobList.load_job_list');
 				}
 				return;
 			}
@@ -232,6 +236,9 @@ class RestorePolicies extends RestoreTestVerification
 		$this->setRestorePolicyList($sender, $param);
 
 		$this->onSaveRestorePolicy(null);
+		if ($jobs_changed) {
+			$cb->callClientFunction('oJobList.load_job_list');
+		}
 	}
 
 	/**
@@ -248,9 +255,10 @@ class RestorePolicies extends RestoreTestVerification
 	 * Update backup jobs using restore tests with given restore policy.
 	 *
 	 * @param array $rp_config restore policy configuration
+	 * @param bool $jobs_changed set to true after a Bacula job update succeeds
 	 * @return bool true on success, otherwise false
 	 */
-	private function updateRestorePolicyBackupJobs(array $rp_config): bool
+	private function updateRestorePolicyBackupJobs(array $rp_config, bool &$jobs_changed): bool
 	{
 		$ret = true;
 		$usage = $this->getUsageByPolicy();
@@ -285,6 +293,7 @@ class RestorePolicies extends RestoreTestVerification
 				$ret = false;
 				break;
 			}
+			$jobs_changed = true;
 		}
 		return $ret;
 	}
@@ -293,9 +302,10 @@ class RestorePolicies extends RestoreTestVerification
 	 * Update admin jobs using restore tests with given restore policy.
 	 *
 	 * @param array $rp_config restore policy configuration
+	 * @param bool $jobs_changed set to true after a Bacula job update succeeds
 	 * @return bool true on success, otherwise false
 	 */
-	private function updateRestorePolicyAdminJobs(array $rp_config): bool
+	private function updateRestorePolicyAdminJobs(array $rp_config, bool &$jobs_changed): bool
 	{
 		$ret = true;
 		$usage = $this->getUsageByPolicy();
@@ -307,6 +317,7 @@ class RestorePolicies extends RestoreTestVerification
 			if (!$ret) {
 				break;
 			}
+			$jobs_changed = true;
 		}
 		return $ret;
 	}
