@@ -2,7 +2,6 @@
 var oMonitor;
 var default_refresh_interval = 60000;
 var default_fast_refresh_interval = 10000;
-var timeout_handler;
 var last_callback_time = 0;
 var callback_time_offset = 0;
 var oData;
@@ -10,79 +9,336 @@ var MonitorCalls = [];
 var MonitorCallsInterval = [];
 let DATA_AGE = <%=$this->job_age_on_job_status_graph%>;
 $(function() {
-	oMonitor = function() {
-		return $.ajax('<%=$this->Service->constructUrl("Monitor")%>', {
-			dataType: 'json',
-			type: 'post',
-			data: {
-				'params': (typeof(MonitorParams) == 'object' ? MonitorParams : []),
+	const oBacularisMonitor = {
+		refresh: {},
+		loaded: {},
+		deferred: {},
+		main_ready_at: null,
+		next_main_refresh: null,
+		monitor_request: null,
+		requested_resources: [],
+		pending_resources: new Set(),
+		force_refresh_pending: false,
+		automatic_refresh_pending: false,
+		monitor_context: null,
+		timeout_handler: null,
+		local_param_keys: ['interval', 'delay', 'cb'],
+		resource_data_keys: {
+			jobs: ['jobs', 'terminated_jobs'],
+			clients: ['clients'],
+			pools: ['pools'],
+			job_totals: ['jobtotals'],
+			dbsize: ['dbsize'],
+			status_schedule: ['status_schedule']
+		},
+		update_context: function(context) {
+			if (this.monitor_context === context) {
+				return false;
+			}
+			this.monitor_context = context;
+			this.refresh = {};
+			this.loaded = {};
+			this.deferred = {};
+			this.main_ready_at = null;
+			this.next_main_refresh = null;
+			this.requested_resources = [];
+			this.pending_resources.clear();
+			this.force_refresh_pending = false;
+			this.automatic_refresh_pending = this.monitor_request !== null;
+			oData = undefined;
+			return true;
+		},
+		is_loaded: function(resource) {
+			const monitor_params = typeof(MonitorParams) == 'object' && MonitorParams !== null ? MonitorParams : {};
+			const context = JSON.stringify([monitor_params, DATA_AGE]);
+			this.update_context(context);
+			return typeof(resource) == 'string' && this.resource_data_keys.hasOwnProperty(resource) &&
+				monitor_params.hasOwnProperty(resource) && this.loaded[resource] === true;
+		},
+		load_resources: function(resources) {
+			if (!Array.isArray(resources)) {
+				return null;
+			}
+			const monitor_params = typeof(MonitorParams) == 'object' && MonitorParams !== null ? MonitorParams : {};
+			const requested = resources.filter(resource => typeof(resource) == 'string' &&
+				this.resource_data_keys.hasOwnProperty(resource) && monitor_params.hasOwnProperty(resource));
+			if (requested.length === 0) {
+				return null;
+			}
+			const context = JSON.stringify([monitor_params, DATA_AGE]);
+			const context_changed = this.update_context(context);
+			for (const resource of requested) {
+				if (!this.loaded[resource] && !this.requested_resources.includes(resource)) {
+					this.pending_resources.add(resource);
+				}
+			}
+			if (this.pending_resources.size === 0 || this.monitor_request) {
+				return this.monitor_request;
+			}
+			if (context_changed || this.next_main_refresh === null) {
+				return this.request(false);
+			}
+			return this.main_ready_at === null ? null : this.run_scheduled();
+		},
+		prepare_params: function(monitor_params, force, resources_only) {
+			const params = {};
+			const now = Date.now();
+			for (const resource of Object.keys(monitor_params)) {
+				const value = monitor_params[resource];
+				const interval = value && typeof(value) == 'object' && !Array.isArray(value) ? value.interval : null;
+				const delay = value && typeof(value) == 'object' && !Array.isArray(value) ? value.delay : null;
+				if (resources_only && (this.loaded[resource] || (!this.pending_resources.has(resource) &&
+					(!this.deferred[resource] || now < this.deferred[resource])))) {
+					continue;
+				}
+				if (!resources_only && !force && !this.pending_resources.has(resource) && !this.loaded[resource] && Number.isFinite(delay) && delay > 0 &&
+					(this.main_ready_at === null || (this.deferred[resource] && now < this.deferred[resource]))) {
+					continue;
+				}
+				if (!resources_only && !force && this.resource_data_keys.hasOwnProperty(resource) && Number.isFinite(interval) && interval > 0 && this.refresh[resource] && now < this.refresh[resource]) {
+					continue;
+				}
+				if (value && typeof(value) == 'object' && !Array.isArray(value)) {
+					const resource_params = {};
+					for (const key of Object.keys(value)) {
+						if (!this.local_param_keys.includes(key)) {
+							resource_params[key] = value[key];
+						}
+					}
+					params[resource] = Object.keys(resource_params).length > 0 ? resource_params : null;
+				} else {
+					params[resource] = value;
+			}
+			}
+			return params;
+		},
+		merge_data: function(response, fetched_resources, resources_only) {
+			const data = Object.assign({}, oData, response);
+			delete data.fetched_resources;
+			if (resources_only && oData) {
+				data.running_jobs = oData.running_jobs;
+				data.messages = oData.messages;
+				data.error = oData.error;
+			}
+			if (oData) {
+				for (const resource of Object.keys(this.resource_data_keys)) {
+					if (fetched_resources.includes(resource)) {
+						continue;
+					}
+					for (const key of this.resource_data_keys[resource]) {
+						if (oData.hasOwnProperty(key)) {
+							data[key] = oData[key];
+						}
+					}
+				}
+			}
+			oData = data;
+		},
+		update_loaded: function(params, monitor_params, fetched_resources, resources_only) {
+			for (const resource of Object.keys(params)) {
+				if (fetched_resources.includes(resource)) {
+					this.loaded[resource] = true;
+					delete this.deferred[resource];
+					this.pending_resources.delete(resource);
+				}
+			}
+			if (!resources_only && this.main_ready_at === null) {
+				this.main_ready_at = Date.now();
+				for (const resource of Object.keys(monitor_params)) {
+					const value = monitor_params[resource];
+					const delay = value && typeof(value) == 'object' && !Array.isArray(value) ? value.delay : null;
+					if (!this.loaded[resource] && Number.isFinite(delay) && delay > 0) {
+						this.deferred[resource] = this.main_ready_at + delay * 1000;
+					}
+				}
+			}
+		},
+		update_refresh: function(params, monitor_params, fetched_resources) {
+			const refreshed_at = Date.now();
+			for (const resource of Object.keys(params)) {
+				if (!fetched_resources.includes(resource)) {
+					continue;
+				}
+				const value = monitor_params[resource];
+				const interval = value && typeof(value) == 'object' && !Array.isArray(value) ? value.interval : null;
+				if (this.resource_data_keys.hasOwnProperty(resource) && Number.isFinite(interval) && interval > 0) {
+					this.refresh[resource] = refreshed_at + interval * 1000;
+				}
+			}
+		},
+		run_resource_callbacks: function(params, monitor_params, fetched_resources) {
+			for (const resource of Object.keys(params)) {
+				if (!fetched_resources.includes(resource)) {
+					continue;
+				}
+				const value = monitor_params[resource];
+				if (value && typeof(value.cb) == 'function') {
+					value.cb(oData);
+				}
+			}
+		},
+		update_ui: function() {
+			const running_jobs_len = oData.running_jobs.length;
+			if (typeof(job_callback_func) == 'function') {
+				job_callback_func();
+			}
+			const running_jobs_element = document.getElementById('running_jobs');
+			running_jobs_element.textContent = running_jobs_len;
+			set_page_title_value(running_jobs_len);
+		},
+		run_callbacks: function() {
+			const calls_len = MonitorCalls.length;
+			for (let i = 0; i < calls_len; i++) {
+				MonitorCalls[i]();
+			}
+			const calls_interval_len = MonitorCallsInterval.length;
+			for (let i = 0; i < calls_interval_len; i++) {
+				MonitorCallsInterval[i]();
+			}
+			if (calls_len > 0) {
+				Formatters.set_formatters();
+			}
+			MonitorCalls = [];
+		},
+		response: function(response, params, context, monitor_params, resources_only) {
+			const current_params = typeof(MonitorParams) == 'object' && MonitorParams !== null ? MonitorParams : {};
+			const current_context = JSON.stringify([current_params, DATA_AGE]);
+			if (current_context !== this.monitor_context) {
+				this.update_context(current_context);
+			}
+			if (context !== this.monitor_context) {
+				return;
+			}
+			if (!response || !response.error || response.error.error !== 0) {
+				if (response && response.error) {
+					show_error(response.error.output, response.error.error);
+					if (oData) {
+						oData.error = response.error;
+					}
+				}
+				return;
+			}
+			const fetched_resources = Array.isArray(response.fetched_resources) ? response.fetched_resources : [];
+			this.merge_data(response, fetched_resources, resources_only);
+			this.update_loaded(params, monitor_params, fetched_resources, resources_only);
+			this.update_refresh(params, monitor_params, fetched_resources);
+			this.run_resource_callbacks(params, monitor_params, fetched_resources);
+			if (!resources_only) {
+				this.update_ui();
+				this.run_callbacks();
+			}
+		},
+		schedule_refresh: function() {
+			let next_refresh = this.next_main_refresh;
+			for (const resource of Object.keys(this.deferred)) {
+				next_refresh = Math.min(next_refresh, this.deferred[resource]);
+			}
+			this.timeout_handler = setTimeout(() => this.run_scheduled(), Math.max(0, next_refresh - Date.now()));
+		},
+		run_scheduled: function() {
+			const resources_only = Date.now() < this.next_main_refresh;
+			return this.request(false, resources_only);
+		},
+		complete: function(resources_only, params, context) {
+			this.monitor_request = null;
+			this.requested_resources = [];
+			if (this.force_refresh_pending) {
+				this.force_refresh_pending = false;
+				this.automatic_refresh_pending = false;
+				oMonitor(true);
+				return;
+			}
+			if (this.automatic_refresh_pending || context !== this.monitor_context) {
+				this.automatic_refresh_pending = false;
+				this.request(false);
+				return;
+			}
+			if (!resources_only) {
+				const running_jobs = oData && Array.isArray(oData.running_jobs) ? oData.running_jobs.length : 0;
+				const refresh_interval = running_jobs > 0 ? callback_time_offset + default_fast_refresh_interval : default_refresh_interval;
+				this.next_main_refresh = Date.now() + refresh_interval;
+			}
+			for (const resource of Object.keys(params)) {
+				if (this.pending_resources.has(resource) && !this.loaded[resource]) {
+					this.pending_resources.delete(resource);
+					if (this.deferred[resource]) {
+						this.deferred[resource] = this.next_main_refresh;
+					}
+				}
+				if (!this.loaded[resource] && this.deferred[resource] && this.deferred[resource] <= Date.now()) {
+					this.deferred[resource] = Math.max(Date.now(), this.next_main_refresh);
+				}
+			}
+			if (this.pending_resources.size > 0 && this.main_ready_at !== null) {
+				this.run_scheduled();
+				return;
+			}
+			this.schedule_refresh();
+		},
+		request: function(force, resources_only = false) {
+			const monitor_params = typeof(MonitorParams) == 'object' && MonitorParams !== null ? MonitorParams : {};
+			const context = JSON.stringify([monitor_params, DATA_AGE]);
+			const context_changed = this.update_context(context);
+			if (this.monitor_request) {
+				if (force) {
+					this.force_refresh_pending = true;
+				}
+				return this.monitor_request;
+			}
+			if (context_changed) {
+				resources_only = false;
+			}
+			const params = this.prepare_params(monitor_params, force, resources_only);
+			this.requested_resources = Object.keys(params);
+			if (this.timeout_handler) {
+				clearTimeout(this.timeout_handler);
+				this.timeout_handler = null;
+			}
+			let completed = false;
+			const finish = () => {
+				if (!completed) {
+					completed = true;
+					this.complete(resources_only, params, context);
+				}
+			};
+			const data = {
+				'params': params,
 				'use_limit': <%=$this->Service->getRequestedPagePath() == "Dashboard" ? '0' : '1'%>,
 				'use_age': <%=$this->Service->getRequestedPagePath() == "Dashboard" ? '1' : '0'%>,
 				'age': DATA_AGE
-			},
-			beforeSend: function() {
-				last_callback_time = new Date().getTime();
-			},
-			success: function(response) {
-				if (timeout_handler) {
-					clearTimeout(timeout_handler);
-				}
-				if (response && response.hasOwnProperty('error') && response.error.error !== 0) {
-					show_error(response.error.output, response.error.error);
-				}
-
-				oData = response;
-				if ('<%=get_class($this->Service->getRequestedPage())%>' == 'Dashboard') {
-					Statistics.grab_statistics(oData, {
-						job_states: JobStatus.get_states(),
-						job_age: DATA_AGE,
-						txts: {
-							jobfiles: <%=BTranslate::js('Job files')%>,
-							jobbytes: <%=BTranslate::js('Job size')%>
-						}
-					});
-					let age_label = '';
-					if (DATA_AGE > 0) {
-						const job_age = Units.format_time_period(DATA_AGE);
-						const job_age_unit = job_age.format + (job_age.value > 1 ? 's' : '');
-						const label_format = ' - ' + <%=BTranslate::js('last %time %unit')%>;
-						age_label = label_format.replace('%time', job_age.value);
-						age_label = age_label.replace('%unit', job_age_unit);
-					}
-					Dashboard.set_text({
-						js_sum_title: <%=BTranslate::js('Job status summary')%> + age_label,
-						bytes_files_title: <%=BTranslate::js('Job size and files per day')%> + age_label
-					});
-					Dashboard.update_all(Statistics);
-				}
-				const running_jobs_len = oData.running_jobs.length
-				if (running_jobs_len > 0) {
-					refreshInterval =  callback_time_offset + default_fast_refresh_interval;
-				} else {
-					refreshInterval = default_refresh_interval;
-				}
-				if (typeof(job_callback_func) == 'function') {
-					job_callback_func();
-				}
-				document.getElementById('running_jobs').textContent = running_jobs_len;
-				set_page_title_value(running_jobs_len);
-				timeout_handler = setTimeout("oMonitor()", refreshInterval);
-
-				var calls_len = MonitorCalls.length;
-				for (var i = 0; i < calls_len; i++) {
-					MonitorCalls[i]();
-				}
-				var calls_interval_len = MonitorCallsInterval.length;
-				for (var i = 0; i < calls_interval_len; i++) {
-					MonitorCallsInterval[i]();
-				}
-				if (calls_len > 0) {
-					Formatters.set_formatters();
-				}
-				MonitorCalls = [];
+			};
+			if (resources_only) {
+				data.resources_only = 1;
 			}
-		});
+			this.monitor_request = $.ajax('<%=$this->Service->constructUrl("Monitor")%>', {
+				dataType: 'json',
+				type: 'post',
+				data: data,
+				beforeSend: () => {
+					last_callback_time = new Date().getTime();
+				},
+				success: response => {
+					try {
+						this.response(response, params, context, monitor_params, resources_only);
+					} catch (error) {
+						finish();
+						throw error;
+					}
+				},
+				complete: finish
+			});
+			return this.monitor_request;
+		}
 	};
-	oMonitor();
+	oMonitor = function(force = true) {
+		return oBacularisMonitor.request(force);
+	};
+	oMonitor.is_loaded = function(resource) {
+		return oBacularisMonitor.is_loaded(resource);
+	};
+	oMonitor.load_resources = function(resources) {
+		return oBacularisMonitor.load_resources(resources);
+	};
+	oMonitor(false);
 });
 </script>

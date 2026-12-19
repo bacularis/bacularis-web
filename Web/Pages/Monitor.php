@@ -74,6 +74,7 @@ class Monitor extends BaculumWebPage
 			'jobtotals' => [],
 			'dbsize' => [],
 			'messages' => [],
+			'fetched_resources' => [],
 			'error' => ['error' => 0, 'output' => '']
 		];
 
@@ -90,6 +91,7 @@ class Monitor extends BaculumWebPage
 		}
 
 		$error = null;
+		$resources_only = $this->Request->contains('resources_only') && $this->Request['resources_only'] == 1;
 		$params = $this->Request->contains('params') ? $this->Request['params'] : [];
 		if (!is_array($params)) {
 			$error = (object) [
@@ -127,6 +129,7 @@ class Monitor extends BaculumWebPage
 			$result = $this->getModule('api')->get($job_params);
 			if ($result->error === 0) {
 				$monitor_data['jobs'] = $result->output;
+				$monitor_data['fetched_resources'][] = 'jobs';
 			} else {
 				$error = $result;
 			}
@@ -135,6 +138,7 @@ class Monitor extends BaculumWebPage
 			$result = $this->getModule('api')->get(['clients']);
 			if ($result->error === 0) {
 				$monitor_data['clients'] = $result->output;
+				$monitor_data['fetched_resources'][] = 'clients';
 			} else {
 				$error = $result;
 			}
@@ -143,6 +147,7 @@ class Monitor extends BaculumWebPage
 			$result = $this->getModule('api')->get(['pools']);
 			if ($result->error === 0) {
 				$monitor_data['pools'] = $result->output;
+				$monitor_data['fetched_resources'][] = 'pools';
 			} else {
 				$error = $result;
 			}
@@ -151,6 +156,7 @@ class Monitor extends BaculumWebPage
 			$result = $this->getModule('api')->get(['jobs', 'totals']);
 			if ($result->error === 0) {
 				$monitor_data['jobtotals'] = $result->output;
+				$monitor_data['fetched_resources'][] = 'job_totals';
 			} else {
 				$error = $result;
 			}
@@ -159,6 +165,7 @@ class Monitor extends BaculumWebPage
 			$result = $this->getModule('api')->get(['dbsize']);
 			if ($result->error === 0) {
 				$monitor_data['dbsize'] = $result->output;
+				$monitor_data['fetched_resources'][] = 'dbsize';
 			} else {
 				$error = $result;
 			}
@@ -170,11 +177,12 @@ class Monitor extends BaculumWebPage
 			$result = $this->getModule('api')->get(['schedules', 'status', '?' . $qparams]);
 			if ($result->error === 0) {
 				$monitor_data['status_schedule'] = $result->output;
+				$monitor_data['fetched_resources'][] = 'status_schedule';
 			} else {
 				$error = $result;
 			}
 		}
-		if (!$error && $this->getModule('web_config')->isMessagesLogEnabled() && $this->User->isInRole(WebUserRoles::ADMIN)) {
+		if (!$resources_only && !$error && $this->getModule('web_config')->isMessagesLogEnabled() && $this->User->isInRole(WebUserRoles::ADMIN)) {
 			$result = $this->getModule('api')->get(['joblog', 'messages']);
 			if ($result->error === 0) {
 				$ml = [];
@@ -197,7 +205,7 @@ class Monitor extends BaculumWebPage
 				if (in_array($monitor_data['jobs'][$i]->jobstatus, $running_job_states)) {
 					// @NOTE: Running jobs are taken from all jobs only
 					// if there is not any job criteria in query (see $params['jobs'])
-					if ($running_from_all) {
+					if ($running_from_all && !$resources_only) {
 						$monitor_data['running_jobs'][] = $monitor_data['jobs'][$i];
 					}
 				} else {
@@ -206,7 +214,7 @@ class Monitor extends BaculumWebPage
 			}
 		}
 
-		if (!$error && !$running_from_all) {
+		if (!$resources_only && !$error && !$running_from_all) {
 			$result = $this->getModule('api')->get(['jobs', '?jobstatus=CR']);
 			if ($result->error === 0) {
 				$monitor_data['running_jobs'] = $result->output;
