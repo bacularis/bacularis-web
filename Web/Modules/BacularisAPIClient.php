@@ -244,14 +244,13 @@ class BacularisAPIClient extends WebModule
 	/**
 	 * Get URI to use by internal API client's request.
 	 *
-	 * @param null|string $host host name
+	 * @param array $host_cfg API host configuration
 	 * @param array $params GET params to send in request
 	 * @return null|string URI to internal API server or null if host config does no exist
 	 */
-	private function getURIResource(?string $host, array $params): ?string
+	private function getURIResource(array $host_cfg, array $params): ?string
 	{
 		$uri = null;
-		$host_cfg = $this->getHostParams($host);
 		if (count($host_cfg) > 0) {
 			$base_uri = $this->getBaseURI($host_cfg);
 			$api_path = $this->getAPIPath($params);
@@ -586,7 +585,7 @@ class BacularisAPIClient extends WebModule
 			$host = $this->User->getDefaultAPIHost();
 		}
 		$host_cfg = $this->getHostParams($host);
-		$uri = $this->getURIResource($host, $params);
+		$uri = $this->getURIResource($host_cfg, $params);
 		$data = null;
 		if ($method === HTTPMethod::PUT || $method === HTTPMethod::POST) {
 			$data = json_encode($options);
