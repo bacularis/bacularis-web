@@ -31,7 +31,12 @@
 		</tfoot>
 	</table>
 	<p class="info w3-hide-medium w3-hide-small"><%[ Tip: Use left-click to select table row. Use CTRL + left-click to multiple row selection. Use SHIFT + left-click to add a range of rows to selection. ]%></p>
-<com:TCallback ID="VerificationRuleList" OnCallback="TemplateControl.setVerificationRuleList" />
+<com:TCallback
+	ID="VerificationRuleList"
+	OnCallback="TemplateControl.setVerificationRuleList"
+	ClientSide.OnComplete="oVerificationRules.loading = false;"
+	ClientSide.OnException="oVerificationRules.loading = false;"
+/>
 <com:TCallback ID="LoadVerificationRule" OnCallback="TemplateControl.loadVerificationRuleWindow" />
 <com:TCallback ID="RemoveVerificationRulesAction" OnCallback="TemplateControl.removeVerificationRules" />
 <com:TCallback ID="SaveVerificationRule" OnCallback="TemplateControl.saveVerificationRule" />
@@ -297,48 +302,67 @@ var oVerificationRuleList = {
 };
 
 var oVerificationRules = {
+	loaded: false,
+	loading: false,
 	ids: {
 		win: 'verification_rule_window',
 		rule_name: '<%=$this->VerificationRuleFullName->ClientID%>'
 	},
 	load_verification_rule_list: function() {
 		const cb = <%=$this->VerificationRuleList->ActiveControl->Javascript%>;
-		cb.dispatch();
+		this.loading = true;
+		if (cb.dispatch() === false) {
+			this.loading = false;
+		}
+	},
+	ensure_loaded: function() {
+		if (!this.loaded && !this.loading) {
+			this.load_verification_rule_list();
+		}
 	},
 	load_verification_rule_list_cb: function(list) {
 		oVerificationRuleList.data = list;
 		oVerificationRuleList.init();
+		oVerificationRules.loaded = true;
+		oVerificationRules.loading = false;
+		if (W3Tabs.is_open('restore_verification') && W3SubTabs.is_open('verification_rules')) {
+			oVerificationRuleList.table.responsive.recalc();
+		}
 	},
 	load_verification_rule_window: function(name) {
-		let title_add = document.getElementById('verification_rule_window_title_add');
-		let title_edit = document.getElementById('verification_rule_window_title_edit');
-		let verification_rule_win_type = document.getElementById('<%=$this->VerificationRuleWindowType->ClientID%>');
-		let verification_rule_name = document.getElementById(this.ids.rule_name);
+		document.getElementById(this.ids.win).style.display = 'none';
 		const cb = <%=$this->LoadVerificationRule->ActiveControl->Javascript%>;
 		cb.setCallbackParameter(name);
 		cb.dispatch();
+	},
+	load_verification_rule_window_cb: function(rules, name) {
+		const self = oVerificationRules;
+		const title_add = document.getElementById('verification_rule_window_title_add');
+		const title_edit = document.getElementById('verification_rule_window_title_edit');
+		const verification_rule_win_type = document.getElementById('<%=$this->VerificationRuleWindowType->ClientID%>');
+		const verification_rule_name = document.getElementById(self.ids.rule_name);
+
 		if (name) {
-			// edit existing verification_rule
 			title_add.style.display = 'none';
 			title_edit.style.display = 'inline-block';
 			verification_rule_win_type.value = 'edit';
 			verification_rule_name.setAttribute('readonly', '');
 		} else {
-			// add new verification_rule
 			title_add.style.display = 'inline-block';
 			title_edit.style.display = 'none';
 			verification_rule_win_type.value = 'add';
 			verification_rule_name.removeAttribute('readonly');
-			this.clear_verification_rule_window();
+			self.clear_verification_rule_window();
 		}
-		const verification_rule_win = document.getElementById(this.ids.win);
+
+		oVerificationRulePathList.load(rules);
+
+		const verification_rule_win = document.getElementById(self.ids.win);
 		verification_rule_win.style.display = 'block';
+
 		if (!name) {
 			verification_rule_name.focus();
 		}
-	},
-	load_verification_rule_window_cb: function(rules) {
-		oVerificationRulePathList.load(rules);
 	},
 	clear_verification_rule_window: function() {
 		// clear inputs and selects
@@ -369,9 +393,6 @@ var oVerificationRules = {
 	}
 }
 
-$(function() {
-	oVerificationRules.load_verification_rule_list();
-});
 	</script>
 </div>
 <div id="verification_rule_window" class="w3-modal">

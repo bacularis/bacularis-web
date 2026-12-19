@@ -31,7 +31,12 @@
 		</tfoot>
 	</table>
 	<p class="info w3-hide-medium w3-hide-small"><%[ Tip: Use left-click to select table row. Use CTRL + left-click to multiple row selection. Use SHIFT + left-click to add a range of rows to selection. ]%></p>
-<com:TCallback ID="RestorePolicyList" OnCallback="TemplateControl.setRestorePolicyList" />
+<com:TCallback
+	ID="RestorePolicyList"
+	OnCallback="TemplateControl.setRestorePolicyList"
+	ClientSide.OnComplete="oRestorePolicies.loading = false;"
+	ClientSide.OnException="oRestorePolicies.loading = false;"
+/>
 <com:TCallback ID="LoadRestorePolicy" OnCallback="TemplateControl.loadRestorePolicyWindow" />
 <com:TCallback ID="RemoveRestorePoliciesAction" OnCallback="TemplateControl.removeRestorePolicies" />
 <script>
@@ -310,6 +315,8 @@ const oRestorePolicyList = {
 };
 
 window.oRestorePolicies = {
+	loaded: false,
+	loading: false,
 	ids: {
 		win: 'restore_policy_window',
 		win_title_add: 'restore_policy_window_title_add',
@@ -347,11 +354,24 @@ window.oRestorePolicies = {
 	},
 	load_restore_policy_list: function() {
 		const cb = <%=$this->RestorePolicyList->ActiveControl->Javascript%>;
-		cb.dispatch();
+		this.loading = true;
+		if (cb.dispatch() === false) {
+			this.loading = false;
+		}
+	},
+	ensure_loaded: function() {
+		if (!this.loaded && !this.loading) {
+			this.load_restore_policy_list();
+		}
 	},
 	load_restore_policy_list_cb: function(list) {
 		oRestorePolicyList.data = list;
 		oRestorePolicyList.init();
+		oRestorePolicies.loaded = true;
+		oRestorePolicies.loading = false;
+		if (W3Tabs.is_open('restore_verification') && W3SubTabs.is_open('restore_policies')) {
+			oRestorePolicyList.table.responsive.recalc();
+		}
 	},
 	clear_restore_policy_window: function() {
 		// clear inputs and selects
@@ -393,9 +413,6 @@ window.oRestorePolicies = {
 	}
 }
 
-$(function() {
-	oRestorePolicies.load_restore_policy_list();
-});
 	</script>
 </div>
 <div id="restore_policy_window" class="w3-modal">

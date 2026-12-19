@@ -43,7 +43,12 @@
 		</tfoot>
 	</table>
 	<p class="info w3-hide-medium w3-hide-small"><%[ Tip: Use left-click to select table row. Use CTRL + left-click to multiple row selection. Use SHIFT + left-click to add a range of rows to selection. ]%></p>
-<com:TCallback ID="RestoreTestList" OnCallback="TemplateControl.setRestoreTestList" />
+<com:TCallback
+	ID="RestoreTestList"
+	OnCallback="TemplateControl.setRestoreTestList"
+	ClientSide.OnComplete="oRestoreTests.loading = false;"
+	ClientSide.OnException="oRestoreTests.loading = false;"
+/>
 <com:TCallback ID="LoadRestoreTest" OnCallback="TemplateControl.loadRestoreTestWindow">
 	<prop:ClientSide.OnLoading>
 		oRestoreTests.show_window_loader(true);
@@ -396,7 +401,8 @@ const oRestoreTestList = {
 	},
 	update_job_stats: function() {
 		this.job_stats = {};
-		for (const job of oData.terminated_jobs) {
+		const jobs = oData && Array.isArray(oData.terminated_jobs) ? oData.terminated_jobs : [];
+		for (const job of jobs) {
 			if (['D', 'R', 'V'].indexOf(job.type) == -1) {
 				continue;
 			}
@@ -517,6 +523,8 @@ const oRestoreTestList = {
 window.oRestoreTestList = oRestoreTestList;
 
 const oRestoreTests = {
+	loaded: false,
+	loading: false,
 	ids: {
 		win: 'restore_test_window',
 		win_type: '<%=$this->RestoreTestWindowType->ClientID%>',
@@ -581,11 +589,24 @@ const oRestoreTests = {
 	},
 	load_restore_test_list: function() {
 		const cb = <%=$this->RestoreTestList->ActiveControl->Javascript%>;
-		cb.dispatch();
+		this.loading = true;
+		if (cb.dispatch() === false) {
+			this.loading = false;
+		}
+	},
+	ensure_loaded: function() {
+		if (!this.loaded && !this.loading) {
+			this.load_restore_test_list();
+		}
 	},
 	load_restore_test_list_cb: function(list) {
 		oRestoreTestList.data = list;
 		oRestoreTestList.init();
+		oRestoreTests.loaded = true;
+		oRestoreTests.loading = false;
+		if (W3Tabs.is_open('restore_verification') && W3SubTabs.is_open('restore_tests')) {
+			oRestoreTestList.table.responsive.recalc();
+		}
 	},
 	clear_restore_test_window: function() {
 		// clear inputs and selects

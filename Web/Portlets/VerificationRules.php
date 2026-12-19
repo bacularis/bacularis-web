@@ -139,13 +139,13 @@ class VerificationRules extends RestoreTestVerification
 			$this->VerificationRuleDescription->Text = $config['description'] ?? '';
 			$enabled = $config['enabled'] ?? '1';
 			$this->VerificationRuleEnabled->Checked = ($enabled == '1');
-			$this->addVerificationRuleVals($config['rules']);
 			$rules = $config['rules'] ?? [];
+			$this->addVerificationRuleVals($rules);
 		}
 		$cb = $this->getPage()->getCallbackClient();
 		$cb->callClientFunction(
 			'oVerificationRules.load_verification_rule_window_cb',
-			[$rules]
+			[$rules, $name]
 		);
 	}
 

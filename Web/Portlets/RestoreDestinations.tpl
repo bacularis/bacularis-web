@@ -37,7 +37,12 @@
 		</tfoot>
 	</table>
 	<p class="info w3-hide-medium w3-hide-small"><%[ Tip: Use left-click to select table row. Use CTRL + left-click to multiple row selection. Use SHIFT + left-click to add a range of rows to selection. ]%></p>
-<com:TCallback ID="RestoreDestinationList" OnCallback="TemplateControl.setRestoreDestinationList" />
+<com:TCallback
+	ID="RestoreDestinationList"
+	OnCallback="TemplateControl.setRestoreDestinationList"
+	ClientSide.OnComplete="oRestoreDestinations.loading = false;"
+	ClientSide.OnException="oRestoreDestinations.loading = false;"
+/>
 <com:TCallback ID="LoadRestoreDestination" OnCallback="TemplateControl.loadRestoreDestinationWindow" />
 <com:TCallback ID="RemoveRestoreDestinationsAction" OnCallback="TemplateControl.removeRestoreDestinations" />
 <script>
@@ -319,6 +324,8 @@ var oRestoreDestinationList = {
 };
 
 var oRestoreDestinations = {
+	loaded: false,
+	loading: false,
 	ids: {
 		restore_destination_win: 'restore_destination_window',
 		win_type: '<%=$this->RestoreDestinationWindowType->ClientID%>',
@@ -354,11 +361,24 @@ var oRestoreDestinations = {
 	},
 	load_restore_destination_list: function() {
 		const cb = <%=$this->RestoreDestinationList->ActiveControl->Javascript%>;
-		cb.dispatch();
+		this.loading = true;
+		if (cb.dispatch() === false) {
+			this.loading = false;
+		}
+	},
+	ensure_loaded: function() {
+		if (!this.loaded && !this.loading) {
+			this.load_restore_destination_list();
+		}
 	},
 	load_restore_destination_list_cb: function(list) {
 		oRestoreDestinationList.data = list;
 		oRestoreDestinationList.init();
+		oRestoreDestinations.loaded = true;
+		oRestoreDestinations.loading = false;
+		if (W3Tabs.is_open('restore_verification') && W3SubTabs.is_open('restore_destinations')) {
+			oRestoreDestinationList.table.responsive.recalc();
+		}
 	},
 	clear_restore_destination_window: function() {
 		// clear inputs and selects
@@ -403,9 +423,6 @@ var oRestoreDestinations = {
 	}
 }
 
-$(function() {
-	oRestoreDestinations.load_restore_destination_list();
-});
 	</script>
 </div>
 <div id="restore_destination_window" class="w3-modal">

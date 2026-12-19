@@ -38,7 +38,7 @@
 			Condition="$this->User->isInRole(\Bacularis\Web\Modules\WebUserRoles::ADMIN)"
 		>
 			<prop:TrueTemplate>
-				<a id="btn_restore_verification" href="javascript:void(0)" class="w3-bar-item w3-button tab_btn" onclick="W3Tabs.open(this.id, 'restore_verification'); set_page_tables([oJobHistoryList, oJobList, oJobHistoryReport]); oRestoreTests.load_restore_test_list();">
+				<a id="btn_restore_verification" href="javascript:void(0)" class="w3-bar-item w3-button tab_btn" onclick="W3Tabs.open(this.id, 'restore_verification'); update_restore_verification_tab(); set_page_tables([oJobHistoryList, oJobList, oJobHistoryReport].filter(Boolean));">
 					<%[ Restore verification ]%>
 				</a>
 			</prop:TrueTemplate>
@@ -3174,6 +3174,9 @@ const oSchedule = {
 	load_schedule_status_cb: function(st) {
 		const self = oSchedule;
 		self.schedules = st;
+		if (typeof(oRestoreTests) !== 'undefined' && oRestoreTests.loaded) {
+			oRestoreTestList.init();
+		}
 	}
 };
 window.oSchedule = oSchedule;
@@ -3194,16 +3197,16 @@ $(() => {
 		</div>
 		<!-- Restore verification submenu -->
 		<div class="w3-row w3-margin-bottom">
-			<a href="javascript:void(0)" onclick="W3SubTabs.open('restore_verification_subtab_restore_tests', 'restore_tests', 'restore_verification'); oRestoreTestList.table.responsive.recalc();">
+			<a href="javascript:void(0)" onclick="W3SubTabs.open('restore_verification_subtab_restore_tests', 'restore_tests', 'restore_verification'); update_restore_verification_tab();">
 				<div id="restore_verification_subtab_restore_tests" class="subtab_btn w3-quarter w3-bottombar w3-hover-light-grey w3-padding w3-border-red"><%[ Restore tests ]%></div>
 			</a>
-			<a href="javascript:void(0)" onclick="W3SubTabs.open('restore_verification_subtab_restore_policies', 'restore_policies', 'restore_verification'); oRestorePolicyList.table.responsive.recalc();">
+			<a href="javascript:void(0)" onclick="W3SubTabs.open('restore_verification_subtab_restore_policies', 'restore_policies', 'restore_verification'); update_restore_verification_tab();">
 				<div id="restore_verification_subtab_restore_policies" class="subtab_btn w3-quarter w3-bottombar w3-hover-light-grey w3-padding"><%[ Restore policies ]%></div>
 			</a>
-			<a href="javascript:void(0)" onclick="W3SubTabs.open('restore_verification_subtab_restore_destinations', 'restore_destinations', 'restore_verification'); oRestoreDestinationList.table.responsive.recalc();">
+			<a href="javascript:void(0)" onclick="W3SubTabs.open('restore_verification_subtab_restore_destinations', 'restore_destinations', 'restore_verification'); update_restore_verification_tab();">
 				<div id="restore_verification_subtab_restore_destinations" class="subtab_btn w3-quarter w3-bottombar w3-hover-light-grey w3-padding"><%[ Restore destinations ]%></div>
 			</a>
-			<a href="javascript:void(0)" onclick="W3SubTabs.open('restore_verification_subtab_verification_rules', 'verification_rules', 'restore_verification'); oVerificationRuleList.table.responsive.recalc();">
+			<a href="javascript:void(0)" onclick="W3SubTabs.open('restore_verification_subtab_verification_rules', 'verification_rules', 'restore_verification'); update_restore_verification_tab();">
 				<div id="restore_verification_subtab_verification_rules" class="subtab_btn w3-quarter w3-bottombar w3-hover-light-grey w3-padding"><%[ Verification rules ]%></div>
 			</a>
 		</div>
@@ -3253,6 +3256,24 @@ MonitorParams = {
 };
 let oJobHistoryReport;
 let oJobRunningOverTimeReport;
+const update_restore_verification_tab = function() {
+	let portlet = oRestoreTests;
+	let list = oRestoreTestList;
+	if (W3SubTabs.is_open('restore_policies')) {
+		portlet = oRestorePolicies;
+		list = oRestorePolicyList;
+	} else if (W3SubTabs.is_open('restore_destinations')) {
+		portlet = oRestoreDestinations;
+		list = oRestoreDestinationList;
+	} else if (W3SubTabs.is_open('verification_rules')) {
+		portlet = oVerificationRules;
+		list = oVerificationRuleList;
+	}
+	portlet.ensure_loaded();
+	if (list.table) {
+		list.table.responsive.recalc();
+	}
+};
 $(function() {
 	const editor = window['oJobSettingsEditor_<%=$this->User->isInRole(WebUserRoles::ADMIN) ? $this->JobSettingsEditor->ClientID : ''%>'];
 	if (editor) {
@@ -3265,11 +3286,13 @@ $(function() {
 		};
 	}
 	MonitorCalls.push(() => {
+		if (typeof(oRestoreTests) !== 'undefined' && oRestoreTests.loaded) {
+			oRestoreTestList.init();
+		}
 		setTimeout(() => {
 			oJobHistoryReport = new JobHistoryReport();
 			oJobList.load_job_list();
 			oJobRunningOverTimeReport = new JobRunningOverTimeReport();
-				<%=$this->User->isInRole(\Bacularis\Web\Modules\WebUserRoles::ADMIN) ? 'oRestoreTests.load_restore_test_list();' : ''%>
 		}, 1000);
 	});
 	ThemeMode.add_cb(() => {
