@@ -62,6 +62,11 @@ class HostConfig extends ConfigFileModule
 	public const MAIN_CATALOG_HOST = 'Main';
 
 	/**
+	 * Stores API hosts configuration for the current request.
+	 */
+	private $config;
+
+	/**
 	 * These host options are obligatory for each host config.
 	 */
 	private $host_required_options = [
@@ -111,13 +116,25 @@ class HostConfig extends ConfigFileModule
 	/**
 	 * Get (read) host config.
 	 *
-	 * @access public
+	 * @param ?string $host host config name
 	 * @return array config
 	 */
-	public function getConfig()
+	public function getConfig(?string $host = null)
 	{
 		$hosts_config = [];
-		$config = $this->readConfig(self::CONFIG_FILE_PATH, self::CONFIG_FILE_FORMAT);
+		if (is_null($this->config)) {
+			$this->config = $this->readConfig(self::CONFIG_FILE_PATH, self::CONFIG_FILE_FORMAT);
+		}
+		$config = [];
+		if (is_null($host)) {
+			// all hosts
+			$config = $this->config;
+		} elseif (key_exists($host, $this->config)) {
+			// single host
+			$config = [$host => $this->config[$host]];
+		} else {
+			return [];
+		}
 		// Hosts config validation per single host
 		foreach ($config as $host => $host_config) {
 			if ($this->isHostConfigValid([$host => $host_config]) === false) {
@@ -137,9 +154,6 @@ class HostConfig extends ConfigFileModule
 
 	/**
 	 * Set (save) hosts config.
-	 * Method is private, because this method saves whole hosts config.
-	 * To add (or modify) host in config, use method to save single host in config.
-	 * @see setHostConfig()
 	 *
 	 * @access public
 	 * @param array $config config
@@ -150,6 +164,7 @@ class HostConfig extends ConfigFileModule
 		$result = false;
 		if ($this->isHostConfigValid($config) === true) {
 			$result = $this->writeConfig($config, self::CONFIG_FILE_PATH, self::CONFIG_FILE_FORMAT);
+			$this->config = null;
 		}
 		return $result;
 	}
@@ -164,7 +179,7 @@ class HostConfig extends ConfigFileModule
 	public function getHostConfig($host)
 	{
 		$host_config = [];
-		$config = $this->getConfig();
+		$config = $this->getConfig($host);
 		if (key_exists($host, $config)) {
 			$host_config = $config[$host];
 		}
@@ -181,6 +196,7 @@ class HostConfig extends ConfigFileModule
 	 */
 	public function setHostConfig($host, array $host_config)
 	{
+		$this->config = null;
 		$config = $this->getConfig();
 		$config[$host] = $host_config;
 		$result = $this->setConfig($config);
@@ -195,7 +211,7 @@ class HostConfig extends ConfigFileModule
 	 */
 	public function hostConfigExists($host): bool
 	{
-		$config = $this->getConfig();
+		$config = $this->getConfig($host);
 		return (key_exists($host, $config));
 	}
 
@@ -210,6 +226,7 @@ class HostConfig extends ConfigFileModule
 	public function updateHostConfig(string $host, array $opts)
 	{
 		$result = false;
+		$this->config = null;
 		$config = $this->getConfig();
 		if (key_exists($host, $config)) {
 			$config[$host] = array_merge($config[$host], $opts);
