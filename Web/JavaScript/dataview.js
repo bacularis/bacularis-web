@@ -311,8 +311,15 @@ class DataViewTabs extends DataViewBase {
 				view_config.attr[prop] = view_config.attr[prop].map((val) => parseInt(val, 10));
 			}
 		}
-		let operator, okey;
-		let opregex = new RegExp(this.str.operator_suffix + '$', 'i');
+		const opregex = new RegExp(this.str.operator_suffix + '$', 'i');
+		const operators = {};
+		for (const prop in view_config.attr) {
+			if (opregex.test(prop)) {
+				continue;
+			}
+			const okey = prop + this.str.operator_suffix;
+			operators[prop] = view_config.attr.hasOwnProperty(okey) ? view_config.attr[okey] : new Array(view_config.attr[prop].length).fill(this.default_operator);
+		}
 		const rdata = [];
 		OUTER:
 		for (let i = 0; i < data_len; i++) {
@@ -325,9 +332,7 @@ class DataViewTabs extends DataViewBase {
 					// property not exists in data, skip it
 					continue OUTER;
 				}
-				okey = prop + this.str.operator_suffix;
-				operator = view_config.attr.hasOwnProperty(okey) ? view_config.attr[okey] : new Array(view_config.attr[prop].length).fill(this.default_operator);
-				if (!desc[prop].check(data[i][prop], view_config.attr[prop], operator)) {
+				if (!desc[prop].check(data[i][prop], view_config.attr[prop], operators[prop])) {
 					// property does not match the value, filter it
 					continue OUTER;
 				}
