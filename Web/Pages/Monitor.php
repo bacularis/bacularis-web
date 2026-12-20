@@ -92,6 +92,7 @@ class Monitor extends BaculumWebPage
 
 		$error = null;
 		$resources_only = $this->Request->contains('resources_only') && $this->Request['resources_only'] == 1;
+		$compact_jobs = $this->Request->contains('compact_jobs') && $this->Request['compact_jobs'] == 1;
 		$params = $this->Request->contains('params') ? $this->Request['params'] : [];
 		if (!is_array($params)) {
 			$error = (object) [
@@ -200,16 +201,29 @@ class Monitor extends BaculumWebPage
 		$running_from_all = false;
 		if (key_exists('jobs', $params)) {
 			$running_from_all = empty($params['jobs']);
+			$compact_job_data = $compact_jobs && in_array('jobs', $monitor_data['fetched_resources'], true);
+			if ($compact_job_data) {
+				$monitor_data['running_job_indices'] = [];
+			}
 			$running_job_states = $this->Application->getModule('misc')->getRunningJobStates();
 			for ($i = 0; $i < count($monitor_data['jobs']); $i++) {
 				if (in_array($monitor_data['jobs'][$i]->jobstatus, $running_job_states)) {
 					// @NOTE: Running jobs are taken from all jobs only
 					// if there is not any job criteria in query (see $params['jobs'])
-					if ($running_from_all && !$resources_only) {
+					if ($compact_job_data) {
+						$monitor_data['running_job_indices'][] = $i;
+					} elseif ($running_from_all && !$resources_only) {
 						$monitor_data['running_jobs'][] = $monitor_data['jobs'][$i];
 					}
-				} else {
+				} elseif (!$compact_job_data) {
 					$monitor_data['terminated_jobs'][] = $monitor_data['jobs'][$i];
+				}
+			}
+			if ($compact_job_data) {
+				unset($monitor_data['terminated_jobs']);
+				if ($running_from_all && !$resources_only) {
+					$monitor_data['running_jobs_from_jobs'] = true;
+					unset($monitor_data['running_jobs']);
 				}
 			}
 		}

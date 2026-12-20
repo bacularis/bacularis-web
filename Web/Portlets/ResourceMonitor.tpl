@@ -112,6 +112,61 @@ $(function() {
 			}
 			return params;
 		},
+		expand_jobs: function(response, fetched_resources, params, resources_only) {
+			const has_indices = response.hasOwnProperty('running_job_indices');
+			const has_source = response.hasOwnProperty('running_jobs_from_jobs');
+			if (!fetched_resources.includes('jobs')) {
+				if (has_indices || has_source) {
+					throw new Error('Invalid Monitor job data.');
+				}
+				return;
+			}
+			if (!params.hasOwnProperty('jobs')) {
+				throw new Error('Invalid Monitor job data.');
+			}
+			if (!has_indices && !has_source) {
+				if (!Array.isArray(response.jobs) || !Array.isArray(response.terminated_jobs) || !Array.isArray(response.running_jobs)) {
+					throw new Error('Invalid Monitor job data.');
+				}
+				return;
+			}
+			const running_from_jobs = response.running_jobs_from_jobs === true;
+			const expected_source = !resources_only && (!params.jobs || params.jobs === '0' ||
+				(Array.isArray(params.jobs) && params.jobs.length === 0));
+			if (!has_indices || !Array.isArray(response.jobs) || !Array.isArray(response.running_job_indices) ||
+				response.hasOwnProperty('terminated_jobs') || running_from_jobs !== expected_source ||
+				(has_source && !running_from_jobs) ||
+				(running_from_jobs ? response.hasOwnProperty('running_jobs') : !Array.isArray(response.running_jobs))) {
+				throw new Error('Invalid Monitor job data.');
+			}
+			const indices = new Set();
+			for (const index of response.running_job_indices) {
+				if (!Number.isInteger(index) || index < 0 || index >= response.jobs.length || indices.has(index)) {
+					throw new Error('Invalid Monitor job data.');
+				}
+				indices.add(index);
+			}
+			for (const job of response.jobs) {
+				if (!job || typeof(job) != 'object' || Array.isArray(job)) {
+					throw new Error('Invalid Monitor job data.');
+				}
+			}
+			response.terminated_jobs = [];
+			if (running_from_jobs) {
+				response.running_jobs = [];
+			}
+			response.jobs.forEach((job, index) => {
+				if (indices.has(index)) {
+					if (running_from_jobs) {
+						response.running_jobs.push({...job});
+					}
+				} else {
+					response.terminated_jobs.push({...job});
+				}
+			});
+			delete response.running_job_indices;
+			delete response.running_jobs_from_jobs;
+		},
 		merge_data: function(response, fetched_resources, resources_only) {
 			const data = Object.assign({}, oData, response);
 			delete data.fetched_resources;
@@ -219,6 +274,7 @@ $(function() {
 				return;
 			}
 			const fetched_resources = Array.isArray(response.fetched_resources) ? response.fetched_resources : [];
+			this.expand_jobs(response, fetched_resources, params, resources_only);
 			this.merge_data(response, fetched_resources, resources_only);
 			this.update_loaded(params, monitor_params, fetched_resources, resources_only);
 			this.update_refresh(params, monitor_params, fetched_resources);
@@ -303,6 +359,7 @@ $(function() {
 			};
 			const data = {
 				'params': params,
+				'compact_jobs': 1,
 				'use_limit': <%=$this->Service->getRequestedPagePath() == "Dashboard" ? '0' : '1'%>,
 				'use_age': <%=$this->Service->getRequestedPagePath() == "Dashboard" ? '1' : '0'%>,
 				'age': DATA_AGE
