@@ -205,6 +205,7 @@ class DataViewTabs extends DataViewBase {
 		};
 		this.prop = prop;
 		this.resources = {};
+		this.resource_values = {};
 		this.current_view = '';
 		this.create_tabs(prop.config);
 	}
@@ -337,13 +338,16 @@ class DataViewTabs extends DataViewBase {
 	}
 	reset_resource_values() {
 		this.resources = {};
+		this.resource_values = {};
 	}
 	add_resource_value(prop, value) {
 		if (!this.resources.hasOwnProperty(prop)) {
 			this.resources[prop] = [];
+			this.resource_values[prop] = new Set();
 		}
-		if (this.resources[prop].indexOf(value) === -1 && typeof(value) == 'string') {
+		if (typeof(value) == 'string' && !this.resource_values[prop].has(value)) {
 			// prepare unique resources
+			this.resource_values[prop].add(value);
 			this.resources[prop].push(value);
 		}
 	}
