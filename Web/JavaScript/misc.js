@@ -2178,7 +2178,7 @@ function update_job_table(table_obj, new_data) {
 		jobid = table_obj.row(row).data().jobid
 		if (job_add_mod.hasOwnProperty(jobid)) {
 			// update modified row
-			table_obj.row(row).data(job_add_mod[jobid]).draw();
+			table_obj.row(row).data(job_add_mod[jobid]);
 			// remove modified jobs from table
 			delete job_add_mod[jobid];
 			continue;
@@ -2192,12 +2192,12 @@ function update_job_table(table_obj, new_data) {
 
 	// remove old rows
 	if (rows_rm_idxs.length > 0) {
-		table_obj.rows(rows_rm_idxs).remove().draw();
+		table_obj.rows(rows_rm_idxs).remove();
 	}
 
 	// add new rows
 	for (var jobid in job_add_mod) {
-		table_obj.row.add(job_add_mod[jobid]).draw();
+		table_obj.row.add(job_add_mod[jobid]);
 	}
 
 	table_obj.page(current_page).draw(false);
