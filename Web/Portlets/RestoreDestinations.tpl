@@ -504,7 +504,8 @@ var oRestoreDestinations = {
 							ErrorMessage="<%[ Field required. ]%>"
 							ControlCssClass="field_invalid"
 							Display="Dynamic"
-						/>
+						/><br />
+						<small><%[ Restore verification requires a Bacularis API host running on the selected client and connected to Bacularis Web. ]%></small>
 					</div>
 				</div>
 			</div>
