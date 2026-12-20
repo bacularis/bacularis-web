@@ -28,7 +28,7 @@
 		<a id="btn_job_history" href="javascript:void(0)" class="w3-bar-item w3-button tab_btn w3-grey" onclick="W3Tabs.open(this.id, 'job_history'); if (oJobHistoryList.table) { oJobHistoryList.table.responsive.recalc(); oJobHistoryList.table.fixedHeader.adjust(); set_page_tables([oJobHistoryList, oJobList, oJobHistoryReport]); }">
 			<%[ Job history ]%>
 		</a>
-		<a id="btn_job_details" href="javascript:void(0)" class="w3-bar-item w3-button tab_btn" onclick="W3Tabs.open(this.id, 'job_details'); oJobList.ensure_latest_jobs(); if (oJobList.table) { oJobList.table.responsive.recalc(); oJobList.table.fixedHeader.adjust(); oJobList.table.columns.adjust().draw(); set_page_tables([oJobHistoryList, oJobList, oJobHistoryReport]); }">
+		<a id="btn_job_details" href="javascript:void(0)" class="w3-bar-item w3-button tab_btn" onclick="W3Tabs.open(this.id, 'job_details'); oJobList.ensure_latest_jobs(); if (oJobList.table) { oJobList.redraw_last_jobs(false); oJobList.table.responsive.recalc(); oJobList.table.fixedHeader.adjust(); oJobList.table.columns.adjust().draw(); set_page_tables([oJobHistoryList, oJobList, oJobHistoryReport]); }">
 			<%[ Jobs ]%>
 		</a>
 		<a id="btn_job_reports" href="javascript:void(0)" class="w3-bar-item w3-button tab_btn" onclick="W3Tabs.open(this.id, 'job_reports'); oJobHistoryReport.table.responsive.recalc(); oJobHistoryReport.table.fixedHeader.adjust(); set_page_tables([oJobHistoryList, oJobList, oJobHistoryReport]);">
@@ -890,12 +890,28 @@ var oJobHistoryList = {
 			$('#' + this.ids.table_adv_filters_to).nextAll('.' + this.ids.date_picker).removeClass('w3-input w3-show-inline-block');
 		}.bind(this));
 		let value_type = document.getElementById(this.ids.table_adv_filters_value_type);
+		let from_value, to_value, from_stamp, to_stamp;
 		let search_func = function(settings, search_data, index, row_data, counter) {
+			if (settings.nTable.id !== this.ids.job_list) {
+				return true;
+			}
+			if (!from.value && !to.value) {
+				return true;
+			}
+			if (from_value !== from.value || to_value !== to.value) {
+				from_value = from.value;
+				to_value = to.value;
+				from_stamp = iso_date_to_timestamp(from_value);
+				to_stamp = iso_date_to_timestamp(to_value);
+				if (to_value) {
+					const next_day = new Date(to_stamp);
+					next_day.setDate(next_day.getDate() + 1);
+					to_stamp = next_day.getTime();
+				}
+			}
 			let val_idx = value_type.value;
 			let date = parseInt(row_data[val_idx], 10) * 1000;
-			let from_stamp = iso_date_to_timestamp(from.value);
-			let to_stamp = iso_date_to_timestamp(to.value) + 80063000; // added 23h59m59s to filter whole day
-			if (!from.value && !to.value || (!from.value && to_stamp >= date) || (!to.value && from_stamp <= date) || date >= from_stamp && date <= to_stamp) {
+			if ((!from.value && date < to_stamp) || (!to.value && from_stamp <= date) || date >= from_stamp && date < to_stamp) {
 				return true;
 			}
 			return false;
@@ -1441,9 +1457,12 @@ var oJobList = {
 		this.incomplete_latest_jobs.clear();
 		this.redraw_last_jobs();
 	},
-	redraw_last_jobs: function() {
-		if (this.table) {
-			this.table.cells(null, [5, 6]).invalidate('data').draw(false);
+	redraw_last_jobs: function(draw = true) {
+		if (this.table && this.is_active()) {
+			this.table.cells(null, [5, 6]).invalidate('data');
+			if (draw) {
+				this.table.draw(false);
+			}
 		}
 	},
 	update_monitor_jobs: function() {
