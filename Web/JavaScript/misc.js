@@ -2143,7 +2143,7 @@ function sort_natural(a, b) {
 	return a.localeCompare(b, undefined, {numeric: true});
 }
 
-function update_job_table(table_obj, new_data) {
+function update_job_table(table_obj, new_data, data_changed_cb) {
 
 	var current_page = table_obj.page();
 
@@ -2173,6 +2173,7 @@ function update_job_table(table_obj, new_data) {
 	var rows_rm_idxs = [];
 	var rows_list = rows.toArray();
 	var jobid;
+	let data_changed = false;
 	for (var i = 0; i < rows_list[0].length; i++) {
 		row = rows_list[0][i];
 		jobid = table_obj.row(row).data().jobid
@@ -2181,6 +2182,7 @@ function update_job_table(table_obj, new_data) {
 			table_obj.row(row).data(job_add_mod[jobid]);
 			// remove modified jobs from table
 			delete job_add_mod[jobid];
+			data_changed = true;
 			continue;
 		}
 		if (job_rm.hasOwnProperty(jobid)) {
@@ -2193,11 +2195,17 @@ function update_job_table(table_obj, new_data) {
 	// remove old rows
 	if (rows_rm_idxs.length > 0) {
 		table_obj.rows(rows_rm_idxs).remove();
+		data_changed = true;
 	}
 
 	// add new rows
 	for (var jobid in job_add_mod) {
 		table_obj.row.add(job_add_mod[jobid]);
+		data_changed = true;
+	}
+
+	if (data_changed && typeof(data_changed_cb) == 'function') {
+		data_changed_cb();
 	}
 
 	table_obj.page(current_page).draw(false);

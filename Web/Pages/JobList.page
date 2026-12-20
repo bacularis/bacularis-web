@@ -343,11 +343,15 @@ var oJobHistoryList = {
 	},
 	data: [],
 	table: null,
+	filter_options_dirty: true,
 	init: function(data) {
 		this.data = data;
 		if (this.table) {
-			update_job_table(this.table, this.data);
+			update_job_table(this.table, this.data, () => {
+				this.filter_options_dirty = true;
+			});
 		} else {
+			this.filter_options_dirty = true;
 			this.set_table();
 			this.set_bulk_actions();
 			this.set_events();
@@ -358,6 +362,7 @@ var oJobHistoryList = {
 	},
 	refresh: function(data) {
 		const page = this.table.page();
+		this.filter_options_dirty = true;
 		this.table.clear().rows.add(data).draw();
 		this.table.page(page).draw(false);
 	},
@@ -739,6 +744,10 @@ var oJobHistoryList = {
 			},
 			order: [1, 'desc'],
 			drawCallback: function () {
+				if (!oJobHistoryList.filter_options_dirty) {
+					return;
+				}
+				oJobHistoryList.filter_options_dirty = false;
 				this.api().columns([2, 3, 4, 5, 15]).every(function () {
 					var column = this;
 					var select = $('<select class="dt-select"><option value=""></option></select>')
