@@ -25,13 +25,13 @@
 	</div>
 	<com:Bacularis.Web.Portlets.RunJob ID="RunJobModal" />
 	<div class="w3-bar w3-green w3-margin-bottom">
-		<a id="btn_job_history" href="javascript:void(0)" class="w3-bar-item w3-button tab_btn w3-grey" onclick="W3Tabs.open(this.id, 'job_history'); if (oJobHistoryList.table) { oJobHistoryList.table.responsive.recalc(); oJobHistoryList.table.fixedHeader.adjust(); set_page_tables([oJobHistoryList, oJobList, oJobHistoryReport]); }">
+		<a id="btn_job_history" href="javascript:void(0)" class="w3-bar-item w3-button tab_btn w3-grey" onclick="W3Tabs.open(this.id, 'job_history'); if (oJobHistoryList.table) { oJobHistoryList.table.responsive.recalc(); oJobHistoryList.table.fixedHeader.adjust(); set_page_tables([oJobHistoryList, oJobList, oJobHistoryReport].filter(Boolean)); }">
 			<%[ Job history ]%>
 		</a>
-		<a id="btn_job_details" href="javascript:void(0)" class="w3-bar-item w3-button tab_btn" onclick="W3Tabs.open(this.id, 'job_details'); oJobList.ensure_latest_jobs(); if (oJobList.table) { oJobList.redraw_last_jobs(false); oJobList.table.responsive.recalc(); oJobList.table.fixedHeader.adjust(); oJobList.table.columns.adjust().draw(); set_page_tables([oJobHistoryList, oJobList, oJobHistoryReport]); }">
+		<a id="btn_job_details" href="javascript:void(0)" class="w3-bar-item w3-button tab_btn" onclick="W3Tabs.open(this.id, 'job_details'); oJobList.ensure_latest_jobs(); if (oJobList.table) { oJobList.redraw_last_jobs(false); oJobList.table.responsive.recalc(); oJobList.table.fixedHeader.adjust(); oJobList.table.columns.adjust().draw(); set_page_tables([oJobHistoryList, oJobList, oJobHistoryReport].filter(Boolean)); }">
 			<%[ Jobs ]%>
 		</a>
-		<a id="btn_job_reports" href="javascript:void(0)" class="w3-bar-item w3-button tab_btn" onclick="W3Tabs.open(this.id, 'job_reports'); oJobHistoryReport.table.responsive.recalc(); oJobHistoryReport.table.fixedHeader.adjust(); set_page_tables([oJobHistoryList, oJobList, oJobHistoryReport]);">
+		<a id="btn_job_reports" href="javascript:void(0)" class="w3-bar-item w3-button tab_btn" onclick="W3Tabs.open(this.id, 'job_reports'); update_active_job_report(); set_page_tables([oJobHistoryList, oJobList, oJobHistoryReport].filter(Boolean));">
 			<%[ Reports ]%>
 		</a>
 		<com:TConditional
@@ -2157,12 +2157,12 @@ var oJobListDeleteJobResourceWindow = {
 	<!-- Job reports -->
 	<div class="w3-container tab_item" id="job_reports" style="display: none">
 		<div class="w3-row w3-margin-bottom">
-			<a href="javascript:void(0)" onclick="W3SubTabs.open('job_reports_job_history_report_tab', 'job_reports_job_history_report_content'); if (oJobHistoryReport.table) { oJobHistoryReport.table.responsive.recalc(); }; set_page_tables([oJobHistoryReport]);">
+			<a href="javascript:void(0)" onclick="W3SubTabs.open('job_reports_job_history_report_tab', 'job_reports_job_history_report_content'); update_active_job_report(); set_page_tables([oJobHistoryReport].filter(Boolean));">
 				<div id="job_reports_job_history_report_tab" class="subtab_btn w3-half w3-bottombar w3-hover-light-grey w3-border-red w3-padding">
 					<%[ Job history report ]%>
 				</div>
 			</a>
-			<a href="javascript:void(0)" onclick="W3SubTabs.open('job_reports_job_running_over_time_report_tab', 'job_reports_job_running_over_time_report_content'); oJobRunningOverTimeReport ? oJobRunningOverTimeReport.update() : setTimeout('oJobRunningOverTimeReport.update()', 3000); set_page_tables([oJobHistoryReport]);">
+			<a href="javascript:void(0)" onclick="W3SubTabs.open('job_reports_job_running_over_time_report_tab', 'job_reports_job_running_over_time_report_content'); update_active_job_report(); set_page_tables([oJobHistoryReport].filter(Boolean));">
 				<div id="job_reports_job_running_over_time_report_tab" class="subtab_btn w3-half w3-bottombar w3-hover-light-grey w3-padding">
 					<%[ Job over time report ]%>
 				</div>
@@ -3284,6 +3284,23 @@ MonitorParams = {
 };
 let oJobHistoryReport;
 let oJobRunningOverTimeReport;
+const update_active_job_report = function() {
+	if (!W3Tabs.is_open('job_reports') || !oMonitor.is_loaded('jobs')) {
+		return;
+	}
+	if (W3SubTabs.is_open('job_reports_job_running_over_time_report_content')) {
+		if (!oJobRunningOverTimeReport) {
+			oJobRunningOverTimeReport = new JobRunningOverTimeReport();
+		}
+		oJobRunningOverTimeReport.update();
+	} else {
+		if (!oJobHistoryReport) {
+			oJobHistoryReport = new JobHistoryReport();
+		}
+		oJobHistoryReport.table.responsive.recalc();
+		oJobHistoryReport.table.fixedHeader.adjust();
+	}
+};
 const update_restore_verification_tab = function() {
 	let portlet = oRestoreTests;
 	let list = oRestoreTestList;
@@ -3317,14 +3334,15 @@ $(function() {
 		if (typeof(oRestoreTests) !== 'undefined' && oRestoreTests.loaded) {
 			oRestoreTestList.init();
 		}
+		update_active_job_report();
 		setTimeout(() => {
-			oJobHistoryReport = new JobHistoryReport();
 			oJobList.load_job_list();
-			oJobRunningOverTimeReport = new JobRunningOverTimeReport();
 		}, 1000);
 	});
 	ThemeMode.add_cb(() => {
-		oJobRunningOverTimeReport.update();
+		if (oJobRunningOverTimeReport && W3Tabs.is_open('job_reports') && W3SubTabs.is_open('job_reports_job_running_over_time_report_content')) {
+			oJobRunningOverTimeReport.update();
+		}
 	});
 });
 </script>
