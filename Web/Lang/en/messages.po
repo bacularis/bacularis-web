@@ -8768,3 +8768,6 @@ msgstr "Overview"
 
 msgid "Protection overview"
 msgstr "Protection overview"
+
+msgid "Restore verification requires a Bacularis API host running on the selected client and connected to Bacularis Web."
+msgstr "Restore verification requires a Bacularis API host running on the selected client and connected to Bacularis Web."
