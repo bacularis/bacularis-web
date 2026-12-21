@@ -8318,3 +8318,15 @@ msgstr "Zmiany ustawień dostępu tego hosta API wpłyną również na innych pr
 
 msgid "User configuration was saved, but the password could not be saved."
 msgstr "Konfiguracja użytkownika została zapisana, ale nie udało się zapisać hasła."
+
+msgid "Assess the protection and recoverability of your backup environment."
+msgstr "Oceń poziom ochrony oraz możliwość odzyskiwania danych w swoim środowisku kopii zapasowych."
+
+msgid "Overview"
+msgstr "Przegląd"
+
+msgid "Protection overview"
+msgstr "Przegląd ochrony"
+
+msgid "Restore verification requires a Bacularis API host running on the selected client and connected to Bacularis Web."
+msgstr "Weryfikacja odtwarzania wymaga uruchomionego Bacularis API hosta na wybranym kliencie i podłączonego do Bacularis Web."
