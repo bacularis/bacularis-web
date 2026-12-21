@@ -9,6 +9,25 @@ var MonitorCalls = [];
 var MonitorCallsInterval = [];
 let DATA_AGE = <%=$this->job_age_on_job_status_graph%>;
 $(function() {
+/**
+ * Resource monitor supporting two request modes:
+ *
+ * Main refresh:
+ * Periodically refreshes resources according to their individual
+ * intervals and executes common UI and Monitor callbacks.
+ *
+ * Resources-only refresh:
+ * Performs initial loading of deferred or on-demand resources
+ * without affecting the main refresh schedule.
+ *
+ * Resource options:
+ *   interval - minimum time between resource refreshes (seconds)
+ *   delay    - initial loading delay after the first successful
+ *              main response (seconds)
+ *   cb       - callback executed after a successful resource fetch
+ *
+ * Only one Monitor request can be active at a time.
+ */
 	const oBacularisMonitor = {
 		refresh: {},
 		loaded: {},
@@ -31,6 +50,11 @@ $(function() {
 			dbsize: ['dbsize'],
 			status_schedule: ['status_schedule']
 		},
+
+		/**
+		 * Reset resource state when the Monitor parameters or data age change.
+		 * Responses belonging to the previous context are discarded.
+		 */
 		update_context: function(context) {
 			if (this.monitor_context === context) {
 				return false;
@@ -48,6 +72,11 @@ $(function() {
 			oData = undefined;
 			return true;
 		},
+
+		/**
+		 * Check whether the resource has been successfully loaded
+		 * in the current Monitor context.
+		 */
 		is_loaded: function(resource) {
 			const monitor_params = typeof(MonitorParams) == 'object' && MonitorParams !== null ? MonitorParams : {};
 			const context = JSON.stringify([monitor_params, DATA_AGE]);
@@ -55,6 +84,12 @@ $(function() {
 			return typeof(resource) == 'string' && this.resource_data_keys.hasOwnProperty(resource) &&
 				monitor_params.hasOwnProperty(resource) && this.loaded[resource] === true;
 		},
+
+		/**
+		 * Request initial loading of selected resources without waiting
+		 * for their configured delay. Already loaded or requested resources
+		 * are skipped.
+		 */
 		load_resources: function(resources) {
 			if (!Array.isArray(resources)) {
 				return null;
@@ -87,31 +122,49 @@ $(function() {
 				const value = monitor_params[resource];
 				const interval = value && typeof(value) == 'object' && !Array.isArray(value) ? value.interval : null;
 				const delay = value && typeof(value) == 'object' && !Array.isArray(value) ? value.delay : null;
+
+				/**
+				 * Resources-only requests fetch only unloaded resources
+				 * whose delay has expired or which have been requested on demand.
+				 */
 				if (resources_only && (this.loaded[resource] || (!this.pending_resources.has(resource) &&
 					(!this.deferred[resource] || now < this.deferred[resource])))) {
 					continue;
 				}
+
+				// Respect the initial loading delay during non-forced main refreshes.
 				if (!resources_only && !force && !this.pending_resources.has(resource) && !this.loaded[resource] && Number.isFinite(delay) && delay > 0 &&
 					(this.main_ready_at === null || (this.deferred[resource] && now < this.deferred[resource]))) {
 					continue;
 				}
+
+				// Skip resources whose individual refresh interval has not elapsed.
 				if (!resources_only && !force && this.resource_data_keys.hasOwnProperty(resource) && Number.isFinite(interval) && interval > 0 && this.refresh[resource] && now < this.refresh[resource]) {
 					continue;
 				}
+
 				if (value && typeof(value) == 'object' && !Array.isArray(value)) {
+					// Full object resource value
 					const resource_params = {};
 					for (const key of Object.keys(value)) {
+						// Exclude client-side Monitor options from the server request.
 						if (!this.local_param_keys.includes(key)) {
 							resource_params[key] = value[key];
 						}
 					}
 					params[resource] = Object.keys(resource_params).length > 0 ? resource_params : null;
 				} else {
+					// Simple flat resource value
 					params[resource] = value;
-			}
+				}
 			}
 			return params;
 		},
+
+		/**
+		 * Expand the compact job response into the original oData format,
+		 * restoring terminated and running job arrays.
+		 */
 		expand_jobs: function(response, fetched_resources, params, resources_only) {
 			const has_indices = response.hasOwnProperty('running_job_indices');
 			const has_source = response.hasOwnProperty('running_jobs_from_jobs');
@@ -167,9 +220,16 @@ $(function() {
 			delete response.running_job_indices;
 			delete response.running_jobs_from_jobs;
 		},
+
+		/**
+		 * Merge the response while preserving previously loaded data
+		 * for resources not fetched in the current request.
+		 */
 		merge_data: function(response, fetched_resources, resources_only) {
 			const data = Object.assign({}, oData, response);
 			delete data.fetched_resources;
+
+			// Resources-only requests must not replace the main Monitor state.
 			if (resources_only && oData) {
 				data.running_jobs = oData.running_jobs;
 				data.messages = oData.messages;
@@ -189,6 +249,11 @@ $(function() {
 			}
 			oData = data;
 		},
+
+		/**
+		 * Mark successfully fetched resources as loaded.
+		 * Start deferred loading timers after the first successful main response.
+		 */
 		update_loaded: function(params, monitor_params, fetched_resources, resources_only) {
 			for (const resource of Object.keys(params)) {
 				if (fetched_resources.includes(resource)) {
@@ -208,6 +273,11 @@ $(function() {
 				}
 			}
 		},
+
+		/**
+		 * Calculate the earliest next refresh time for each
+		 * successfully fetched resource.
+		 */
 		update_refresh: function(params, monitor_params, fetched_resources) {
 			const refreshed_at = Date.now();
 			for (const resource of Object.keys(params)) {
@@ -241,6 +311,8 @@ $(function() {
 			running_jobs_element.textContent = running_jobs_len;
 			set_page_title_value(running_jobs_len);
 		},
+
+		// Execute one-time and recurring callbacks during main refreshes.
 		run_callbacks: function() {
 			const calls_len = MonitorCalls.length;
 			for (let i = 0; i < calls_len; i++) {
@@ -284,6 +356,11 @@ $(function() {
 				this.run_callbacks();
 			}
 		},
+
+		/**
+		 * Schedule the next request at the earliest main refresh
+		 * or deferred resource loading deadline.
+		 */
 		schedule_refresh: function() {
 			let next_refresh = this.next_main_refresh;
 			for (const resource of Object.keys(this.deferred)) {
@@ -291,10 +368,20 @@ $(function() {
 			}
 			this.timeout_handler = setTimeout(() => this.run_scheduled(), Math.max(0, next_refresh - Date.now()));
 		},
+
+		/**
+		 * Before the next main refresh, fetch only due deferred
+		 * or on-demand resources.
+		 */
 		run_scheduled: function() {
 			const resources_only = Date.now() < this.next_main_refresh;
 			return this.request(false, resources_only);
 		},
+
+		/**
+		 * Process pending requests and schedule the next refresh.
+		 * Resources-only requests do not change the main refresh deadline.
+		 */
 		complete: function(resources_only, params, context) {
 			this.monitor_request = null;
 			this.requested_resources = [];
@@ -331,6 +418,11 @@ $(function() {
 			}
 			this.schedule_refresh();
 		},
+
+		/**
+		 * Serialize Monitor requests and queue refreshes requested
+		 * while another request is in progress.
+		 */
 		request: function(force, resources_only = false) {
 			const monitor_params = typeof(MonitorParams) == 'object' && MonitorParams !== null ? MonitorParams : {};
 			const context = JSON.stringify([monitor_params, DATA_AGE]);
