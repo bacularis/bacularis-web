@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-08-18 15:54\n"
+"PO-Revision-Date: 2026-12-16 18:11\n"
 "Project-Id-Version: bacularis\n"
 "POT-Creation-Date: \n"
 "Last-Translator: Marcin Haba <marcin.haba@bacula.pl>\n"
@@ -42,7 +42,7 @@ msgid "Console"
 msgstr "Console"
 
 msgid "Step 1 - select language"
-msgstr "Prremière étape - choisir une langue"
+msgstr "Première étape - choisir une langue"
 
 msgid "Please select language."
 msgstr "S'il vous plaît sélectionner une langue."
@@ -219,7 +219,7 @@ msgid "Volume status:"
 msgstr "Statut du volume :"
 
 msgid "Pool:"
-msgstr "Réserve de volumes (pool) :"
+msgstr "Pool :"
 
 msgid "Recycle:"
 msgstr "Recycler :"
@@ -243,7 +243,7 @@ msgid "Information about version"
 msgstr "Informations sur la version"
 
 msgid "Pool name:"
-msgstr "Nom de la Réserve de volume (pool) :"
+msgstr "Nom du pool :"
 
 msgid "Purge"
 msgstr "Purger"
@@ -267,10 +267,10 @@ msgid "Label format:"
 msgstr "Format de l'étiquette :"
 
 msgid "Scratch pool:"
-msgstr "Détruire la réserver de volumes (pool) :"
+msgstr "Détruire la pool :"
 
 msgid "Recycle pool:"
-msgstr "Recycler la réserve de volumes (pool) :"
+msgstr "Recycler la pool :"
 
 msgid "Restore configuration"
 msgstr "Restaurer la configuration"
@@ -315,10 +315,10 @@ msgid "Volumes"
 msgstr "Volumes"
 
 msgid "Pools"
-msgstr "Réserve de volumes (pools)"
+msgstr "Pools"
 
 msgid "Jobs"
-msgstr "Tâches (jobs)"
+msgstr "Tâches (Jobs)"
 
 msgid "Limit:"
 msgstr "Limite :"
@@ -351,7 +351,7 @@ msgid "File retention value must be integer."
 msgstr "La valeur de la rétention sur les fichiers doit être un entier."
 
 msgid "Job retention value must be integer."
-msgstr "La valeur de la rétention des tâches (jobs) doit être un entier."
+msgstr "La valeur de la rétention des tâches (Jobs) doit être un entier."
 
 msgid "Vol. use duration value must be integer."
 msgstr "La valeur du \"Volume Use Duration\" doit être un entier."
@@ -360,7 +360,7 @@ msgid "Max. vol. jobs:"
 msgstr "Max. vol. tâches (jobs):"
 
 msgid "Max. vol. jobs value must be integer."
-msgstr "La valeur de \"Max. vol. tâches (jobs).\" doit être un entier."
+msgstr "La valeur de \"Max. vol. taches (jobs).\" doit être un entier."
 
 msgid "Max. vol. files:"
 msgstr "Max. vol. files:"
@@ -393,7 +393,7 @@ msgid "File retention value must be positive integer or zero."
 msgstr "La valeur \"File Retention\" doit être un entier positif ou nul."
 
 msgid "Job retention value must be positive integer or zero."
-msgstr "La valeur \"de la tâche (job) retention\" doit être un entier positif ou nul."
+msgstr "La valeur \"tâche (Job) retention\" doit être un entier positif ou nul."
 
 msgid "File retention (in days):"
 msgstr "Rétention sur les fichiers (en jours):"
@@ -402,7 +402,7 @@ msgid "Job retention (in days):"
 msgstr "Rétention sur les tâches (jobs) (en jours):"
 
 msgid "select pool"
-msgstr "choisir une réserve de volume (pool)"
+msgstr "choisir un pool"
 
 msgid "Retention period (in hours):"
 msgstr "Période de rétention (en heures):"
@@ -411,7 +411,7 @@ msgid "Vol. use duration (in hours):"
 msgstr "Durée maximale d'utilisation des volumes (en heures):"
 
 msgid "Job to restore:"
-msgstr "Tâche (job) à restaurer:"
+msgstr "Job à restaurer:"
 
 msgid "Backup from client:"
 msgstr "Sauvegarde du client:"
@@ -462,7 +462,7 @@ msgid "To add a file to restore please click 'Add' link or please drag here the 
 msgstr "Ajouter un fichier à restaurer en utilisant le lien \\\\\"Ajouter\\\\\" ou faites glisser jusqu\\\\'ici le fichier de l\\\\'un des cadres haut ou gauche."
 
 msgid "It seems that there is no files for choosing or file records in database for this job has been purged (file retention period expired)"
-msgstr "Il semble qu\\\\'il n\\\\'y ait aucun fichier à sélectionner ou que le catalogue a été élagué pour cette tâche (job) (expiration de la période de rétention des fichiers)"
+msgstr "Il semble qu\\\\'il n\\\\'y ait aucun fichier à sélectionner ou que le catalogue a été élagué pour ce job (expiration de la période de rétention des fichiers)"
 
 msgid "Group most recent backups"
 msgstr "Grouper les sauvegardes les plus récentes"
@@ -486,7 +486,7 @@ msgid "Options"
 msgstr "Options"
 
 msgid "Restore job priority:"
-msgstr "Restaurer la priorité de la tâche (job) :"
+msgstr "Restaurer la priorité du job :"
 
 msgid "do not replace files"
 msgstr "ne pas remplacer les fichiers"
@@ -522,7 +522,7 @@ msgid "Restore to path:"
 msgstr "Restaurer vers le chemin :"
 
 msgid "Restore job options"
-msgstr "Restaurer les options de la tâche (job)"
+msgstr "Restaurer les options de job"
 
 msgid "Run restore"
 msgstr "Exécuter la restauration"
@@ -543,10 +543,10 @@ msgid "Selected directories count:"
 msgstr "Nombre de répertoires sélectionnés :"
 
 msgid "Delete job"
-msgstr "Supprimer la tâche (job)"
+msgstr "Supprimer le Job"
 
 msgid "Cancel job"
-msgstr "Annuler la tâche (job)"
+msgstr "Annuler le job"
 
 msgid "NOTE!"
 msgstr "NOTE !"
@@ -558,13 +558,13 @@ msgid "Director:"
 msgstr "Directeur :"
 
 msgid "Jobs for run"
-msgstr "Tâches (jobs) à exécuter"
+msgstr "Jobs à exécuter"
 
 msgid "Run job again"
-msgstr "Exécuter la tâche (jo)b à nouveau"
+msgstr "Exécuter job à nouveau"
 
 msgid "Job status"
-msgstr "État de la tâche (job)"
+msgstr "État du Job"
 
 msgid "Bacula console"
 msgstr "Console Bacula"
@@ -666,7 +666,7 @@ msgid "unmark all and close"
 msgstr "tout décocher et fermer"
 
 msgid "This action will clear bvfs cache that was created during preparing restore files. There is not recommended use this action during restore job working. Are you sure?"
-msgstr "Cette action effacera le cache bvfs qui a été créé lors de la préparation des fichiers de restauration. Il n'est pas recommandé d'utiliser cette action lors de la restauration de la tâche (job) en cours. Êtes-vous sûr(e) ?"
+msgstr "Cette action effacera le cache bvfs qui a été créé lors de la préparation des fichiers de restauration. Il n'est pas recommandé d'utiliser cette action lors de la restauration du job en cours. Êtes-vous sûr(e) ?"
 
 msgid "Debug files enable possibility to save most of actions executed on Bacularis WebGUI. Debug functionality should be enabled if there is happening something wrong with Bacularis or if something that looks like a bug. Logs can be useful for detecting a problems in Bacularis working. After confirmation this message Bacularis debug files will be continuously saving in /protected/Web/Logs/ directory. Are you sure?"
 msgstr "Les fichiers de débogage permettent d'enregistrer la plupart des actions exécutées sur Bacularis WebGUI. La fonctionnalité de débogage devrait être activée s'il y a un problème avec Bacularis ou si quelque chose ressemble à un bogue. Les journaux peuvent être utiles pour détecter un problème de Bacularis qui fonctionne. Après confirmation de ce message, les fichiers de débogage Bacularis seront sauvegardés en permanence dans le répertoire /protected/Web/Logs/. Êtes-vous sûr ?"
@@ -744,10 +744,10 @@ msgid "Management of volumes pools."
 msgstr "Gestion des pools des volumes."
 
 msgid "Jobs settings."
-msgstr "Paramètres des tâches (jobs)."
+msgstr "Paramètres des Jobs."
 
 msgid "Starting jobs."
-msgstr "Commencements des tâches (jobs)."
+msgstr "Commencements des jobs."
 
 msgid "Restore"
 msgstr "Restaurer"
@@ -768,7 +768,7 @@ msgid "File Retention"
 msgstr "Rétention de fichier"
 
 msgid "Job Retention"
-msgstr "Rétention de la tâche (job)"
+msgstr "Rétention du job"
 
 msgid "Last written:"
 msgstr "Dernier écrit :"
@@ -780,7 +780,7 @@ msgid "When expire:"
 msgstr "À l'expiration :"
 
 msgid "Job name"
-msgstr "Nom de la tâche (job)"
+msgstr "Nom du job"
 
 msgid "End time"
 msgstr "Heure de fin"
@@ -809,8 +809,8 @@ msgstr "Supprimez"
 msgid "Output for selected job is not available yet or you do not have enabled logging job logs to the catalog database.\n\n"
 "To watch job log you need to add to the job Messages resource the following directive:\n\n"
 "Catalog = all, !debug, !skipped, !saved"
-msgstr "La sortie pour la tâche (job) sélectionnée n'est pas encore disponible ou vous n'avez pas activé les journaux de tâches dans la base de donnés du catalogue.\n\n"
-"Pour regarder le journal des tâches (jobs), vous devez ajouter à la ressource Messages de la tâche (job) la directive suivante :\n\n"
+msgstr "La sortie pour le job sélectionnée n'est pas encore disponible ou vous n'avez pas activé les journaux de tâches dans la base de donnés du catalogue.\n\n"
+"Pour regarder le journal des jobs, vous devez ajouter à la ressource Messages de job la directive suivante :\n\n"
 "Catalog = all,!debug,!skipped,!saved"
 
 msgid "Workspace"
@@ -820,7 +820,7 @@ msgid "Graphs"
 msgstr "Graphiques"
 
 msgid "select job"
-msgstr "sélectionner une tâche (job)"
+msgstr "sélectionner un job"
 
 msgid "Last 6 hours"
 msgstr "Les 6 dernières heures"
@@ -865,10 +865,10 @@ msgid "select client"
 msgstr "Sélectionner un client"
 
 msgid "Job size / Time"
-msgstr "Taille de la tâche (job) / Temps"
+msgstr "Taille du job / Temps"
 
 msgid "Job size"
-msgstr "Taille de la tâche (job)"
+msgstr "Taille du job"
 
 msgid "Time"
 msgstr "Horaire"
@@ -877,7 +877,7 @@ msgid "File retention (in sec.):"
 msgstr "Rétention du fichier (en secondes) :"
 
 msgid "Job retention (in sec.):"
-msgstr "Rétention de la tâche (job) (en secondes) :"
+msgstr "Rétention du job (en secondes) :"
 
 msgid "Max. Vol. Bytes:"
 msgstr "Maximum d'octets du volume"
@@ -886,7 +886,7 @@ msgid "Max. Vol. Files:"
 msgstr "Maximum de fichier du volume"
 
 msgid "Max. Vol. Jobs:"
-msgstr "Max. Vol. Tâches (jobs) :"
+msgstr "Max. Vol. Jobs :"
 
 msgid "Retention Period (in sec.):"
 msgstr "Période de rétention (en secondes) :"
@@ -901,19 +901,19 @@ msgid "Yes"
 msgstr "Oui"
 
 msgid "JobId to Verify:"
-msgstr "Identifiant de la tâche (JobId) à vérifier :"
+msgstr "JobId à vérifier :"
 
 msgid "JobId to Verify value must be integer greather than 0."
-msgstr "La valeur de l'identifiant de la tâche (JobId) à vérifier doit être un nombre entier supérieur à 0."
+msgstr "La valeur JobId à vérifier doit être un nombre entier supérieur à 0."
 
 msgid "Job to Verify:"
-msgstr "Tâche (job) à vérifier :"
+msgstr "Job à vérifier :"
 
 msgid "Verify by Job Name"
-msgstr "Vérifier par nom de la tâche (job)"
+msgstr "Vérifier par nom de job"
 
 msgid "Verify by JobId"
-msgstr "Vérifier par identifiant de la tâche (JobId)"
+msgstr "Vérifier par JobId"
 
 msgid "Verify option:"
 msgstr "Vérifier l'option :"
@@ -934,7 +934,7 @@ msgid "Size"
 msgstr "Taille"
 
 msgid "Job:"
-msgstr "Tâche (job):"
+msgstr "Job :"
 
 msgid "Media Type"
 msgstr "Type de média"
@@ -943,7 +943,7 @@ msgid "Dashboard"
 msgstr "Tableau de bord"
 
 msgid "Go to started job after start:"
-msgstr "Aller à l'emplacement de la tâche (job) commencé après le démarrage :"
+msgstr "Aller au job commencé après le démarrage :"
 
 msgid "Job status summary"
 msgstr "Résumé du status de la tâche (job)"
@@ -958,7 +958,7 @@ msgid "Number of clients"
 msgstr "Nombre de clients"
 
 msgid "jobs"
-msgstr "Tâches (jobs)"
+msgstr "jobs"
 
 msgid "level"
 msgstr "niveau"
@@ -967,7 +967,7 @@ msgid "status"
 msgstr "statuts"
 
 msgid "Jump to job (last 100):"
-msgstr "Sauter à la tâche (job) (100 derniers) :"
+msgstr "Aller au job(100 derniers) :"
 
 msgid "View"
 msgstr "Afficher"
@@ -1042,16 +1042,16 @@ msgid "Invalid login value. Login may contain a-z A-Z 0-9 characters."
 msgstr "Valeur de connexion invalide. La connexion peut contenir des caractères a-z A-Z 0-9."
 
 msgid "Jobs on volume"
-msgstr "Tâches (jobs) sur le volume"
+msgstr "Jobs sur le volume"
 
 msgid "No jobs on the volume."
-msgstr "Aucunes tâches (jobs) sur le volume."
+msgstr "Aucun jobs sur le volume."
 
 msgid "Jobs for Client"
-msgstr "Tâches (jobs) pour le client"
+msgstr "Jobs pour le client"
 
 msgid "No jobs for the client."
-msgstr "Aucunes tâches (jobs) pour le client."
+msgstr "Aucun jobs pour le client."
 
 msgid "Configuration"
 msgstr "Configuration"
@@ -1174,7 +1174,7 @@ msgid "Please enter API password."
 msgstr "Veuillez entrer le mot de passe de l'API."
 
 msgid "Bacularis web interface requires to add at least one Bacularis API instance with shared Catalog access. Please add API instance."
-msgstr ""
+msgstr "L'interface web Bacularis nécessite l'ajout d'au moins une instance de l'API Bacularis avec un accès partagé au catalogue. Veuillez ajouter une instance de l'API."
 
 msgid "Save with name:"
 msgstr "Enregistrer avec le nom :"
@@ -1330,7 +1330,7 @@ msgid "OAuth2 Scope:"
 msgstr "Portée OAuth2 :"
 
 msgid "Restore job:"
-msgstr "Tâche (job) de restauration :"
+msgstr "Job de restauration :"
 
 msgid "API host"
 msgstr "Hôte API"
@@ -1366,28 +1366,28 @@ msgid "Size:"
 msgstr "Taille :"
 
 msgid "JobId:"
-msgstr "Identifiant de la tâche (JobId):"
+msgstr "JobId :"
 
 msgid "Volume:"
-msgstr "Volume:"
+msgstr "Volume :"
 
 msgid "InChanger:"
-msgstr "InChanger:"
+msgstr "InChanger :"
 
 msgid "Sum:"
-msgstr "Somme:"
+msgstr "Somme :"
 
 msgid "Select"
 msgstr "Sélectionner"
 
 msgid "Path:"
-msgstr "Chemin:"
+msgstr "Chemin :"
 
 msgid "Restore wizard"
 msgstr "Assistant de restauration"
 
 msgid "There are two ways to select backup to restore. The selected backup way provides list of jobs from which there is possible to select a job. If you need the latest backups from the Client alternatively you can use Group most recent backups way which will select backups for you basing on backup job name and fileset resource."
-msgstr "Il y a deux façons de sélectionner la sauvegarde pour la restauration. La méthode de sauvegarde sélectionnée fournit la liste des tâches (jobs) à partir desquelles il est possible de sélectionner une tâche. Si vous avez besoin des dernières sauvegardes du Client alternativement, vous pouvez utiliser la méthode de sauvegarde la plus récente du Groupe qui sélectionnera les sauvegardes pour vous en basant sur le nom de la tâche de sauvegarde et la ressource de fichiers."
+msgstr "Il y a deux façons de sélectionner la sauvegarde pour la restauration. La méthode de sauvegarde sélectionnée fournit la liste des jobs à partir desquelles il est possible de sélectionner une tâche. Si vous avez besoin des dernières sauvegardes du Client alternativement, vous pouvez utiliser la méthode de sauvegarde la plus récente du Groupe qui sélectionnera les sauvegardes pour vous en basant sur le nom de la tâche de sauvegarde et la ressource de fichiers."
 
 msgid "Do not relocate files"
 msgstr "Ne pas déplacer les fichiers"
@@ -1432,10 +1432,10 @@ msgid "Name"
 msgstr "Nom"
 
 msgid "JobId"
-msgstr "Identifiant de la tâche (JobId)"
+msgstr "JobId"
 
 msgid "More jobs"
-msgstr "Plus de tâches (jobs)"
+msgstr "Plus de jobs"
 
 msgid "Welcome"
 msgstr "Bienvenue"
@@ -1444,16 +1444,16 @@ msgid "Details"
 msgstr "Détails"
 
 msgid "Job is running"
-msgstr "Tâche (job) en cours d'exécution"
+msgstr "Job en cours d'exécution"
 
 msgid "Job is finished"
-msgstr "Tâche (job) terminé"
+msgstr "Job terminé"
 
 msgid "Refresh log"
 msgstr "Rafraîchir le journal"
 
 msgid "Job list"
-msgstr "Liste des tâches (job)"
+msgstr "Liste Job"
 
 msgid "Action"
 msgstr "Action"
@@ -1477,7 +1477,7 @@ msgid "AutoPrune"
 msgstr "AutoPrune"
 
 msgid "Job retention"
-msgstr "Rétention de la tâche (job)"
+msgstr "Rétention de job"
 
 msgid "File retention"
 msgstr "Conservation de fichier"
@@ -1519,10 +1519,10 @@ msgid "Add client"
 msgstr "Ajouter un client"
 
 msgid "Add job"
-msgstr "Ajouter une tâche (job)"
+msgstr "Ajouter un job"
 
 msgid "Job to run:"
-msgstr "Tâche (job) à exécuter :"
+msgstr "Job à exécuter :"
 
 msgid "Add storage"
 msgstr "Ajouter du stockage"
@@ -1573,7 +1573,7 @@ msgid "Vol. retention"
 msgstr "Rétention Vol."
 
 msgid "Max. vol. jobs"
-msgstr "Max. vol. tâches (jobs)"
+msgstr "Max. vol. jobs"
 
 msgid "Max. vol. bytes"
 msgstr "Vol. max. d'octets"
@@ -1636,7 +1636,7 @@ msgid "Last written"
 msgstr "Dernier écrit"
 
 msgid "Vol. jobs"
-msgstr "Vol. tâches (jobs)"
+msgstr "Vol. jobs"
 
 msgid "Vol. bytes"
 msgstr "Octets du volume"
@@ -1672,7 +1672,7 @@ msgid "Vol. mounts"
 msgstr "Montures Vol."
 
 msgid "Configure job"
-msgstr "Configurer une tâche (job)"
+msgstr "Configurer un job"
 
 msgid "Configure fileset"
 msgstr "Configurer le système de fichier"
@@ -1684,13 +1684,13 @@ msgid "Remove resource"
 msgstr "Enlever la ressource"
 
 msgid "Job history"
-msgstr "Historique des tâches (jobs)"
+msgstr "Historique des jobs"
 
 msgid "Job history list"
-msgstr "Liste de l'historique des tâches (jobs)"
+msgstr "Liste d'historique des jobs"
 
 msgid "Job history details"
-msgstr "Historique détaillé de la tâche (job)"
+msgstr "Détail d'historique du job"
 
 msgid "Are you sure you want to remove this resource?"
 msgstr "Êtes-vous sûr de vouloir supprimer cette donnée ?"
@@ -1747,10 +1747,10 @@ msgid "Update slots"
 msgstr "Mettre à jour les emplacements"
 
 msgid "Max. number of jobs"
-msgstr "Nombre maximal de tâches (jobs)"
+msgstr "Nombre maximal de tâches"
 
 msgid "Max. number of jobs value must be integer greather than 0."
-msgstr "La valeur maximum du nombre de tâches (jobs) doit être supérieur à 0."
+msgstr "La valeur maximum du nombre de jobs doit être supérieur à 0."
 
 msgid "Log order"
 msgstr "Ordre du journal"
@@ -1771,16 +1771,16 @@ msgid "Exclude"
 msgstr "Exclure"
 
 msgid "Step 1 - select job type"
-msgstr "Étape 1 - sélectionnez le type de tâche (job)"
+msgstr "Étape 1 - sélectionnez le type de job"
 
 msgid "New job wizard"
-msgstr "Nouvel assistant de tâche (job)"
+msgstr "Nouvel assistant de job"
 
 msgid "This wizard enables you to create in easy way a new job."
-msgstr "L'assistant vous permet de créer facilement une nouvelle tâche (job)."
+msgstr "L'assistant vous permet de créer facilement un nouveau job."
 
 msgid "To start please select job type that you wish to create."
-msgstr "Pour commencer, veuillez sélectionner le type de la tâche (job) que vous souhaitez créer."
+msgstr "Pour commencer, veuillez sélectionner le type de job que vous souhaitez créer."
 
 msgid "Step 2 - what you want to backup"
 msgstr "Étape 2 - que voulez-vous sauvegarder"
@@ -1813,10 +1813,10 @@ msgid "Please select Storage where you want to backup data and please select Poo
 msgstr "Veuillez sélectionner Stockage où vous voulez sauvegarder les données et veuillez sélectionner le Pool avec les volumes que le Stockage utilisera pour stocker les données de sauvegarde."
 
 msgid "Show Storage directives for Job"
-msgstr "Afficher les directives de stockage pour la tâche (job)"
+msgstr "Afficher les directives de stockage pour le job"
 
 msgid "Show Pool directives for Job"
-msgstr "Afficher les directives de la réserver de volumes (pool) pour la tâche (job)"
+msgstr "Afficher les directives du pool pour le job"
 
 msgid "Pool setting"
 msgstr "Réglage du pool"
@@ -1825,7 +1825,7 @@ msgid "Step 4 - how would you like to backup"
 msgstr "Étape 4 - comment voulez-vous sauvegarder"
 
 msgid "Job directives"
-msgstr "Directives de la tâche (job)"
+msgstr "Directives du job"
 
 msgid "Step 5 - when would you like to run backup"
 msgstr "Étape 5 - quand souhaitez-vous faire une sauvegarde"
@@ -1873,7 +1873,7 @@ msgid "inherited from JobDefs"
 msgstr "hérité de JobDefs"
 
 msgid "Create job"
-msgstr "Créer une tâche (job)"
+msgstr "Créer un job"
 
 msgid "Please select Client"
 msgstr "Veuillez sélectionner un Client"
@@ -1924,7 +1924,7 @@ msgid "Add plugin"
 msgstr "Ajouter un plugin"
 
 msgid "Job schedules"
-msgstr "Programmations des tâches (jobs)"
+msgstr "Programmations des jobs"
 
 msgid "Priority"
 msgstr "Priorité"
@@ -2026,25 +2026,25 @@ msgid "Statistics"
 msgstr "Statistiques"
 
 msgid "Job files / Time"
-msgstr "Fichiers des tâches (jobs) / temps"
+msgstr "Fichiers ds jobs / temps"
 
 msgid "Job files per day"
-msgstr "Fichiers die la tache (job) par jour"
+msgstr "Fichiers du job par jour"
 
 msgid "Files count"
 msgstr "Nombre de fichiers"
 
 msgid "Jobs status / Day"
-msgstr "États des tâches (jobs) / jour"
+msgstr "États des jobs / jour"
 
 msgid "Job status per day"
-msgstr "Status de la tâche (job) par jour"
+msgstr "Status du job par jour"
 
 msgid "Jobs count"
-msgstr "Nombre de tâches (jobs)"
+msgstr "Nombre de jobs"
 
 msgid "Job files"
-msgstr "Fichiers de la tâche (job)"
+msgstr "Fichiers du job"
 
 msgid "Graph type:"
 msgstr "Type de graphique :"
@@ -2056,88 +2056,88 @@ msgid "Tip 2: to exit zoom, please click somewhere on graph."
 msgstr "Astuce 2 : Pour quitter le zoom, veuillez cliquer quelque part sur le graphique."
 
 msgid "Job size / Day"
-msgstr "Taille de la tâche (job) / Jour"
+msgstr "Taille du job / Jour"
 
 msgid "Job size per day"
-msgstr "Taille de la tâche (job) par jour"
+msgstr "Taille du job par jour"
 
 msgid "Job files / Day"
-msgstr "Fichier de la tâche (job) / jour"
+msgstr "Fichier du job / jour"
 
 msgid "Graph:"
 msgstr "Graphique :"
 
 msgid "Job duration"
-msgstr "Durée de la tâche (job)"
+msgstr "Durée du job"
 
 msgid "Jobs duration / Time"
-msgstr "Durée / temps des tâches (jobs)"
+msgstr "Durée / temps des jobs"
 
 msgid "Duration"
 msgstr "Durée"
 
 msgid "Job size per hour"
-msgstr "Taille de la tâche (job) par heure"
+msgstr "Taille du job par heure"
 
 msgid "Job size / Hour"
-msgstr "Taille de la tâche (job) / Heure"
+msgstr "Taille du job / Heure"
 
 msgid "Job files per hour"
-msgstr "Fichiers des tâches (jobs) par heure"
+msgstr "Fichiers de jobs par heure"
 
 msgid "Job files / Hour"
-msgstr "Fichiers de la tâche (job) / Heure"
+msgstr "Fichiers de job / Heure"
 
 msgid "Average job size per hour"
-msgstr "Taille moyenne de la tâche (job) par heure"
+msgstr "Taille moyenne du job par heure"
 
 msgid "Average job size per day"
-msgstr "Taille moyenne de la tâche (job) par jour"
+msgstr "Taille moyenne du job par jour"
 
 msgid "Average job size / Hour"
-msgstr "Taille moyenne de la tâche (job) / heure"
+msgstr "Taille moyenne du job / heure"
 
 msgid "Average job size / Day"
-msgstr "Taille moyenne de la tâche (job) / jour"
+msgstr "Taille moyenne du job / jour"
 
 msgid "Average job files per hour"
-msgstr "Moyenne des fichiers de la tâche (job) par heure"
+msgstr "Moyenne des fichiers job par heure"
 
 msgid "Average job files per day"
-msgstr "Moyenne des fichiers de la tâche (job) par jour"
+msgstr "Moyenne des fichiers job par jour"
 
 msgid "Average job files / Hour"
-msgstr "Moyenne des fichiers de la tâche (jobs) / heure"
+msgstr "Moyenne des fichiers de jobs / heure"
 
 msgid "Average job files / Day"
-msgstr "Moyenne des fichiers de la tâche (job) / jour"
+msgstr "Moyenne des fichiers de jobs / jour"
 
 msgid "Average job speed / Time"
-msgstr "Vitesse moyenne de la tâche (job) / Temps"
+msgstr "Vitesse moyenne du job / Temps"
 
 msgid "Job speed"
-msgstr "Vitesse de la tâche (job)"
+msgstr "Vitesse du job"
 
 msgid "Average job speed"
-msgstr "Vitesse moyenne de la tâche (job)"
+msgstr "Vitesse moyenne du job"
 
 msgid "Job count per hour"
-msgstr "Nombre des tâches (jobs) par heure"
+msgstr "Nombre de jobs par heure"
 
 msgid "Job count per day"
-msgstr "Nombre des tâches (jobs) par jour"
+msgstr "Nombre de jobs par jour"
 
 msgid "Job count / Hour"
-msgstr "Nombre de tâches (jobs) / heure"
+msgstr "Nombre de jobs / heure"
 
 msgid "Job count"
-msgstr "Nombre de tâches (jobs)"
+msgstr "Nombre de jobs"
 
 msgid "Job count / Day"
-msgstr "Nombre de tâches (job) / Jour"
+msgstr "Nombre de job / Jour"
 
 msgid "Job level:"
-msgstr "Niveau de la tâche (job) :"
+msgstr "Niveau du job :"
 
 msgid "All levels"
 msgstr "Tous les niveaux"
@@ -2161,10 +2161,10 @@ msgid "Add directive"
 msgstr "Ajouter une directive"
 
 msgid "Go to job with jobid %jobid"
-msgstr "Aller à l'emplacement de la tâche (job) avec l'identifiant de la tâche (jobid) %jobid"
+msgstr "Aller au job avec jobid %jobid"
 
 msgid "Go to job %job"
-msgstr "Aller à la tâche (job) %job"
+msgstr "Aller au job %job"
 
 msgid "Graphical status"
 msgstr "États graphique"
@@ -2194,10 +2194,10 @@ msgid "No debug"
 msgstr "Pas de débogage"
 
 msgid "Job bytes:"
-msgstr "Octets de la tâche (job):"
+msgstr "Octets du job :"
 
 msgid "Job files:"
-msgstr "Fichiers tâche (job):"
+msgstr "Fichiers tâche :"
 
 msgid "Average speed:"
 msgstr "Vitesse moyenne :"
@@ -2212,10 +2212,10 @@ msgid "Examined files:"
 msgstr "Fichiers examinés :"
 
 msgid "Running jobs"
-msgstr "Tâches (Jobs) en cours d'exécution"
+msgstr "Tâches (jobs) en cours d'exécution"
 
 msgid "Job errors:"
-msgstr "Tâches (job) en Erreurs:"
+msgstr "Erreurs de job :"
 
 msgid "Type:"
 msgstr "Type :"
@@ -2227,7 +2227,7 @@ msgid "To disable refreshing please type 0."
 msgstr "Pour désactiver le rafraîchissement, veuillez taper 0."
 
 msgid "No jobs running"
-msgstr "Aucunes tâches (jobs) en cours"
+msgstr "Aucun jobs en cours"
 
 msgid "Graphical client status is supported for Bacula clients version 9.0 and greater."
 msgstr "L'état du client graphique est supporté pour les clients Bacula version 9.0 et supérieure."
@@ -2275,10 +2275,10 @@ msgid "Setting 0 (zero) value disables bandwidth limitation."
 msgstr "La valeur du paramètre 0 (zéro) désactive la limitation de bande passante."
 
 msgid "Set job bandwidth limit"
-msgstr "Définir la limite de bande passante pour la tâche (jo)b"
+msgstr "Définir la limite de bande passante pour le job"
 
 msgid "Here you can set bandwidth limit for job. This change is applied on running job."
-msgstr "Ici, vous pouvez définir la limite de bande passante pour la tâche (job). Cette modification est appliquée sur la tâche (job) en cours d'exécution."
+msgstr "Ici, vous pouvez définir la limite de bande passante pour le job. Cette modification est appliquée sur le job en cours d'exécution."
 
 msgid "est."
 msgstr "estimation."
@@ -2293,19 +2293,19 @@ msgid "File progress bar:"
 msgstr "Barre de progression du fichier :"
 
 msgid "Running job status"
-msgstr "Statut de la tâche (job) en cours"
+msgstr "Statut du job en cours"
 
 msgid "Raw job log"
-msgstr "Journal des tâches (jobs) brutes"
+msgstr "Journal des jobs brutes"
 
 msgid "Not available"
 msgstr "Indisponible"
 
 msgid "The storage has been selected basing on job configuration. This item may require adjusting before job run."
-msgstr "Le stockage a été sélectionné en se basant sur la configuration de la âche (job). Cet élément peut nécessiter un ajustement avant l'exécution de la tâche (job)."
+msgstr "Le stockage a été sélectionné en se basant sur la configuration de job. Cet élément peut nécessiter un ajustement avant l'exécution du job."
 
 msgid "Graphical job status is supported for jobs running on Bacula clients version 9.0 and greater."
-msgstr "Le statut de poste graphique est supporté pour les taches (jobs) fonctionnant sur les clients Bacula version 9.0 et supérieure."
+msgstr "Le statut de poste graphique est supporté pour les jobs fonctionnant sur les clients Bacula version 9.0 et supérieure."
 
 msgid "Offset:"
 msgstr "Décalage :"
@@ -2335,10 +2335,10 @@ msgid "No item result"
 msgstr "Aucun résultat"
 
 msgid "Refresh job log"
-msgstr "Rafraîchir le journal de la tâche (job)"
+msgstr "Rafraîchir le journal du job"
 
 msgid "Set job log order (ascending/descending)"
-msgstr "Définir l'ordre du journal de la tâche (job) (ascendant/décroissant)"
+msgstr "Définir l'ordre du journal du job (ascendant/décroissant)"
 
 msgid "Run every month"
 msgstr "Exécuter chaque mois"
@@ -2422,7 +2422,7 @@ msgid "Please select hour and minute in Run block"
 msgstr "Veuillez sélectionner l'heure et la minute dans le bloc Exécuter"
 
 msgid "Are you sure, you want to delete this job?"
-msgstr "Êtes-vous sûr de vouloir supprimer cette tâche (job) ?"
+msgstr "Êtes-vous sûr de vouloir supprimer ce job ?"
 
 msgid "Access-control list"
 msgstr "Liste de contrôle d'accès"
@@ -2482,7 +2482,7 @@ msgid "Tip: checking 'All' message type causes, that rest checked message types 
 msgstr "Astuce : vérifier les causes du type de message 'Tout' que les types de message sont enregistrés avec négation ex. Catalogue = Tous, !Debug, !Sauvegardé, !Ignoré"
 
 msgid "Enable restore from copy jobs feature:"
-msgstr "Activer la restauration à partir de la fonction de copie des tâches (jobs) :"
+msgstr "Activer la restauration à partir de la fonction de copie des jobs :"
 
 msgid "Note: if you select incremental or differential backup, on the next step will be also loaded all directories and files from older backups required to do the job restore. In other words, the selected backup determines time point from which will be loaded the selected backup and other older backups (incremental, differential) backups up till closest full backup."
 msgstr "Note : si vous sélectionnez une sauvegarde incrémentale ou différentielle, à l'étape suivante sera également chargé tous les répertoires et fichiers des anciennes sauvegardes nécessaires à la restauration de la tâche. En d'autres termes, la sauvegarde sélectionnée détermine le point de temps à partir duquel seront chargés la sauvegarde sélectionnée et d'autres sauvegardes anciennes (incrémental, les sauvegardes différentielles) jusqu'à la sauvegarde complète la plus proche."
@@ -2503,10 +2503,10 @@ msgid "Read bytes"
 msgstr "Lire les octets"
 
 msgid "Job errors"
-msgstr "Erreurs pendant l'exécution de la tâche (job)"
+msgstr "Erreurs du job"
 
 msgid "Job missing files"
-msgstr "Fichier manquant pendant la l'exécution de la tâche (job)"
+msgstr "Fichier manquant du job"
 
 msgid "Purged files"
 msgstr "Fichiers purgés"
@@ -2575,7 +2575,7 @@ msgid "Vol. type"
 msgstr "Type Vol."
 
 msgid "Vol. cloud parts"
-msgstr "Partie nuage (cloud) Vol."
+msgstr "Partie cloud Vol."
 
 msgid "Last part bytes"
 msgstr "Octets de la dernière partie"
@@ -2587,7 +2587,7 @@ msgid "Bulk action"
 msgstr "Action groupée"
 
 msgid "Following jobs are running and cannot be deleted: %running_jobs To delete them, please stop these jobs and try again."
-msgstr "Les taches (jobs) suivantes sont en cours d\\\\'exécution et ne peuvent pas être supprimées : %running_jobs Pour les supprimer, veuillez arrêter ces tâches (jobs) et réessayer."
+msgstr "Les jobs suivants sont en cours d\\\\'exécution et ne peuvent pas être supprimées : %running_jobs Pour les supprimer, veuillez arrêter ces jobs et réessayer."
 
 msgid "Refresh page"
 msgstr "Actualiser la page"
@@ -2596,7 +2596,7 @@ msgid "Tip: Use left-click to select table row. Use CTRL + left-click to multipl
 msgstr "Astuce : Utilisez le clic gauche pour sélectionner la ligne du tableau. Utilisez CTRL + clic gauche pour sélectionner plusieurs lignes. Utilisez Maj + clic gauche pour ajouter une plage de lignes à la sélection."
 
 msgid "Show time in job log:"
-msgstr "Afficher l'heure dans le journal de la tâche (job) :"
+msgstr "Afficher l'heure dans le journal du job :"
 
 msgid "Security"
 msgstr "Sécurité"
@@ -3019,7 +3019,7 @@ msgid "Set all CommandAcls used by Bacularis Web"
 msgstr "Définir tous les CommandAcls utilisés par Bacularis Web"
 
 msgid "Find job by filename (without path):"
-msgstr "Chercher une tâche (job) par nom de fichier (sans chemin):"
+msgstr "Chercher un job par nom de fichier (sans chemin) :"
 
 msgid "File"
 msgstr "Fichier"
@@ -3076,7 +3076,7 @@ msgid "Media type"
 msgstr "Type de média"
 
 msgid "Maximum concurrent jobs:"
-msgstr "Nombre de tâches (jobs) simultanées maximales :"
+msgstr "Jobs simultanées maximales :"
 
 msgid "Maximum volume size:"
 msgstr "Taille maximale du volume :"
@@ -3145,7 +3145,7 @@ msgid "End time:"
 msgstr "Heure de fin :  "
 
 msgid "Terminated jobs"
-msgstr "Tâches (jobs) terminées"
+msgstr "Jobs terminé"
 
 msgid "All devices"
 msgstr "Tous les appareils"
@@ -3175,10 +3175,10 @@ msgid "Messages"
 msgstr "Messages"
 
 msgid "Last %errors/%count jobs finished with error."
-msgstr "dernières %errors/%count tâches (jobs) terminées avec des erreurs."
+msgstr "Dernier %errors/%count jobs terminés avec des erreurs."
 
 msgid "All last %count jobs finished successfully."
-msgstr "Les %count dernières tâches (jobs) ont été terminés avec succès."
+msgstr "Tous les %count derniers jobs ont été terminés avec succès."
 
 msgid "Drive index"
 msgstr "Index du lecteur"
@@ -3322,7 +3322,7 @@ msgid "Backup client"
 msgstr "Sauvegarde du client"
 
 msgid "Job type"
-msgstr "Type de tâche (job)"
+msgstr "Type de job"
 
 msgid "Restore time point"
 msgstr "Point de restauration"
@@ -3337,22 +3337,22 @@ msgid "Configure director"
 msgstr "Configurer le directeur"
 
 msgid "Job"
-msgstr "Tâche (job)"
+msgstr "Job"
 
 msgid "Job status desc.:"
-msgstr "Description de l'état de la tâche (job):"
+msgstr "Description de l'état du job .:"
 
 msgid "Scheduled time:"
 msgstr "Heure programmé :"
 
 msgid "Scheduled jobs"
-msgstr "Tâches (jobs) programmées"
+msgstr "Jobs programmés"
 
 msgid "No jobs scheduled"
-msgstr "Pas de tâches (jobs) programmées"
+msgstr "Pas de jobs programmés"
 
 msgid "No jobs terminated"
-msgstr "Pas de tâches (jobs) terminées"
+msgstr "Pas de jobs terminés"
 
 msgid "Director details"
 msgstr "Détails du directeur"
@@ -3376,16 +3376,16 @@ msgid "Mode:"
 msgstr "Mode :"
 
 msgid "Jobs finished successfully"
-msgstr "Tâches (jobs) terminées avec succès"
+msgstr "Tâches terminées avec succès"
 
 msgid "Jobs finished with warnings"
-msgstr "Tâches (jobs) terminées avec avertissements"
+msgstr "Tâches terminées avec avertissements"
 
 msgid "Jobs finished with errors"
-msgstr "Tâches (jobs) terminées avec erreurs"
+msgstr "Tâches terminées avec erreurs"
 
 msgid "Jobs cancelled"
-msgstr "Tâches (jobs) annulées"
+msgstr "Tâches annulées"
 
 msgid "Copy"
 msgstr "Copier"
@@ -3427,19 +3427,19 @@ msgid "Next error/warning"
 msgstr "Avertissements/erreurs suivants"
 
 msgid "New backup job"
-msgstr "Nouvelle tâche (job) de sauvegarde"
+msgstr "Nouveau job de sauvegarde"
 
 msgid "New copy job"
-msgstr "Nouvelle tâche (job) de copie"
+msgstr "Nouveau job de copie"
 
 msgid "Step 1 - basic information about new job"
-msgstr "Étape 1 - information de base sur la nouvelle tâche (job)"
+msgstr "Étape 1 - information de base sur le nouveau job"
 
 msgid "New copy job wizard"
-msgstr "Nouvel assistant pour la tâche (job) de copie"
+msgstr "Nouvel assistant de job de copie"
 
 msgid "Copy jobs run copying backup jobs data from one volume to another. It is done by reading the previously backed up data from volume and writing it to another volume in a different pool. All process runs without using file daemon."
-msgstr "Les tâches (jobs) de copie exécutent la copie des données de sauvegarde d'un volume vers un autre. Il est fait en lisant les données précédemment sauvegardées à partir du volume et en l'écrivant dans un autre volume dans un pool différent. Tous les processus s'exécutent sans utiliser le démon de fichiers."
+msgstr "Les jobs de copie exécutent la copie des données de sauvegarde d'un volume vers un autre. Il est fait en lisant les données précédemment sauvegardées à partir du volume et en l'écrivant dans un autre volume dans un pool différent. Tous les processus s'exécutent sans utiliser le démon de fichiers."
 
 msgid "Step 2 - what you want to copy"
 msgstr "Étape 2 - ce que vous voulez copier"
@@ -3451,7 +3451,7 @@ msgid "Please select a pool from which you want to copy data."
 msgstr "Veuillez sélectionner un pool à partir duquel vous souhaitez copier des données."
 
 msgid "The source pool will be examined for finding backup jobs to copy."
-msgstr "La réserve de pool sera examinée pour trouver des tâches (jobs) de sauvegarde à copier."
+msgstr "La réserve de pool sera examinée pour trouver des jobs de sauvegarde à copier."
 
 msgid "See volumes in selected pool"
 msgstr "Voir les volumes dans le pool sélectionné"
@@ -3460,13 +3460,13 @@ msgid "Step 3 - how would you like to copy"
 msgstr "Étape 3 - comment voulez-vous copier"
 
 msgid "Backup jobs selection criteria"
-msgstr "Critères de sélection des tâches (jobs) de sauvegarde"
+msgstr "Critères de sélection des jobs de sauvegarde"
 
 msgid "Please select the criteria that will be used for selecting backup jobs to copy."
-msgstr "Veuillez sélectionner les critères qui seront utilisés pour sélectionner les tâches (jobs) de sauvegarde à copier."
+msgstr "Veuillez sélectionner les critères qui seront utilisés pour sélectionner les jobs de sauvegarde à copier."
 
 msgid "Copy by job"
-msgstr "Copier par tâche (job)"
+msgstr "Copier par job"
 
 msgid "Copy by client"
 msgstr "Copier par client"
@@ -3484,10 +3484,10 @@ msgid "Copy by SQL query"
 msgstr "Copier par requête SQL"
 
 msgid "Copy all uncopied jobs (Pool Uncopied Jobs)"
-msgstr "Copier tous les tâches (jobs) non copiés (réserve de volumes (Pool) les tâches non copiées)"
+msgstr "Copier tous les jobs non copiés (Pool les tâches non copiées)"
 
 msgid "See backup jobs"
-msgstr "Voir les tâches (jobs) de sauvegarde"
+msgstr "Voir les jobs de sauvegarde"
 
 msgid "See clients"
 msgstr "Voir les clients"
@@ -3502,10 +3502,10 @@ msgid "Note."
 msgstr "Remarque."
 
 msgid "To chosen destination pool %pool will be assigned new Storage %storage. This action can affect all jobs (listed below) that use this pool. Are you sure you want to assign the storage %storage to pool %pool?"
-msgstr "Le pool de destination choisi %pool assigné à un nouveau stockage %storage. Cette action peut affecter tous les tâches (jobs) (listés ci-dessous) qui utilisent cette réserver de volume ( pool). Êtes-vous sûr de vouloir assigner le stockage %storage au groupement %pool?"
+msgstr "Le pool de destination choisi %pool assigné à un nouveau stockage %storage. Cette action peut affecter tous les jobs (listés ci-dessous) qui utilisent ce pool. Êtes-vous sûr de vouloir assigner le stockage %storage au groupement %pool?"
 
 msgid "See all jobs that use the pool"
-msgstr "Voir tous les tâches (jobs) qui utilisent la réserve de volumes (pool)"
+msgstr "Voir tous les jobs qui utilisent le pool"
 
 msgid "Step 4 - where you like to copy"
 msgstr "Étape 4 - où vous souhaitez copier"
@@ -3520,13 +3520,13 @@ msgid "Destination Storage"
 msgstr "Stockage de destination"
 
 msgid "Step 5 - copy job options"
-msgstr "Étape 5 - copier les options de la tâche (job)"
+msgstr "Étape 5 - copier les options du job"
 
 msgid "Other options"
 msgstr "Autres options"
 
 msgid "Pick job name"
-msgstr "Choisir le nom de la tâche (job)"
+msgstr "Choisir le nom du job"
 
 msgid "Pick client name"
 msgstr "Choisir le nom du client"
@@ -3535,7 +3535,7 @@ msgid "Pick volume name"
 msgstr "Choisir le nom du volume"
 
 msgid "Level, Client and FileSet are not used during copy jobs running but they are required to define in copy job resource as the standard Job directives."
-msgstr "Niveau, Client et système de fichier ne sont pas utilisés lors de la migration des tâches (jobs) en cours d'exécution, mais ils sont requis pour définir la ressource de copie de la tâche (job) en tant que directives de la tâche (job) standard."
+msgstr "Niveau, Client et système de fichier ne sont pas utilisés lors de la migration des jobs en cours d'exécution, mais ils sont requis pour définir la ressource de copie de job en tant que directives de job standard."
 
 msgid "Source Storage"
 msgstr "Stockage source"
@@ -3550,10 +3550,10 @@ msgid "Not used"
 msgstr "Non utilisé"
 
 msgid "New backup job wizard"
-msgstr "Nouvel assistant de tâche (job) de sauvegarde"
+msgstr "Nouvel assistant de job de sauvegarde"
 
 msgid "This wizard enables you to create in easy way a new backup job."
-msgstr "Cet assistant vous permet de créer facilement une nouvelle tâche (job) de sauvegarde."
+msgstr "Cet assistant vous permet de créer facilement un nouveau job de sauvegarde."
 
 msgid "Monday"
 msgstr "Lundi"
@@ -3679,16 +3679,16 @@ msgid "Custom"
 msgstr "Personnalisé"
 
 msgid "Run job every hour at the specified minute"
-msgstr "Exécuter une tâche (job) toutes les heures à la minute spécifiée"
+msgstr "Exécuter un job toutes les heures à la minute spécifiée"
 
 msgid "Run job every day at the specified time"
-msgstr "Exécuter la tâche (job) tous les jours à l'heure spécifiée"
+msgstr "Exécuter le job tous les jours à l'heure spécifiée"
 
 msgid "Run job every week at the specified time on selected days of the week"
-msgstr "Exécuter une tâche (job) chaque semaine à l'heure spécifiée sur les jours de la semaine sélectionnés"
+msgstr "Exécuter un job chaque semaine à l'heure spécifiée sur les jours de la semaine sélectionnés"
 
 msgid "Run job every month at the specified time in selected weeks of the month"
-msgstr "Exécuter une tâche (job) chaque mois à l'heure spécifiée dans les semaines sélectionnées du mois"
+msgstr "Exécuter un job chaque mois à l'heure spécifiée dans les semaines sélectionnées du mois"
 
 msgid "Setup your custom schedule"
 msgstr "Configurez votre planning personnalisé"
@@ -3721,7 +3721,7 @@ msgid "Migrate by SQL query"
 msgstr "Migrer par requête SQL"
 
 msgid "New migrate job wizard"
-msgstr "Nouvel assistant de migration des tâches (jobs)"
+msgstr "Nouvel assistant de migration des jobs"
 
 msgid "Step 2 - what you want to migrate"
 msgstr "Étape 2 - ce que vous voulez migrer"
@@ -3730,7 +3730,7 @@ msgid "Please select a pool from which you want to migrate data."
 msgstr "Veuillez sélectionner un groupement à partir duquel vous souhaitez migrer des données."
 
 msgid "The source pool will be examined for finding backup jobs to migrate."
-msgstr "La réserve de pool sera examinée pour trouver des tâches (jobs) de sauvegarde à migrer."
+msgstr "La réserve de pool sera examinée pour trouver des jobs de sauvegarde à migrer."
 
 msgid "Please select a storage using which you want to read migrate data."
 msgstr "Veuillez sélectionner un stockage en utilisant lequel vous voulez lire les données de migration."
@@ -3751,25 +3751,25 @@ msgid "Please select a storage using which you want to write migrated data."
 msgstr "Veuillez sélectionner un stockage en utilisant lequel vous voulez écrire des données migrées."
 
 msgid "Step 5 - migrate job options"
-msgstr "Étape 5 - migrer les options de la tâche (job)"
+msgstr "Étape 5 - migrer les options du job"
 
 msgid "Purge jobs"
-msgstr "Purger les tâches (jobs)"
+msgstr "Purger les jobs"
 
 msgid "Level, Client and FileSet are not used during migrate jobs running but they are required to define in migrate job resource as the standard Job directives."
-msgstr "Niveau, Client et système de ficher ne sont pas utilisés lors de la migration des tâches (jobs) en cours d'exécution, mais ils sont requis pour définir dans la ressource de migration de la tâche (job) comme les directives de la tâche (job) standard."
+msgstr "Niveau, Client et système de ficher ne sont pas utilisés lors de la migration des jobs en cours d'exécution, mais ils sont requis pour définir dans la ressource de migration de job comme les directives de job standard."
 
 msgid "Migrate jobs run moving backup jobs data from one volume to another. It is done by reading the previously backed up data from volume and writing it to another volume in a different pool. The file catalog records associated with the original backup jobs are purged. All process runs without using file daemon."
-msgstr "Migrer des tâches (jobs) exécutent le déplacement des données de sauvegarde d'un volume vers un autre. Il est fait en lisant les données précédemment sauvegardées à partir du volume et en l'écrivant dans un autre volume dans un groupe différent. Les enregistrements du catalogue de fichiers associés aux tâches (jobs) de sauvegarde originales sont purgés. Tous les processus s'exécutent sans utiliser le démon de fichier."
+msgstr "Migrer des jobs exécutent le déplacement des données de sauvegarde d'un volume vers un autre. Il est fait en lisant les données précédemment sauvegardées à partir du volume et en l'écrivant dans un autre volume dans un groupe différent. Les enregistrements du catalogue de fichiers associés aux jobs de sauvegarde originales sont purgés. Tous les processus s'exécutent sans utiliser le démon de fichier."
 
 msgid "New migrate job"
-msgstr "Nouvelle tâche (job) de migration"
+msgstr "Nouveau job de migration"
 
 msgid "Please select the criteria that will be used for selecting backup jobs to migrate."
-msgstr "Veuillez sélectionner les critères qui seront utilisés pour sélectionner les tâches (jobs) de sauvegarde à migrer."
+msgstr "Veuillez sélectionner les critères qui seront utilisés pour sélectionner les jobs de sauvegarde à migrer."
 
 msgid "The job needs media."
-msgstr "La tâche (job) a besoin de média."
+msgstr "Le job a besoin de média."
 
 msgid "Please mount volume %volume or label a new one for storage: %storage, pool: %pool, media type: %mediatype."
 msgstr "Veuillez monter le volume %volume ou étiqueter un nouveau pour le stockage : %storage, pool : %pool, type de média : %mediatype."
@@ -3925,16 +3925,16 @@ msgid "This type of authentication is realized by an external directory service.
 msgstr "Ce type d'authentification est réalisé par un service d'annuaire externe. Pour s'authentifier, il utilise la forme de connexion de Bacularis Web."
 
 msgid "Job log"
-msgstr "Historique de la tâche (job)"
+msgstr "Historique de job"
 
 msgid "New verify job"
-msgstr "Nouvelle tâche (job) de vérification"
+msgstr "Nouveau job de vérification"
 
 msgid "New verify job wizard"
-msgstr "Nouvel assistant de vérification de la tâche (job)"
+msgstr "Nouvel assistant de vérification de job"
 
 msgid "Verify jobs run checking the integrity of the backup jobs data and metadata and also can help improving the computer security. It is done by computing and comparing job metadata between three locations: volumes, catalog database and filesystem."
-msgstr "Vérifiez que les tâches (jobs) fonctionnent en vérifiant l'intégrité des données et des métadonnées des tâches (jobs) de sauvegarde et peuvent également contribuer à améliorer la sécurité de l'ordinateur. Il se fait en calculant et en comparant les métadonnées de travail entre trois emplacements : volumes, base de données de catalogue et système de fichiers."
+msgstr "Vérifiez que les jobs fonctionnent en vérifiant l'intégrité des données et des métadonnées des jobs de sauvegarde et peuvent également contribuer à améliorer la sécurité de l'ordinateur. Il se fait en calculant et en comparant les métadonnées de travail entre trois emplacements : volumes, base de données de catalogue et système de fichiers."
 
 msgid "Step 2 - what to verify"
 msgstr "Étape 2 - que vérifier"
@@ -3943,19 +3943,19 @@ msgid "What would you like to verify"
 msgstr "Que voulez vous vérifier"
 
 msgid "Backup job data and metadata"
-msgstr "Sauvegarder les données et les métadonnées de la tâche (job)"
+msgstr "Sauvegarder les données et les métadonnées du job"
 
 msgid "File attributes and checksums on the filesystem"
 msgstr "Attributs du fichier et sommes de contrôle sur le système de fichiers"
 
 msgid "This option is for verifying job data and metadata (file attributes and checksums) on the volumes, in the catalog database and on the filesystem. It uses the job levels: VolumeToCatalog, Data or DiskToCatalog."
-msgstr "Cette option permet de vérifier les données et les métadonnées des tâches (jobs)(attributs des fichiers et sommes de contrôle) sur les volumes, dans la base de données du catalogue et sur le système de fichiers. Il utilise les niveaux de la tâche (job) : VolumeToCatalog, Data ou DiskToCatalog."
+msgstr "Cette option permet de vérifier les données et les métadonnées des jobs(attributs de fichiers et sommes de contrôle) sur les volumes, dans la base de données du catalogue et sur le système de fichiers. Il utilise les niveaux du job : VolumeToCatalog, Data ou DiskToCatalog."
 
 msgid "This option is for improving the computer security by saving the snapshot of the filesystem metadata in the catalog database and periodicaly check if something on the filesystem has changed. It uses the job levels: InitCatalog and Catalog."
-msgstr "Cette option permet d'améliorer la sécurité de l'ordinateur en enregistrant la capture instantanée des métadonnées du système de fichiers dans la base de données du catalogue et en vérifiant périodiquement si quelque chose sur le système de fichiers a changé. Il utilise les niveaux de la tâche (job) : InitCatalog et Catalog."
+msgstr "Cette option permet d'améliorer la sécurité de l'ordinateur en enregistrant la capture instantanée des métadonnées du système de fichiers dans la base de données du catalogue et en vérifiant périodiquement si quelque chose sur le système de fichiers a changé. Il utilise les niveaux du job : InitCatalog et Catalog."
 
 msgid "Choose a way you would like to verify job data"
-msgstr "Choisissez une façon de vérifier les données de la tâche (job)"
+msgstr "Choisissez une façon de vérifier les données du job"
 
 msgid "Verify if the job metadata written on the volume match the job metadata written in the catalog database. This way does not validate the data, only the metadata (file attributes and checksums). It is useful to check the integrity of the metadata between the volume and the catalog."
 msgstr "Vérifiez si les métadonnées du job écrites sur le volume correspondent aux métadonnées du job écrites dans la base de données du catalogue. De cette façon, les données ne sont pas validées, seulement les métadonnées (attributs de fichier et sommes de contrôle). Il est utile de vérifier l'intégrité des métadonnées entre le volume et le catalogue."
@@ -4341,6 +4341,9 @@ msgstr "Taille du job et fichiers par jour"
 msgid "Last successful job"
 msgstr "Dernier job réussi"
 
+msgid "Last success"
+msgstr "Dernier succès"
+
 msgid "hour"
 msgstr "heure"
 
@@ -4358,6 +4361,9 @@ msgstr "il y a %time"
 
 msgid "Last failed job"
 msgstr "Dernier job échoué"
+
+msgid "Last failure"
+msgstr "Dernier échec"
 
 msgid "Rerun"
 msgstr "Relancer"
@@ -5773,22 +5779,22 @@ msgid "Select an API host to set resources and permissions. Please note that the
 msgstr "Sélectionnez un hôte API pour définir les ressources et les permissions. Notez que l’hôte API « Main » n’est pas listé car il s’agit de l’hôte API à accès complet, qui ne doit pas être limité. "
 
 msgid "Add cloud storage"
-msgstr "Ajouter un stockage dans le nuage (cloud)"
+msgstr "Ajouter un stockage cloud"
 
 msgid "New cloud storage wizard"
-msgstr "Nouvel assistant de stockage dans le nuage (cloud)"
+msgstr "Nouvel assistant de stockage cloud"
 
 msgid "This wizard enables you to create in easy way a new cloud storage."
-msgstr "Cet assistant vous permet de créer facilement un nouveau stockage dans le nuage (cloud)."
+msgstr "Cet assistant vous permet de créer facilement un nouveau stockage cloud."
 
 msgid "Storage daemon name"
 msgstr "Nom du démon de stockage"
 
 msgid "Step 3 - cloud parameters"
-msgstr "Étape 3 – paramètres du nuage (cloud)"
+msgstr "Étape 3 – paramètres du cloud"
 
 msgid "What is your cloud type?"
-msgstr "Quel est votre type de nuage (cloud)?"
+msgstr "Quel est votre type de cloud ?"
 
 msgid "NOTE: The Amazon driver replaces the deprecated S3 driver."
 msgstr "REMARQUE : le pilote Amazon remplace le pilote S3 obsolète."
@@ -5797,7 +5803,7 @@ msgid "Driver"
 msgstr "Pilote (driver)"
 
 msgid "What are connection parameters of your cloud?"
-msgstr "Quels sont les paramètres de connexion de votre nuage (cloud)?"
+msgstr "Quels sont les paramètres de connexion de votre cloud ?"
 
 msgid "Bucket name"
 msgstr "Nom du bucket"
@@ -5812,16 +5818,16 @@ msgid "Region"
 msgstr "Région"
 
 msgid "When would you like to send data to cloud?"
-msgstr "Quand souhaitez‑vous envoyer les données vers le nuage (cloud)?"
+msgstr "Quand souhaitez‑vous envoyer les données vers le cloud ?"
 
 msgid "Manual"
 msgstr "Manuel"
 
 msgid "I upload volumes to cloud manually by bconsole 'cloud' command"
-msgstr "Je téléverse les volumes vers le cloud manuellement avec la commande bconsole idu nuage (cloud)"
+msgstr "Je téléverse les volumes vers le cloud manuellement avec la commande bconsole cloud"
 
 msgid "Bacula storage daemon sends each volume part to cloud when it is complete"
-msgstr "Le démon de stockage Bacula envoie chaque partie de volume vers le nuage (cloud) lorsqu’elle est terminée"
+msgstr "Le démon de stockage Bacula envoie chaque partie de volume vers le cloud lorsqu’elle est terminée"
 
 msgid "Bacula storage daemon sends all volume parts that have not been previously uploaded at the end of the job"
 msgstr "Le démon de stockage Bacula envoie toutes les parties de volume non encore téléversées à la fin du travail"
@@ -5833,10 +5839,10 @@ msgid "Truncate cache"
 msgstr "Tronquer le cache"
 
 msgid "Cloud"
-msgstr "Nuage (Cloud)"
+msgstr "Cloud"
 
 msgid "Cloud driver"
-msgstr "Pilote (driver) pour le nuage (cloud)"
+msgstr "Pilote cloud (driver)"
 
 msgid "Upload"
 msgstr "Téléversement"
@@ -5848,7 +5854,7 @@ msgid "Blob endpoint"
 msgstr "Point de terminaison Blob"
 
 msgid "Before using this wizard the cloud storage plugin has to be installed."
-msgstr "Avant d’utiliser cet assistant, le plugin de stockage dans le nuage (cloud) doit être installé."
+msgstr "Avant d’utiliser cet assistant, le plugin de stockage cloud doit être installé."
 
 msgid "Step 4 - summary"
 msgstr "Étape 4 – résumé"
@@ -5857,13 +5863,13 @@ msgid "Where should storage store local backup data (local cache)?"
 msgstr "Où le stockage doit‑il conserver les données de sauvegarde locales (cache local) ?"
 
 msgid "In this directory is stored Bacula volume data locally and from here it is uploaded to the cloud."
-msgstr "Dans ce répertoire sont stockées localement les données de volume Bacula, qui sont ensuite téléversées vers le nuage (cloud)."
+msgstr "Dans ce répertoire sont stockées localement les données de volume Bacula, qui sont ensuite téléversées vers le cloud."
 
 msgid "Single cloud device storage"
-msgstr "Stockage dans le nuage (cloud) à périphérique unique"
+msgstr "Stockage cloud à périphérique unique"
 
 msgid "Multi-device cloud storage (Autochanger)"
-msgstr "Stockage dans le nuage (cloud) multi‑périphériques (autochanger)"
+msgstr "Stockage cloud multi‑périphériques (autochanger)"
 
 msgid "Please select one of the options."
 msgstr "Veuillez sélectionner une des options."
@@ -6241,7 +6247,7 @@ msgid "Select action"
 msgstr "Sélectionner une action"
 
 msgid "If you use non-AWS S3 cloud storage, please don't forget to set the BlobEndpoint directive in the advanced options below."
-msgstr "Si vous utilisez un stockage dans le nuage (cloud) S3 autre que AWS, n’oubliez pas de définir la directive BlobEndpoint dans les options avancées ci‑dessous."
+msgstr "Si vous utilisez un stockage cloud S3 autre que AWS, n’oubliez pas de définir la directive BlobEndpoint dans les options avancées ci‑dessous."
 
 msgid "NOTE"
 msgstr "Remarque"
@@ -7133,11 +7139,8 @@ msgstr "Tâches (job) récentes"
 msgid "Scheduled for today"
 msgstr "Taches (job) planifiées pour aujourd’hui"
 
-msgid "Scheduled for the next 5 days"
-msgstr "Tâches (job) planifiées pour les 5 prochains jours"
-
 msgid "Scheduled for next 5 days"
-msgstr "Tâches (job) planifiées pour les 5 prochains jours"
+msgstr "Tâches (job) planifiées pour les 5 prochains jours"
 
 msgid "Starts in"
 msgstr "Démarre dans"
@@ -7338,7 +7341,7 @@ msgid "Show welcome screen after loggin in"
 msgstr "Afficher l’écran d’accueil après la connexion"
 
 msgid "Running"
-msgstr "Tâches (jobs) en cours d’exécution"
+msgstr "En cours d’exécution"
 
 msgid "Search"
 msgstr "Recherche"
@@ -7374,7 +7377,7 @@ msgid "AWS accounts"
 msgstr "Comptes AWS"
 
 msgid "Configure AWS accounts used for backup and restore operations. You can use the same account or different accounts for individual EC2 instance and EBS volume backups. AWS accounts are also used to retrieve and display AWS resources on this Cloud page."
-msgstr "Configurez les comptes AWS utilisés pour les opérations de sauvegarde et de restauration. Vous pouvez utiliser le même compte ou des comptes différents pour les sauvegardes d’instances EC2 et de volumes EBS. Les comptes AWS servent également à récupérer et afficher les ressources AWS sur cette page du nuage (Cloud)."
+msgstr "Configurez les comptes AWS utilisés pour les opérations de sauvegarde et de restauration. Vous pouvez utiliser le même compte ou des comptes différents pour les sauvegardes d’instances EC2 et de volumes EBS. Les comptes AWS servent également à récupérer et afficher les ressources AWS sur cette page Cloud."
 
 msgid "Add AWS account"
 msgstr "Ajouter un compte AWS"
@@ -7606,3 +7609,1171 @@ msgstr "Source"
 
 msgid "Additional restore options"
 msgstr "Options supplémentaires de restauration"
+
+msgid "Job settings"
+msgstr "Paramètres des tâches (jobs)"
+
+msgid "Enable job freshness assessment"
+msgstr "Activer l'évaluation de la fraîcheur des tâches (jobs)"
+
+msgid "Show job freshness indicators in the job list"
+msgstr "Afficher les indicateurs de fraîcheur des tâches (jobs) dans la liste des tâches (jobs)"
+
+msgid "Default job freshness settings"
+msgstr "Paramètres de fraîcheur des tâches (jobs) par défaut"
+
+msgid "These settings apply to all configured jobs without corresponding individual values. Set maximum age to zero to disable freshness assessment; set optional thresholds to zero to disable them."
+msgstr "Ces paramètres s'appliquent à toutes les tâches (jobs) configurées sans valeurs individuelles correspondantes. Mettez l'âge maximum à zéro pour désactiver l'évaluation de la fraîcheur ; mettez les seuils facultatifs à zéro pour les désactiver."
+
+msgid "Maximum age"
+msgstr "Âge maximum"
+
+msgid "Maximum age (RPO)"
+msgstr "Âge maximum (RPO)"
+
+msgid "Notice threshold"
+msgstr "Seuil de notification"
+
+msgid "Warning threshold"
+msgstr "Seuil d'avertissement"
+
+msgid "Job freshness"
+msgstr "Fraîcheur des tâches (jobs)"
+
+msgid "Maximum allowed time since the last successful execution of this job. Set maximum age to zero to disable freshness assessment; set optional thresholds to zero to disable them."
+msgstr "Durée maximale autorisée depuis la dernière exécution réussie de cette tâche (job). Mettez l'âge maximum à zéro pour désactiver l'évaluation de la fraîcheur ; mettez les seuils facultatifs à zéro pour les désactiver."
+
+msgid "Reset to defaults"
+msgstr "Rétablir les valeurs par défaut"
+
+msgid "Reset to defaults copies the current global settings to this job."
+msgstr "Rétablir les valeurs par défaut copie les paramètres globaux actuels vers cette tâche (job)."
+
+msgid "Unable to save Job Settings."
+msgstr "Impossible d'enregistrer les paramètres des tâches (jobs)."
+
+msgid "Job Settings were saved, but application switches could not be saved."
+msgstr "Les paramètres des tâches (jobs) ont été enregistrés, mais les options de l'application n'ont pas pu être enregistrées."
+
+msgid "Application features were saved, but Job Settings were not saved: %s"
+msgstr "Les options de l'application ont été enregistrées, mais les paramètres des tâches (jobs) n'ont pas été enregistrés : %s"
+
+msgid "Global Job Settings were saved, but application features could not be saved."
+msgstr "Les paramètres globaux des tâches (jobs) ont été enregistrés, mais les options de l'application n'ont pas pu être enregistrées."
+
+msgid "Unable to save application features settings."
+msgstr "Impossible d'enregistrer les paramètres des options de l'application."
+
+msgid "Cannot read Job Settings configuration."
+msgstr "Impossible de lire la configuration des paramètres des tâches (jobs)."
+
+msgid "Job Settings values must be nonnegative integers."
+msgstr "Les valeurs des paramètres des tâches (jobs) doivent être des entiers positifs ou nuls."
+
+msgid "Job Settings value exceeds the supported range."
+msgstr "La valeur des paramètres des tâches (jobs) dépasse la plage prise en charge."
+
+msgid "Invalid freshness threshold order. Maximum age must be greater than each enabled threshold. When both thresholds are enabled, Warning threshold must be greater than Notice threshold. A value of zero disables an optional threshold. If Maximum age is zero, both thresholds must also be zero."
+msgstr "Ordre des seuils de fraîcheur invalide. L'âge maximum doit être supérieur à chaque seuil activé. Lorsque les deux seuils sont activés, le seuil d'avertissement doit être supérieur au seuil de notification. Une valeur de zéro désactive un seuil facultatif. Si l'âge maximum est zéro, les deux seuils doivent aussi être zéro."
+
+msgid "Invalid time period or unsupported range."
+msgstr "Période invalide ou plage non prise en charge."
+
+msgid "Unable to load Directors."
+msgstr "Impossible de charger les directeurs."
+
+msgid "Job context changed. Open Job settings again."
+msgstr "Le contexte de la tâche (job) a changé. Ouvrez à nouveau les paramètres des tâches (jobs)."
+
+msgid "Global Job Settings conflict with job \"%s\" on API host \"%s\" and Director \"%s\"."
+msgstr "Les paramètres globaux des tâches (jobs) sont en conflit avec la tâche (job) « %s » sur l'hôte API « %s » et le directeur « %s »."
+
+msgid "Invalid Job Settings resource context."
+msgstr "Contexte de ressource des paramètres des tâches (jobs) invalide."
+
+msgid "Director is not available on the selected API host."
+msgstr "Le directeur n'est pas disponible sur l'hôte API sélectionné."
+
+msgid "Job is not available."
+msgstr "La tâche (job) n'est pas disponible."
+
+msgid "Invalid job type."
+msgstr "Type de tâche (job) invalide."
+
+msgid "Unable to load jobs."
+msgstr "Impossible de charger les tâches (jobs)."
+
+msgid "Open Job settings again."
+msgstr "Ouvrez à nouveau les paramètres des tâches (jobs)."
+
+msgid "API host or Director changed. Open Job settings again."
+msgstr "L'hôte API ou le directeur a changé. Ouvrez à nouveau les paramètres des tâches (jobs)."
+
+msgid "Access denied."
+msgstr "Accès refusé."
+
+msgid "Invalid job name."
+msgstr "Nom de tâche (job) invalide."
+
+msgid "Invalid Job Settings values."
+msgstr "Valeurs des paramètres des tâches (jobs) invalides."
+
+msgid "Global Job Settings conflict with individual settings."
+msgstr "Les paramètres globaux des tâches (jobs) sont en conflit avec les paramètres individuels."
+
+msgid "DB size:"
+msgstr "Taille de la base de données :"
+
+msgid "Select backup job"
+msgstr "Sélectionner la tâche (job) de sauvegarde"
+
+msgid "ex: 123321"
+msgstr "ex : 123321"
+
+msgid "Select Bacula verify job"
+msgstr "Sélectionner la tâche (job) de vérification Bacula"
+
+msgid "Select restore destination"
+msgstr "Sélectionner la destination de restauration"
+
+msgid "Select restore policy"
+msgstr "Sélectionner la politique de restauration"
+
+msgid "Select Bacula restore job"
+msgstr "Sélectionner la tâche (job) de restauration Bacula"
+
+msgid "Select client"
+msgstr "Sélectionner le client"
+
+msgid "Select job"
+msgstr "Sélectionner la tâche (job)"
+
+msgid "Restore verification"
+msgstr "Vérification de restauration"
+
+msgid "Go to previous page"
+msgstr "Aller à la page précédente"
+
+msgid "Go to next page"
+msgstr "Aller à la page suivante"
+
+msgid "Log page offset and limit"
+msgstr "Décalage et limite de la page du journal"
+
+msgid "Refresh"
+msgstr "Actualiser"
+
+msgid "Job state"
+msgstr "État de la tâche (job)"
+
+msgid "Next run"
+msgstr "Prochaine exécution"
+
+msgid "> 90 days"
+msgstr "> 90 jours"
+
+msgid "New restore verification"
+msgstr "Nouvelle vérification de restauration"
+
+msgid "Restore tests"
+msgstr "Tests de restauration"
+
+msgid "Restore policies"
+msgstr "Politiques de restauration"
+
+msgid "Restore destinations"
+msgstr "Destinations de restauration"
+
+msgid "Verification rules"
+msgstr "Règles de vérification"
+
+msgid "Configure restore tests that automatically restore selected backup data and verify the result. A restore test defines what should be tested, where the data should be restored, which policy should be used, and which verification rules should check the restored files."
+msgstr "Configurez des tests de restauration qui restaurent automatiquement les données de sauvegarde sélectionnées et vérifient le résultat. Un test de restauration définit ce qui doit être testé, où les données doivent être restaurées, quelle politique doit être utilisée et quelles règles de vérification doivent contrôler les fichiers restaurés."
+
+msgid "Add restore test"
+msgstr "Ajouter un test de restauration"
+
+msgid "Backup source"
+msgstr "Source de sauvegarde"
+
+msgid "Policy"
+msgstr "Politique"
+
+msgid "Destination"
+msgstr "Destination"
+
+msgid "Last result"
+msgstr "Dernier résultat"
+
+msgid "Last run"
+msgstr "Dernière exécution"
+
+msgid "Last run date"
+msgstr "Date de la dernière exécution"
+
+msgid "Edit restore test"
+msgstr "Modifier le test de restauration"
+
+msgid "Restore test name"
+msgstr "Nom du test de restauration"
+
+msgid "Backup selection"
+msgstr "Sélection de la sauvegarde"
+
+msgid "Choose which backup should be restored and verified."
+msgstr "Choisissez la sauvegarde à restaurer et à vérifier."
+
+msgid "Source type"
+msgstr "Type de source"
+
+msgid "Backup job"
+msgstr "Tâche (job) de sauvegarde"
+
+msgid "Single backup jobid"
+msgstr "JobId d'une seule sauvegarde"
+
+msgid "Backup version"
+msgstr "Version de la sauvegarde"
+
+msgid "Latest successful backup any level"
+msgstr "Dernière sauvegarde réussie, tous niveaux"
+
+msgid "Latest successful backup any level within selected time range"
+msgstr "Dernière sauvegarde réussie, tous niveaux, dans la période sélectionnée"
+
+msgid "Latest successful backup matching selected levels"
+msgstr "Dernière sauvegarde réussie correspondant aux niveaux sélectionnés"
+
+msgid "Date from"
+msgstr "Date de début"
+
+msgid "Date to"
+msgstr "Date de fin"
+
+msgid "Selected levels"
+msgstr "Niveaux sélectionnés"
+
+msgid "Job identifier (JobId)"
+msgstr "Identifiant de tâche (JobId)"
+
+msgid "Check"
+msgstr "Contrôle"
+
+msgid "Verification"
+msgstr "Vérification"
+
+msgid "Choose how restored data should be checked."
+msgstr "Choisissez comment les données restaurées doivent être contrôlées."
+
+msgid "Verification method"
+msgstr "Méthode de vérification"
+
+msgid "Rule-based verification"
+msgstr "Vérification par règles"
+
+msgid "Use Bacularis verification rules and checker plugins."
+msgstr "Utiliser les règles de vérification et les plugins de contrôle de Bacularis."
+
+msgid "The selected backup is treated as a backup point in time. Bacularis uses the complete backup chain for that point, while the \"What to restore\" option below defines which data is actually restored."
+msgstr "La sauvegarde sélectionnée est traitée comme un point de sauvegarde dans le temps. Bacularis utilise la chaîne de sauvegarde complète pour ce point, tandis que l'option « Éléments à restaurer » ci-dessous définit les données réellement restaurées."
+
+msgid "Works with safe restore destinations using a restore prefix."
+msgstr "Fonctionne avec des destinations de restauration sûres utilisant un préfixe de restauration."
+
+msgid "Native Bacula Verify job"
+msgstr "Tâche (job) de vérification native Bacula"
+
+msgid "Use a Bacula Verify job with level DiskToCatalog."
+msgstr "Utiliser une tâche (job) de vérification Bacula avec le niveau DiskToCatalog."
+
+msgid "This method verifies the selected backup one-to-one against the Bacula catalog."
+msgstr "Cette méthode vérifie la sauvegarde sélectionnée un à un par rapport au catalogue Bacula."
+
+msgid "Requires an isolated destination and original restore paths."
+msgstr "Nécessite une destination isolée et les chemins de restauration d'origine."
+
+msgid "Bacula Verify job"
+msgstr "Tâche (job) de vérification Bacula"
+
+msgid "Restore plan"
+msgstr "Plan de restauration"
+
+msgid "Choose what to restore, where to restore it and how the test should run."
+msgstr "Choisissez quoi restaurer, où le restaurer et comment le test doit s'exécuter."
+
+msgid "What to restore"
+msgstr "Éléments à restaurer"
+
+msgid "Entire backup restore point"
+msgstr "Point de restauration complet de la sauvegarde"
+
+msgid "Restore all data from the selected backup point in time, including the complete backup chain required for that restore point."
+msgstr "Restaurer toutes les données du point de sauvegarde sélectionné dans le temps, y compris la chaîne de sauvegarde complète nécessaire à ce point de restauration."
+
+msgid "All paths from verification rules"
+msgstr "Tous les chemins des règles de vérification"
+
+msgid "Restore all paths defined in selected verification rules. Bacularis uses the complete backup chain for the selected backup point, but restores only those paths."
+msgstr "Restaurer tous les chemins définis dans les règles de vérification sélectionnées. Bacularis utilise la chaîne de sauvegarde complète pour le point de sauvegarde sélectionné, mais ne restaure que ces chemins."
+
+msgid "Random paths from verification rules"
+msgstr "Chemins aléatoires des règles de vérification"
+
+msgid "Restore a random subset of paths defined in selected verification rules. Bacularis uses the complete backup chain for the selected backup point, but restores only the randomly selected paths."
+msgstr "Restaurer un sous-ensemble aléatoire de chemins définis dans les règles de vérification sélectionnées. Bacularis utilise la chaîne de sauvegarde complète pour le point de sauvegarde sélectionné, mais ne restaure que les chemins sélectionnés aléatoirement."
+
+msgid "Selected backup only"
+msgstr "Sauvegarde sélectionnée uniquement"
+
+msgid "Native Bacula Verify verifies the selected backup one-to-one against the Bacula catalog."
+msgstr "La vérification native Bacula vérifie la sauvegarde sélectionnée un à un par rapport au catalogue Bacula."
+
+msgid "The full backup chain is not restored for this method."
+msgstr "La chaîne de sauvegarde complète n'est pas restaurée avec cette méthode."
+
+msgid "When to run"
+msgstr "Quand exécuter"
+
+msgid "Bacula restore job"
+msgstr "Tâche (job) de restauration Bacula"
+
+msgid "Restore job"
+msgstr "Tâche (job) de restauration"
+
+msgid "Web access interface"
+msgstr "Interface d'accès web"
+
+msgid "These settings define how the Bacula Director script connects to Bacularis web interface when starting an automatic restore test. The default values match the standard Bacularis installation settings. If Bacularis uses HTTPS, a different host, or a different port, update these values accordingly."
+msgstr "Ces paramètres définissent comment le script du directeur Bacula se connecte à l'interface web Bacularis lors du démarrage d'un test de restauration automatique. Les valeurs par défaut correspondent aux paramètres d'installation standard de Bacularis. Si Bacularis utilise HTTPS, un autre hôte ou un autre port, mettez ces valeurs à jour en conséquence."
+
+msgid "Address"
+msgstr "Adresse"
+
+msgid "Access for IP addresses"
+msgstr "Accès pour les adresses IP"
+
+msgid "Admin job directives"
+msgstr "Directives de la tâche (job) d'administration"
+
+msgid "These directives are used to create Bacula admin job that runs restore verification. They are required by the admin job, but not used because of nature of admin jobs."
+msgstr "Ces directives servent à créer la tâche (job) d'administration Bacula qui exécute la vérification de restauration. Elles sont requises par la tâche (job) d'administration, mais ne sont pas utilisées en raison de la nature des tâches (jobs) d'administration."
+
+msgid "Restore policies define when restore tests should run. A policy can run tests after a successful backup, according to a Bacula schedule, or only when started manually."
+msgstr "Les politiques de restauration définissent quand les tests de restauration doivent s'exécuter. Une politique peut exécuter les tests après une sauvegarde réussie, selon une planification Bacula, ou uniquement lorsqu'elle est démarrée manuellement."
+
+msgid "Add restore policy"
+msgstr "Ajouter une politique de restauration"
+
+msgid "Trigger"
+msgstr "Déclencheur"
+
+msgid "Used by"
+msgstr "Utilisée par"
+
+msgid "The following restore policies are used by restore tests and cannot be removed: %used_restore_policies Please unassign these restore policies from the restore tests and try removing them again."
+msgstr "Les politiques de restauration suivantes sont utilisées par des tests de restauration et ne peuvent pas être supprimées : %used_restore_policies Veuillez désassigner ces politiques de restauration des tests de restauration, puis réessayer de les supprimer."
+
+msgid "After backup"
+msgstr "Après la sauvegarde"
+
+msgid "Manually"
+msgstr "Manuellement"
+
+msgid "Edit restore policy"
+msgstr "Modifier la politique de restauration"
+
+msgid "Restore policy name"
+msgstr "Nom de la politique de restauration"
+
+msgid "How to run"
+msgstr "Mode d'exécution"
+
+msgid "Choose how restore tests using this policy should be started. They can run according to a Bacula schedule, automatically after successful backup jobs, or manually."
+msgstr "Choisissez comment les tests de restauration utilisant cette politique doivent être démarrés. Ils peuvent s'exécuter selon une planification Bacula, automatiquement après des tâches (jobs) de sauvegarde réussies, ou manuellement."
+
+msgid "Use Bacula schedule"
+msgstr "Utiliser la planification Bacula"
+
+msgid "After successful backup job"
+msgstr "Après une tâche (job) de sauvegarde réussie"
+
+msgid "Modifies backup jobs used by restore tests with this policy by adding a RunScript entry that starts the test after a successful backup."
+msgstr "Modifie les tâches (jobs) de sauvegarde utilisées par les tests de restauration avec cette politique en ajoutant une entrée RunScript qui démarre le test après une sauvegarde réussie."
+
+msgid "Run after levels"
+msgstr "Exécuter après les niveaux"
+
+msgid "Restore destinations define safe test environments for restore verification. Each destination specifies the Bacula client and the restore path where test data will be restored."
+msgstr "Les destinations de restauration définissent des environnements de test sûrs pour la vérification de restauration. Chaque destination spécifie le client Bacula et le chemin de restauration où les données de test seront restaurées."
+
+msgid "Add restore destination"
+msgstr "Ajouter une destination de restauration"
+
+msgid "Restore mode"
+msgstr "Mode de restauration"
+
+msgid "Path"
+msgstr "Chemin"
+
+msgid "Capabilities"
+msgstr "Capacités"
+
+msgid "The following restore destinations are used by restore tests and cannot be removed: %used_restore_destinations Please unassign these restore destinations from the restore tests and try removing them again."
+msgstr "Les destinations de restauration suivantes sont utilisées par des tests de restauration et ne peuvent pas être supprimées : %used_restore_destinations Veuillez désassigner ces destinations de restauration des tests de restauration, puis réessayer de les supprimer."
+
+msgid "Prefixed path"
+msgstr "Chemin préfixé"
+
+msgid "Original path"
+msgstr "Chemin d'origine"
+
+msgid "Edit restore destination"
+msgstr "Modifier la destination de restauration"
+
+msgid "Restore destination name"
+msgstr "Nom de la destination de restauration"
+
+msgid "Restore target client"
+msgstr "Client cible de la restauration"
+
+msgid "Restore client"
+msgstr "Client de restauration"
+
+msgid "Safe prefixed restore"
+msgstr "Restauration sûre avec préfixe"
+
+msgid "Restore path"
+msgstr "Chemin de restauration"
+
+msgid "The following keywords can be used in paths:"
+msgstr "Les mots-clés suivants peuvent être utilisés dans les chemins :"
+
+msgid "current date, ex: 2026-08-19_00:29:18"
+msgstr "date actuelle, ex : 2026-08-19_00:29:18"
+
+msgid "test identifier, ex: rt-OjuKleyqh423W5wHGcr0JARiUVm9EzgN"
+msgstr "identifiant du test, ex : rt-OjuKleyqh423W5wHGcr0JARiUVm9EzgN"
+
+msgid "job name ex: My Job 123"
+msgstr "nom de la tâche (job), ex : My Job 123"
+
+msgid "restore test name ex: MyRestoreTest"
+msgstr "nom du test de restauration, ex : MyRestoreTest"
+
+msgid "name of job used for restore ex: RestoreFiles"
+msgstr "nom de la tâche (job) utilisée pour la restauration, ex : RestoreFiles"
+
+msgid "restore policy name ex: DailyCycle"
+msgstr "nom de la politique de restauration, ex : DailyCycle"
+
+msgid "restore destination name ex: ServerA3"
+msgstr "nom de la destination de restauration, ex : ServerA3"
+
+msgid "Original-path restore in isolated environment"
+msgstr "Restauration vers le chemin d'origine dans un environnement isolé"
+
+msgid "I confirm this is an isolated test environment"
+msgstr "Je confirme qu'il s'agit d'un environnement de test isolé"
+
+msgid "File restore checks"
+msgstr "Contrôles de restauration de fichiers"
+
+msgid "Native Bacula verify"
+msgstr "Vérification native Bacula"
+
+msgid "Plugin checks"
+msgstr "Contrôles par plugin"
+
+msgid "Custom command checks"
+msgstr "Contrôles par commande personnalisée"
+
+msgid "Verification rules define what should be checked after restore and which conditions restored files must meet. Rules can use custom values, operators, and metadata from the Bacula catalog."
+msgstr "Les règles de vérification définissent ce qui doit être contrôlé après la restauration et quelles conditions les fichiers restaurés doivent remplir. Les règles peuvent utiliser des valeurs personnalisées, des opérateurs et des métadonnées du catalogue Bacula."
+
+msgid "Add verification rule"
+msgstr "Ajouter une règle de vérification"
+
+msgid "Checkers"
+msgstr "Contrôleurs"
+
+msgid "The following verification rules are used by restore tests and cannot be removed: %used_rules Please unassign these verification rules from the restore tests and try removing them again."
+msgstr "Les règles de vérification suivantes sont utilisées par des tests de restauration et ne peuvent pas être supprimées : %used_rules Veuillez désassigner ces règles de vérification des tests de restauration, puis réessayer de les supprimer."
+
+msgid "Edit verification rule"
+msgstr "Modifier la règle de vérification"
+
+msgid "Verification rule name"
+msgstr "Nom de la règle de vérification"
+
+msgid "Rules"
+msgstr "Règles"
+
+msgid "Apply rules to selected paths"
+msgstr "Appliquer les règles aux chemins sélectionnés"
+
+msgid "Basic"
+msgstr "Basique"
+
+msgid "Metadata"
+msgstr "Métadonnées"
+
+msgid "Checksum"
+msgstr "Somme de contrôle"
+
+msgid "Strict"
+msgstr "Strict"
+
+msgid "Check that selected files or directories exist and are not empty."
+msgstr "Vérifier que les fichiers ou répertoires sélectionnés existent et ne sont pas vides."
+
+msgid "Compare restored files with metadata stored in the Bacula catalog."
+msgstr "Comparer les fichiers restaurés avec les métadonnées stockées dans le catalogue Bacula."
+
+msgid "Compare restored file checksums with values stored in the Bacula catalog."
+msgstr "Comparer les sommes de contrôle des fichiers restaurés avec les valeurs stockées dans le catalogue Bacula."
+
+msgid "Compare restored files with Bacula catalog metadata and checksums."
+msgstr "Comparer les fichiers restaurés avec les métadonnées et les sommes de contrôle du catalogue Bacula."
+
+msgid "Choose an attribute, operator and value."
+msgstr "Choisissez un attribut, un opérateur et une valeur."
+
+msgid "Custom rule"
+msgstr "Règle personnalisée"
+
+msgid "Attribute"
+msgstr "Attribut"
+
+msgid "Operator"
+msgstr "Opérateur"
+
+msgid "Add path"
+msgstr "Ajouter un chemin"
+
+msgid "Add paths from backup"
+msgstr "Ajouter des chemins depuis la sauvegarde"
+
+msgid "Select verification paths"
+msgstr "Sélectionner les chemins de vérification"
+
+msgid "Selected paths"
+msgstr "Chemins sélectionnés"
+
+msgid "Use selected paths"
+msgstr "Utiliser les chemins sélectionnés"
+
+msgid "Add another rule for this path"
+msgstr "Ajouter une autre règle pour ce chemin"
+
+msgid "No paths selected. Select one or more paths before applying verification rules."
+msgstr "Aucun chemin sélectionné. Sélectionnez un ou plusieurs chemins avant d'appliquer les règles de vérification."
+
+msgid "Basic rules were applied to %count selected paths."
+msgstr "Les règles basiques ont été appliquées à %count chemins sélectionnés."
+
+msgid "Metadata rules were applied to %count selected paths."
+msgstr "Les règles de métadonnées ont été appliquées à %count chemins sélectionnés."
+
+msgid "Checksum rules were applied to %count selected paths."
+msgstr "Les règles de somme de contrôle ont été appliquées à %count chemins sélectionnés."
+
+msgid "Strict rules were applied to %count selected paths."
+msgstr "Les règles strictes ont été appliquées à %count chemins sélectionnés."
+
+msgid "Custom rules were applied to %count selected paths."
+msgstr "Les règles personnalisées ont été appliquées à %count chemins sélectionnés."
+
+msgid "Invalid data format."
+msgstr "Format de données invalide."
+
+msgid "Exhausted use"
+msgstr "Utilisations épuisées"
+
+msgid "Restore test:"
+msgstr "Test de restauration :"
+
+msgid "Error while loading data."
+msgstr "Erreur lors du chargement des données."
+
+msgid "Backup coverage"
+msgstr "Couverture des sauvegardes"
+
+msgid "This overview shows backup job configuration, not backup success or recoverability. Clients without backup jobs may be intended for restore operations only."
+msgstr "Cette vue d'ensemble montre la configuration des tâches (jobs) de sauvegarde, pas le succès des sauvegardes ni la capacité de récupération. Les clients sans tâche (job) de sauvegarde peuvent être destinés uniquement à des opérations de restauration."
+
+msgid "Clients by backup job configuration"
+msgstr "Clients par configuration de tâche (job) de sauvegarde"
+
+msgid "Based on clients and backup jobs accessible to the current user."
+msgstr "Basé sur les clients et les tâches (jobs) de sauvegarde accessibles à l'utilisateur actuel."
+
+msgid "Enabled clients with enabled backup jobs"
+msgstr "Clients activés avec tâches (jobs) de sauvegarde activées"
+
+msgid "Disabled clients with enabled backup jobs"
+msgstr "Clients désactivés avec tâches (jobs) de sauvegarde activées"
+
+msgid "Clients with only disabled backup jobs"
+msgstr "Clients avec uniquement des tâches (jobs) de sauvegarde désactivées"
+
+msgid "Clients without backup jobs"
+msgstr "Clients sans tâche (job) de sauvegarde"
+
+msgid "No clients found."
+msgstr "Aucun client trouvé."
+
+msgid "Total clients"
+msgstr "Total des clients"
+
+msgid "Configured backup jobs"
+msgstr "Tâches (jobs) de sauvegarde configurées"
+
+msgid "Enabled backup jobs"
+msgstr "Tâches (jobs) de sauvegarde activées"
+
+msgid "View coverage details"
+msgstr "Voir les détails de la couverture"
+
+msgid "Backup coverage details"
+msgstr "Détails de la couverture des sauvegardes"
+
+msgid "Client category"
+msgstr "Catégorie de client"
+
+msgid "Backup jobs"
+msgstr "Tâches (jobs) de sauvegarde"
+
+msgid "Enabled jobs"
+msgstr "Tâches (jobs) activées"
+
+msgid "Unable to load backup jobs."
+msgstr "Impossible de charger les tâches (jobs) de sauvegarde."
+
+msgid "Unable to load clients."
+msgstr "Impossible de charger les clients."
+
+msgid "Incomplete backup coverage data."
+msgstr "Données de couverture des sauvegardes incomplètes."
+
+msgid "Showing %d of %d clients."
+msgstr "Affichage de %d clients sur %d."
+
+msgid "%d of %d clients"
+msgstr "%d clients sur %d"
+
+msgid "Backup freshness"
+msgstr "Fraîcheur des sauvegardes"
+
+msgid "Based on enabled backup jobs assigned to enabled clients and accessible to the current user. Freshness uses effective Job Settings and the scheduled time of the last successful execution. It does not verify backup recoverability."
+msgstr "Basé sur les tâches (jobs) de sauvegarde activées assignées à des clients activés et accessibles à l'utilisateur actuel. La fraîcheur utilise les paramètres de tâche (job) effectifs et l'heure planifiée de la dernière exécution réussie. Elle ne vérifie pas la capacité de récupération des sauvegardes."
+
+msgid "Backup jobs by freshness status"
+msgstr "Tâches (jobs) de sauvegarde par état de fraîcheur"
+
+msgid "Backup freshness is disabled."
+msgstr "La fraîcheur des sauvegardes est désactivée."
+
+msgid "Enable job freshness assessment in Application settings, Features, Job settings."
+msgstr "Activez l'évaluation de la fraîcheur des tâches (jobs) dans Paramètres de l'application, Options, Paramètres des tâches (jobs)."
+
+msgid "Contact your administrator to enable job freshness assessment."
+msgstr "Contactez votre administrateur pour activer l'évaluation de la fraîcheur des tâches (jobs)."
+
+msgid "Within maximum age"
+msgstr "Sous l'âge maximum"
+
+msgid "No eligible backup jobs found."
+msgstr "Aucune tâche (job) de sauvegarde éligible trouvée."
+
+msgid "Total eligible backup jobs"
+msgstr "Total des tâches (jobs) de sauvegarde éligibles"
+
+msgid "Assessed jobs"
+msgstr "Tâches (jobs) évaluées"
+
+msgid "Excluded backup jobs"
+msgstr "Tâches (jobs) de sauvegarde exclues"
+
+msgid "View freshness details"
+msgstr "Voir les détails de la fraîcheur"
+
+msgid "Backup freshness details"
+msgstr "Détails de la fraîcheur des sauvegardes"
+
+msgid "Backup age"
+msgstr "Âge de la sauvegarde"
+
+msgid "RPO"
+msgstr "RPO"
+
+msgid "RPO usage is the share of maximum age consumed since the scheduled time of the last successful execution. It does not measure a recoverable data point."
+msgstr "L'utilisation du RPO est la part de l'âge maximum consommée depuis l'heure planifiée de la dernière exécution réussie. Elle ne mesure pas un point de données récupérable."
+
+msgid "RPO usage"
+msgstr "Utilisation du RPO"
+
+msgid "Freshness status"
+msgstr "État de fraîcheur"
+
+msgid "All"
+msgstr "Tous"
+
+msgid "Fresh"
+msgstr "À jour"
+
+msgid "Notice"
+msgstr "Notification"
+
+msgid "Overdue"
+msgstr "En retard"
+
+msgid "No successful job"
+msgstr "Aucune tâche (job) réussie"
+
+msgid "Not assessed"
+msgstr "Non évaluée"
+
+msgid "Unknown"
+msgstr "Inconnu"
+
+msgid "%d of %d assessed jobs"
+msgstr "%d tâches (jobs) évaluées sur %d"
+
+msgid "%d of %d"
+msgstr "%d sur %d"
+
+msgid "Eligibility could not be confirmed for %d backup jobs because client data is unavailable."
+msgstr "L'éligibilité n'a pas pu être confirmée pour %d tâches (jobs) de sauvegarde, car les données client sont indisponibles."
+
+msgid "Latest successful job history is unavailable; affected assessments are Unknown."
+msgstr "L'historique de la dernière tâche (job) réussie est indisponible ; les évaluations concernées sont Inconnu."
+
+msgid "Showing %d of %d backup jobs."
+msgstr "Affichage de %d tâches (jobs) de sauvegarde sur %d."
+
+msgid "No successful execution found in the available job history."
+msgstr "Aucune exécution réussie trouvée dans l'historique des tâches (jobs) disponible."
+
+msgid "A reliable freshness assessment is unavailable."
+msgstr "Une évaluation fiable de la fraîcheur est indisponible."
+
+msgid "Last successful job completed with warnings."
+msgstr "La dernière tâche (job) réussie s'est terminée avec des avertissements."
+
+msgid "Unable to verify backup freshness context."
+msgstr "Impossible de vérifier le contexte de fraîcheur des sauvegardes."
+
+msgid "Incomplete backup freshness data."
+msgstr "Données de fraîcheur des sauvegardes incomplètes."
+
+msgid "Unable to load backup freshness data."
+msgstr "Impossible de charger les données de fraîcheur des sauvegardes."
+
+msgid "The percentage uses assessed jobs; the chart includes all eligible backup jobs."
+msgstr "Le pourcentage utilise les tâches (jobs) évaluées ; le graphique inclut toutes les tâches (jobs) de sauvegarde éligibles."
+
+msgid "Job Settings could not be read; affected assessments are Unknown."
+msgstr "Les paramètres des tâches (jobs) n'ont pas pu être lus ; les évaluations concernées sont Inconnu."
+
+msgid "API host or Director changed. Reload this page."
+msgstr "L'hôte API ou le directeur a changé. Rechargez cette page."
+
+msgid "%d of %d jobs have a reliable point count."
+msgstr "%d tâches (jobs) sur %d ont un nombre de points fiable."
+
+msgid "Backup jobs by number of catalog points"
+msgstr "Tâches (jobs) de sauvegarde par nombre de points du catalogue"
+
+msgid "Based on successful backup records visible in the Bacula catalog for enabled backup jobs and clients. Point count and history span describe visible catalog history, not guaranteed retention or recoverability. Backup chains can be inspected on demand."
+msgstr "Basé sur les enregistrements de sauvegarde réussis visibles dans le catalogue Bacula pour les tâches (jobs) de sauvegarde et les clients activés. Le nombre de points et la période d'historique décrivent l'historique visible du catalogue, pas une rétention ni une capacité de récupération garanties. Les chaînes de sauvegarde peuvent être inspectées à la demande."
+
+msgid "Catalog backup points"
+msgstr "Points de sauvegarde du catalogue"
+
+msgid "Catalog chain found"
+msgstr "Chaîne du catalogue trouvée"
+
+msgid "Catalog chain inspection is incomplete."
+msgstr "L'inspection de la chaîne du catalogue est incomplète."
+
+msgid "Configure global or individual freshness thresholds to get started."
+msgstr "Configurez des seuils de fraîcheur globaux ou individuels pour commencer."
+
+msgid "Configure job freshness"
+msgstr "Configurer la fraîcheur des tâches (jobs)"
+
+msgid "File records have been purged for one or more jobs in the backup chain. Catalog-based file selection may be limited."
+msgstr "Les enregistrements de fichiers ont été purgés pour une ou plusieurs tâches (jobs) de la chaîne de sauvegarde. La sélection de fichiers basée sur le catalogue peut être limitée."
+
+msgid "History span"
+msgstr "Période d'historique"
+
+msgid "Incomplete recovery points configuration data."
+msgstr "Données de configuration des points de récupération incomplètes."
+
+msgid "Inspect chain"
+msgstr "Inspecter la chaîne"
+
+msgid "JobErrors"
+msgstr "JobErrors"
+
+msgid "Jobs with Full backups"
+msgstr "Tâches (jobs) avec sauvegardes complètes"
+
+msgid "Jobs with backup points"
+msgstr "Tâches (jobs) avec points de sauvegarde"
+
+msgid "Last full"
+msgstr "Dernière complète"
+
+msgid "Latest point"
+msgstr "Dernier point"
+
+msgid "Latest point details are unavailable for some jobs. Refresh to try again."
+msgstr "Les détails du dernier point sont indisponibles pour certaines tâches (jobs). Actualisez pour réessayer."
+
+msgid "Loading backup chain..."
+msgstr "Chargement de la chaîne de sauvegarde..."
+
+msgid "Monitor the age of your backups and identify jobs that reach or exceed your recovery point objectives."
+msgstr "Surveillez l'âge de vos sauvegardes et identifiez les tâches (jobs) qui atteignent ou dépassent vos objectifs de point de récupération."
+
+msgid "Multiple backup points"
+msgstr "Plusieurs points de sauvegarde"
+
+msgid "No backup points found"
+msgstr "Aucun point de sauvegarde trouvé"
+
+msgid "No purged file records were reported in the inspected jobs."
+msgstr "Aucun enregistrement de fichier purgé n'a été signalé dans les tâches (jobs) inspectées."
+
+msgid "No warnings were detected in the inspected jobs."
+msgstr "Aucun avertissement n'a été détecté dans les tâches (jobs) inspectées."
+
+msgid "Oldest point"
+msgstr "Point le plus ancien"
+
+msgid "One or more jobs in the backup chain completed with warnings. Some data may not have been backed up."
+msgstr "Une ou plusieurs tâches (jobs) de la chaîne de sauvegarde se sont terminées avec des avertissements. Certaines données peuvent ne pas avoir été sauvegardées."
+
+msgid "Points"
+msgstr "Points"
+
+msgid "Purged file information is incomplete."
+msgstr "Les informations sur les fichiers purgés sont incomplètes."
+
+msgid "Recovery point details"
+msgstr "Détails du point de récupération"
+
+msgid "Recovery point status"
+msgstr "État du point de récupération"
+
+msgid "Recovery points"
+msgstr "Points de récupération"
+
+msgid "Retry"
+msgstr "Réessayer"
+
+msgid "Set up backup freshness"
+msgstr "Configurer la fraîcheur des sauvegardes"
+
+msgid "Single backup point"
+msgstr "Point de sauvegarde unique"
+
+msgid "Unable to inspect this backup chain."
+msgstr "Impossible d'inspecter cette chaîne de sauvegarde."
+
+msgid "Unable to load backup history summary."
+msgstr "Impossible de charger le résumé de l'historique des sauvegardes."
+
+msgid "Unable to load backup jobs or clients."
+msgstr "Impossible de charger les tâches (jobs) de sauvegarde ou les clients."
+
+msgid "Unable to load recovery points data."
+msgstr "Impossible de charger les données des points de récupération."
+
+msgid "Unable to verify recovery points context."
+msgstr "Impossible de vérifier le contexte des points de récupération."
+
+msgid "View recovery point details"
+msgstr "Voir les détails du point de récupération"
+
+msgid "Warning information is incomplete."
+msgstr "Les informations d'avertissement sont incomplètes."
+
+msgid "Catalog chain issue: no Full backup was returned for this point."
+msgstr "Problème de chaîne du catalogue : aucune sauvegarde complète n'a été renvoyée pour ce point."
+
+msgid "Backup data may still exist on volumes. A full restore may remain possible, but recovery can take longer."
+msgstr "Les données de sauvegarde peuvent encore exister sur les volumes. Une restauration complète peut rester possible, mais la récupération peut prendre plus de temps."
+
+msgid "Enable the assessment of job freshness based on configured thresholds. This feature also enables the Backup freshness view in Protection overview."
+msgstr "Activez l'évaluation de la fraîcheur des tâches (jobs) selon les seuils configurés. Cette option active aussi la vue Fraîcheur des sauvegardes dans la vue d'ensemble de la protection."
+
+msgid "Display color-coded freshness indicators in the Last success column of the job list. This option requires job freshness assessment to be enabled."
+msgstr "Afficher des indicateurs de fraîcheur codés par couleur dans la colonne Dernier succès de la liste des tâches (jobs). Cette option nécessite l'activation de l'évaluation de la fraîcheur des tâches (jobs)."
+
+msgid "No freshness thresholds have been configured for eligible backup jobs."
+msgstr "Aucun seuil de fraîcheur n'a été configuré pour les tâches (jobs) de sauvegarde éligibles."
+
+msgid "Contact your administrator to configure backup freshness thresholds."
+msgstr "Contactez votre administrateur pour configurer les seuils de fraîcheur des sauvegardes."
+
+msgid "This job completed with warnings."
+msgstr "Cette tâche (job) s'est terminée avec des avertissements."
+
+msgid "File records have been purged for this job."
+msgstr "Les enregistrements de fichiers ont été purgés pour cette tâche (job)."
+
+msgid "%d of %d jobs in the backup chain completed with warnings. Some data may not have been backed up."
+msgstr "%d tâches (jobs) sur %d de la chaîne de sauvegarde se sont terminées avec des avertissements. Certaines données peuvent ne pas avoir été sauvegardées."
+
+msgid "Jobs with warnings in the inspected portion of the chain: %d. Some data may not have been backed up."
+msgstr "Tâches (jobs) avec avertissements dans la partie inspectée de la chaîne : %d. Certaines données peuvent ne pas avoir été sauvegardées."
+
+msgid "File records have been purged for %d of %d jobs in the backup chain. Catalog-based file selection may be limited."
+msgstr "Les enregistrements de fichiers ont été purgés pour %d tâches (jobs) sur %d de la chaîne de sauvegarde. La sélection de fichiers basée sur le catalogue peut être limitée."
+
+msgid "Jobs with purged file records in the inspected portion of the chain: %d. Catalog-based file selection may be limited."
+msgstr "Tâches (jobs) avec enregistrements de fichiers purgés dans la partie inspectée de la chaîne : %d. La sélection de fichiers basée sur le catalogue peut être limitée."
+
+msgid "Passed"
+msgstr "Réussi"
+
+msgid "Completed with warnings"
+msgstr "Terminé avec avertissements"
+
+msgid "Failed"
+msgstr "Échec"
+
+msgid "Failed during restore"
+msgstr "Échec pendant la restauration"
+
+msgid "Failed during verification"
+msgstr "Échec pendant la vérification"
+
+msgid "No tests found"
+msgstr "Aucun test trouvé"
+
+msgid "No restore verification results were found for this recovery point. Only results visible in the catalog to the current user are considered."
+msgstr "Aucun résultat de vérification de restauration n'a été trouvé pour ce point de récupération. Seuls les résultats visibles dans le catalogue pour l'utilisateur actuel sont pris en compte."
+
+msgid "The final result of restore verification could not be determined."
+msgstr "Le résultat final de la vérification de restauration n'a pas pu être déterminé."
+
+msgid "Unable to load restore verification results."
+msgstr "Impossible de charger les résultats de vérification de restauration."
+
+msgid "The restore stage failed before native verification could be performed."
+msgstr "L'étape de restauration a échoué avant que la vérification native puisse être effectuée."
+
+msgid "The scope describes the historical restore operation, not a guarantee that every file was checked or can be recovered."
+msgstr "La portée décrit l'opération de restauration historique, pas une garantie que chaque fichier a été contrôlé ou peut être récupéré."
+
+msgid "Restore test"
+msgstr "Test de restauration"
+
+msgid "Restore scope"
+msgstr "Portée de restauration"
+
+msgid "Result JobId"
+msgstr "JobId du résultat"
+
+msgid "Single backup"
+msgstr "Sauvegarde unique"
+
+msgid "%d of %d jobs with backup points"
+msgstr "%d tâches (jobs) sur %d avec points de sauvegarde"
+
+msgid "Backup jobs by verification status"
+msgstr "Tâches (jobs) de sauvegarde par état de vérification"
+
+msgid "Backup point status is known for %d of %d eligible jobs."
+msgstr "L'état du point de sauvegarde est connu pour %d tâches (jobs) sur %d éligibles."
+
+msgid "Based on restore verification results available in the catalog. A passed test applies to its recorded scope and does not guarantee full recoverability."
+msgstr "Basé sur les résultats de vérification de restauration disponibles dans le catalogue. Un test réussi s'applique à sa portée enregistrée et ne garantit pas une récupération complète."
+
+msgid "Incomplete restore verification configuration data."
+msgstr "Données de configuration de la vérification de restauration incomplètes."
+
+msgid "Latest point failed"
+msgstr "Dernier point en échec"
+
+msgid "Latest point passed"
+msgstr "Dernier point réussi"
+
+msgid "Latest point passed with warnings"
+msgstr "Dernier point réussi avec avertissements"
+
+msgid "Latest points tested"
+msgstr "Derniers points testés"
+
+msgid "No backup points"
+msgstr "Aucun point de sauvegarde"
+
+msgid "Older point tested"
+msgstr "Point plus ancien testé"
+
+msgid "Restore verification details"
+msgstr "Détails de la vérification de restauration"
+
+msgid "Tested point"
+msgstr "Point testé"
+
+msgid "Unable to load latest backup points."
+msgstr "Impossible de charger les derniers points de sauvegarde."
+
+msgid "Unable to load restore verification data."
+msgstr "Impossible de charger les données de vérification de restauration."
+
+msgid "Unable to load some restore verification history. Results are marked Unknown where needed."
+msgstr "Impossible de charger une partie de l'historique de vérification de restauration. Les résultats sont marqués Inconnu lorsque nécessaire."
+
+msgid "Unable to verify restore verification context."
+msgstr "Impossible de vérifier le contexte de la vérification de restauration."
+
+msgid "Verification status"
+msgstr "État de vérification"
+
+msgid "View verification details"
+msgstr "Voir les détails de la vérification"
+
+msgid "Historical verification result could not be determined."
+msgstr "Le résultat de vérification historique n'a pas pu être déterminé."
+
+msgid "Source backup metadata is unavailable."
+msgstr "Les métadonnées de la sauvegarde source sont indisponibles."
+
+msgid "Backup point chronology could not be determined."
+msgstr "La chronologie des points de sauvegarde n'a pas pu être déterminée."
+
+msgid "Restore verification history could not be loaded."
+msgstr "L'historique de vérification de restauration n'a pas pu être chargé."
+
+msgid "The verification procedure has not produced a conclusive result."
+msgstr "La procédure de vérification n'a pas produit de résultat concluant."
+
+msgid "Latest known result among confirmed older backup points. More recent results may be unavailable."
+msgstr "Dernier résultat connu parmi les points de sauvegarde plus anciens confirmés. Des résultats plus récents peuvent être indisponibles."
+
+msgid "Latest successfully verified point in this chain"
+msgstr "Dernier point vérifié avec succès dans cette chaîne"
+
+msgid "Backup start time"
+msgstr "Heure de début de la sauvegarde"
+
+msgid "No passed verification results found."
+msgstr "Aucun résultat de vérification réussi trouvé."
+
+msgid "No passed verification results found in the inspected portion of this chain."
+msgstr "Aucun résultat de vérification réussi trouvé dans la partie inspectée de cette chaîne."
+
+msgid "Verification coverage or backup point chronology is incomplete for this chain."
+msgstr "La couverture de vérification ou la chronologie des points de sauvegarde est incomplète pour cette chaîne."
+
+msgid "Verification was not assessed for this chain job."
+msgstr "La vérification n'a pas été évaluée pour cette tâche (job) de la chaîne."
+
+msgid "Verify TLS certificate"
+msgstr "Vérifier le certificat TLS"
+
+msgid "Verify the API server certificate and hostname when using HTTPS."
+msgstr "Vérifier le certificat et le nom d'hôte du serveur API lors de l'utilisation de HTTPS."
+
+msgid "The connection is encrypted, but the identity of the API server is not verified."
+msgstr "La connexion est chiffrée, mais l'identité du serveur API n'est pas vérifiée."
+
+msgid "CA certificate file (optional):"
+msgstr "Fichier de certificat CA (facultatif) :"
+
+msgid "Absolute path to a trusted CA certificate file on the Bacularis Web server. Leave empty to use the default CA certificates."
+msgstr "Chemin absolu vers un fichier de certificat CA de confiance sur le serveur web Bacularis. Laissez vide pour utiliser les certificats CA par défaut."
+
+msgid "Invalid TLS verification setting."
+msgstr "Paramètre de vérification TLS invalide."
+
+msgid "Invalid CA certificate file path."
+msgstr "Chemin du fichier de certificat CA invalide."
+
+msgid "The CA certificate file must have an absolute local path."
+msgstr "Le fichier de certificat CA doit avoir un chemin local absolu."
+
+msgid "The CA certificate file is not readable."
+msgstr "Le fichier de certificat CA n'est pas lisible."
+
+msgid "Generate preview"
+msgstr "Générer un aperçu"
+
+msgid "Reload settings"
+msgstr "Recharger les paramètres"
+
+msgid "Shared API host"
+msgstr "Hôte API partagé"
+
+msgid "Changes to this API host affect every user assigned to it."
+msgstr "Les modifications de cet hôte API affectent chaque utilisateur qui y est assigné."
+
+msgid "This API host is assigned to multiple users. Changes to its access settings will affect all of them."
+msgstr "Cet hôte API est assigné à plusieurs utilisateurs. Les modifications de ses paramètres d'accès les affecteront tous."
+
+msgid "Manage access to Bacula resources through Console ACLs."
+msgstr "Gérer l'accès aux ressources Bacula via les ACL de la Console."
+
+msgid "Resource permissions saved."
+msgstr "Autorisations des ressources enregistrées."
+
+msgid "Resource access saved."
+msgstr "Accès aux ressources enregistré."
+
+msgid "Manage permissions for reading and modifying Bacula configuration resources."
+msgstr "Gérer les autorisations de lecture et de modification des ressources de configuration Bacula."
+
+msgid "This API host will not be limited by an assigned Console ACL. Resource permissions are unchanged."
+msgstr "Cet hôte API ne sera pas limité par une ACL Console assignée. Les autorisations des ressources restent inchangées."
+
+msgid "Overview"
+msgstr "Vue d'ensemble"
+
+msgid "Protection overview"
+msgstr "Vue d'ensemble de la protection"
+
+msgid "Assess the protection and recoverability of your backup environment."
+msgstr "Évaluez la protection et la capacité de récupération de votre environnement de sauvegarde."
+
+msgid "Update existing Console"
+msgstr "Mettre à jour la Console existante"
+
+msgid "Create new Console"
+msgstr "Créer une nouvelle Console"
+
+msgid "Console access preview"
+msgstr "Aperçu de l'accès à la Console"
+
+msgid "Console name"
+msgstr "Nom de la Console"
+
+msgid "Commands"
+msgstr "Commandes"
+
+msgid "Filesets"
+msgstr "Ensembles de fichiers"
+
+msgid "Restore paths"
+msgstr "Chemins de restauration"
+
+msgid "All catalogs"
+msgstr "Tous les catalogues"
+
+msgid "All storages"
+msgstr "Tous les stockages"
+
+msgid "Any path"
+msgstr "N'importe quel chemin"
+
+msgid "Changes to this API host's access settings will also affect other users assigned to it."
+msgstr "Les modifications des paramètres d'accès de cet hôte API affecteront aussi les autres utilisateurs qui y sont assignés."
+
+msgid "User configuration was saved, but the password could not be saved."
+msgstr "La configuration de l'utilisateur a été enregistrée, mais le mot de passe n'a pas pu être enregistré."
+
