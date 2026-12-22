@@ -451,7 +451,7 @@ class VerificationRules extends RestoreTestVerification
 				if ($operator) {
 					$val['operator'] = $operator;
 				}
-				if ($value) {
+				if ($value !== '') {
 					$val['value'] = $value;
 				}
 				$validated_rules[$path][] = $val;
